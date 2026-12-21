@@ -4072,6 +4072,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
   /* ── 피드백 문장 (기준 범위는 1위 매칭 선수 또는 판별 스타일의 범위) ── */
   function kneeLine(k, rg, srcTxt) {
     var g = rangeGap(rg, k), c = Math.round(centerOf(rg)), d = Math.round(g.d), kv = Math.round(k);
+    if (d === 0) g.dir = 0;
     if (g.dir > 0) return '무릎을 ' + kv + '°까지만 굽혔어요 — ' + srcTxt + ' ' + rg[0] + '~' + rg[1] + '°보다 ' + d + '° 덜 앉았어요. 조금 더 굽혀 힘을 모아보세요.';
     if (g.dir < 0) return '무릎을 ' + kv + '°까지 깊게 굽혔어요 — ' + srcTxt + ' ' + rg[0] + '~' + rg[1] + '°보다 ' + d + '° 더 깊어요. 조금만 덜 굽혀도 충분해요.';
     return '무릎을 ' + kv + '°까지 잘 굽혔어요 — ' + srcTxt + ' ' + rg[0] + '~' + rg[1] + '° 안이라 하체 힘을 잘 모았어요.';
@@ -4079,6 +4080,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
 
   function elbowMinLine(e, rg, srcTxt) {
     var g = rangeGap(rg, e), c = Math.round(centerOf(rg)), d = Math.round(g.d), ev = Math.round(e);
+    if (d === 0) g.dir = 0;
     if (g.dir > 0) return '팔꿈치를 ' + ev + '°로 접어 셋포인트를 잡았어요 — ' + srcTxt + ' ' + rg[0] + '~' + rg[1] + '°보다 ' + d + '° 덜 접혀요. 공을 조금 더 접어 힘을 모아 보세요.';
     if (g.dir < 0) return '팔꿈치를 ' + ev + '°로 깊게 접었어요 — ' + srcTxt + ' ' + rg[0] + '~' + rg[1] + '°보다 ' + d + '° 더 접혀요. 셋포인트를 조금 풀어 팔꿈치를 ' + c + '° 근처로 맞춰 보세요.';
     return '팔꿈치를 ' + ev + '°로 접어 셋포인트를 잘 잡았어요 — ' + srcTxt + ' ' + rg[0] + '~' + rg[1] + '° 안이에요.';
@@ -4086,6 +4088,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
 
   function elbowMaxLine(m, rg, srcTxt) {
     var g = rangeGap(rg, m), d = Math.round(g.d), mv = Math.round(m);
+    if (d === 0) g.dir = 0;
     if (g.dir < 0) return '팔꿈치를 ' + mv + '°까지 폈어요 — ' + srcTxt + ' ' + rg[0] + '~' + rg[1] + '°보다 ' + d + '° 덜 펴진 채 놓아요. 팔을 끝까지 펴 팔로우스루를 마무리해요.';
     if (g.dir > 0) return '팔꿈치를 ' + mv + '°까지 폈어요 — ' + srcTxt + ' ' + rg[0] + '~' + rg[1] + '°보다 ' + d + '° 더 펴져요. 살짝 힘을 빼고 부드럽게 마무리해 보세요.';
     return '팔꿈치를 ' + mv + '°까지 쫙 폈어요 — ' + srcTxt + ' ' + rg[0] + '~' + rg[1] + '° 안으로 팔로우스루가 깔끔해요.';
