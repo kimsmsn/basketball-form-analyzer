@@ -929,6 +929,150 @@ input[type="checkbox"].box:checked::after{
   .layout{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start;}
   .top{margin-bottom:18px;}
 }
+
+/* ────────────── 단순화 UI: 요약 바 · 단계 카드 · 고급 접기 ────────────── */
+.panels{margin-top:0;}
+.panels:not(.compare) .panel-bar .mini-play,
+.panels:not(.compare) .panel-bar .time{display:none;}
+.panels:not(.compare) .panel-head{padding-bottom:4px;}
+
+/* 상단 핵심 3카드 요약 바 */
+.summary-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px;}
+.sum-card{
+  position:relative;
+  display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+  background:var(--fill);
+  border-radius:16px;
+  padding:10px 12px 11px;
+  min-width:0;
+  min-height:88px;
+  text-align:left;
+  border:1.5px solid transparent;
+  transition:transform .12s ease,border-color .15s ease;
+}
+.sum-label{font-size:11.5px;font-weight:800;color:var(--quiet);letter-spacing:.01em;white-space:nowrap;}
+.sum-main{display:flex;align-items:baseline;gap:2px;min-width:0;max-width:100%;}
+.sum-val{
+  font-family:"Barlow Condensed",Pretendard,sans-serif;
+  font-size:36px;font-weight:800;line-height:.98;letter-spacing:.01em;
+  color:var(--lime);font-variant-numeric:tabular-nums;
+}
+.sum-unit{font-family:"Barlow Condensed",Pretendard,sans-serif;font-size:17px;font-weight:800;color:var(--quiet);}
+.sum-sub{font-size:11.5px;font-weight:700;color:var(--quiet);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+.sum-card.knee .sum-val{color:var(--orange-bright);}
+.sum-card.match{
+  grid-column:1 / -1;
+  background:linear-gradient(135deg,rgba(249,115,22,.17),rgba(31,38,49,.92) 58%);
+  border-color:rgba(249,115,22,.38);
+  cursor:pointer;
+  min-height:76px;
+}
+.sum-card.match:active{transform:scale(.99);}
+.sum-card.match .sum-main{width:100%;justify-content:space-between;gap:8px;align-items:baseline;}
+.sum-card.match .sum-name{font-size:18px;font-weight:800;letter-spacing:-.01em;line-height:1.2;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.sum-card.match .sum-arrow{font-size:11.5px;font-weight:800;color:var(--orange-bright);white-space:nowrap;flex:none;}
+.sum-card.match .sum-sub{display:flex;align-items:baseline;gap:4px;}
+.sum-card.match .sum-pct{font-family:"Barlow Condensed",Pretendard,sans-serif;font-size:18px;font-weight:800;color:var(--lime);line-height:1;}
+@media (min-width:560px){
+  .summary-bar{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .sum-card.match{grid-column:auto;}
+  .sum-card.match .sum-name{font-size:17px;}
+}
+
+/* 심플 컨트롤 한 줄 */
+.transport-row{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;}
+.transport-row .step{flex:1 1 0;min-width:0;min-height:48px;font-size:15px;padding:0 4px;}
+.transport-row .play-big{width:52px;height:52px;}
+.transport-row .speed-chips{flex:none;display:flex;gap:4px;min-width:0;}
+.transport-row .speed-chips .chip{min-width:42px;min-height:44px;padding:0 5px;font-size:14px;}
+
+/* 궤적 ON/OFF 칩 (영상 위) */
+.trail-chip{
+  position:absolute;top:10px;right:10px;z-index:5;
+  min-height:38px;padding:0 12px;border-radius:999px;
+  background:rgba(6,12,10,.82);
+  border:1.5px solid rgba(74,222,128,.8);
+  color:#8AF7B8;font-size:12.5px;font-weight:800;letter-spacing:.01em;
+  display:inline-flex;align-items:center;gap:6px;
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  white-space:nowrap;
+  transition:transform .12s ease,border-color .15s ease,color .15s ease;
+}
+.trail-chip::before{content:"";width:8px;height:8px;border-radius:999px;background:#4ADE80;box-shadow:0 0 7px #4ADE80;flex:none;}
+.trail-chip[aria-pressed="false"]{border-color:rgba(168,178,192,.55);color:var(--quiet);}
+.trail-chip[aria-pressed="false"]::before{background:var(--faint);box-shadow:none;}
+.trail-chip:active{transform:scale(.96);}
+.panel:not(.loaded) .trail-chip{display:none;}
+
+/* 4단계 슛폼 정리 카드 */
+.steps-card .count{white-space:normal;text-align:right;}
+.step-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;}
+.step-item{
+  background:var(--fill);
+  border-radius:14px;
+  padding:10px 12px;
+  border:1.5px solid transparent;
+  transition:border-color .15s ease,background .15s ease;
+  min-width:0;
+}
+.step-item.active{border-color:var(--orange);background:rgba(249,115,22,.08);}
+.step-head{display:flex;align-items:center;gap:8px;}
+.step-no{
+  font-family:"Barlow Condensed",Pretendard,sans-serif;
+  font-size:16px;font-weight:800;line-height:1;
+  width:28px;height:28px;border-radius:999px;
+  background:var(--orange);color:var(--on-orange);
+  display:grid;place-items:center;flex:none;
+}
+.step-title{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;min-width:0;}
+.step-name{font-size:14.5px;font-weight:800;letter-spacing:-.01em;line-height:1.3;}
+.step-en{
+  font-family:"Barlow Condensed",Pretendard,sans-serif;
+  font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--quiet);
+}
+.step-do{font-size:12.5px;line-height:1.5;color:var(--quiet);margin:6px 0 0;}
+.step-do b{color:var(--text);font-weight:800;margin-right:5px;}
+.step-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;flex-wrap:wrap;}
+.step-fb{
+  flex:1 1 190px;min-width:0;
+  font-size:12.5px;font-weight:700;line-height:1.45;color:var(--text);
+  background:var(--card);border-radius:10px;padding:7px 9px;
+}
+.step-fb.dim{color:var(--quiet);font-weight:600;}
+.step-jump{
+  min-height:40px;padding:0 12px;border-radius:10px;
+  background:var(--card);
+  font-size:12.5px;font-weight:800;color:var(--orange-bright);
+  white-space:nowrap;flex:none;
+  transition:transform .12s ease,background .15s ease;
+}
+.step-jump:active{transform:scale(.97);background:var(--fill-2);}
+.step-jump:disabled{color:var(--faint);opacity:.55;}
+.steps-card .hint{margin-top:8px;}
+
+/* 고급 도구 접기/펼치기 */
+.adv-card{padding:0;overflow:hidden;}
+.adv-card>summary{
+  list-style:none;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  min-height:58px;padding:12px 14px;
+  user-select:none;-webkit-user-select:none;
+}
+.adv-card>summary::-webkit-details-marker{display:none;}
+.adv-sum{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.adv-title{font-size:14.5px;font-weight:800;color:var(--text);line-height:1.3;}
+.adv-desc{font-size:11.5px;font-weight:600;color:var(--quiet);line-height:1.4;}
+.adv-arrow{font-size:13px;font-weight:800;color:var(--quiet);flex:none;transition:transform .18s ease;}
+.adv-card[open]>summary .adv-arrow{transform:rotate(180deg);}
+.adv-card[open]>summary{border-bottom:1px solid var(--line);}
+.adv-body{padding:14px;display:flex;flex-direction:column;gap:14px;}
+.adv-block{display:flex;flex-direction:column;gap:10px;}
+.adv-sub-title{font-size:12.5px;font-weight:800;color:var(--quiet);letter-spacing:.01em;}
+.adv-body .pose-hud,.adv-body .ball-hud,.adv-body .timing-hud,.adv-body .match-hud{margin-top:0;}
+.adv-body .card-title-row{margin-bottom:0;}
+.adv-body .row{margin-top:0;}
 </style>
 </head>
 <body>
@@ -942,7 +1086,7 @@ input[type="checkbox"].box:checked::after{
       </svg>
       <div>
         <h1>농구 폼 분석기</h1>
-        <p class="sub">내 슛·드리블을 프레임 단위로 보고, 각도를 재고, 교정 포인트를 남기세요.</p>
+        <p class="sub">영상을 올리고 재생하면 4단계 슛폼과 공·손목 흐름을 자동으로 보여줘요.</p>
       </div>
     </div>
     <span class="privacy">영상은 기기 안에서만 재생</span>
@@ -953,13 +1097,6 @@ input[type="checkbox"].box:checked::after{
 
       <!-- ── 영상 + 재생 컨트롤 ── -->
       <section class="card" aria-label="영상과 재생 컨트롤">
-        <div class="mode-row">
-          <div class="seg" role="group" aria-label="보기 모드">
-            <button type="button" class="seg-btn active" id="modeSingle">단일 보기</button>
-            <button type="button" class="seg-btn" id="modeCompare">A·B 비교</button>
-          </div>
-        </div>
-
         <div class="panels" id="panels">
 
           <div class="panel active" id="panelA" data-side="A">
@@ -985,6 +1122,7 @@ input[type="checkbox"].box:checked::after{
                 <label class="btn primary file-btn">영상 불러오기<input type="file" id="fileA" accept="video/*" class="file-overlay" aria-label="A 영상 파일 선택" /></label>
                 <p class="empty-hint">앨범에서 고르거나 지금 촬영할 수 있어요</p>
               </div>
+              <button type="button" class="trail-chip" id="trailToggle" aria-pressed="true" aria-label="공·손목 흐름 궤적 표시">궤적 ON</button>
             </div>
             <div class="panel-bar">
               <button type="button" class="mini-play" id="playA" aria-label="A 영상 재생" disabled></button>
@@ -1016,6 +1154,7 @@ input[type="checkbox"].box:checked::after{
                 <label class="btn primary file-btn">비교 영상 선택<input type="file" id="fileB" accept="video/*" class="file-overlay" aria-label="B 비교 영상 파일 선택" /></label>
                 <p class="empty-hint">프로 선수 폼이나 이전 내 슛 영상</p>
               </div>
+              <button type="button" class="trail-chip" id="trailToggleB" aria-pressed="true" aria-label="공·손목 흐름 궤적 표시">궤적 ON</button>
             </div>
             <div class="panel-bar">
               <button type="button" class="mini-play" id="playB" aria-label="B 영상 재생" disabled></button>
@@ -1024,6 +1163,143 @@ input[type="checkbox"].box:checked::after{
             </div>
           </div>
         </div>
+
+        <!-- ── 핵심 3카드 요약 바 ── -->
+        <div class="summary-bar" id="summaryBar" aria-label="핵심 요약">
+          <div class="sum-card elbow" id="sumElbow">
+            <span class="sum-label">팔꿈치 각도</span>
+            <span class="sum-main"><span class="sum-val" id="sumElbowNow">–</span><span class="sum-unit" id="sumElbowUnit" hidden>°</span></span>
+            <span class="sum-sub" id="sumElbowRange">접힘 – → 폄 –</span>
+          </div>
+          <div class="sum-card knee" id="sumKnee">
+            <span class="sum-label">무릎 각도</span>
+            <span class="sum-main"><span class="sum-val" id="sumKneeNow">–</span><span class="sum-unit" id="sumKneeUnit" hidden>°</span></span>
+            <span class="sum-sub" id="sumKneeMinSub">가장 굽힘 –</span>
+          </div>
+          <button type="button" class="sum-card match" id="sumMatch" aria-label="닮은 NBA 슛폼 1위 — 탭하면 TOP 3 상세 열기">
+            <span class="sum-label">닮은 NBA 슛폼 1위</span>
+            <span class="sum-main">
+              <span class="sum-name" id="sumMatchName">–</span>
+              <span class="sum-arrow" aria-hidden="true">TOP 3 ▸</span>
+            </span>
+            <span class="sum-sub"><span class="sum-pct" id="sumMatchPct">–</span> <span id="sumMatchSub">영상을 재생하면 찾아줘요</span></span>
+          </button>
+        </div>
+
+        <!-- ── 심플 컨트롤: 재생 · 배속 · ±1프레임 ── -->
+        <div class="transport simple">
+          <div class="transport-top">
+            <span class="time-main mono" id="timeMain">00:00.00</span>
+            <span class="time-dur mono" id="durMain">/ 00:00.00</span>
+            <span class="active-tag" id="activeTag">A 영상 조작</span>
+          </div>
+          <div class="transport-row">
+            <button type="button" class="step" id="stepBack">◀ -1F</button>
+            <button type="button" class="play-big" id="playMain" aria-label="재생"></button>
+            <button type="button" class="step" id="stepFwd">+1F ▶</button>
+            <div class="chips speed-chips" id="speedChips" role="group" aria-label="재생 배속">
+              <button type="button" class="chip active" data-rate="1">1x</button>
+              <button type="button" class="chip" data-rate="0.5">0.5x</button>
+              <button type="button" class="chip" data-rate="0.25">0.25x</button>
+            </div>
+          </div>
+          <p class="hint" id="speedHint" hidden></p>
+        </div>
+      </section>
+
+      <!-- ── 4단계 슛폼 정리 ── -->
+      <section class="card steps-card" id="stepsCard" aria-label="4단계 슛폼 정리">
+        <div class="card-title-row">
+          <h2>4단계 슛폼 정리</h2>
+          <span class="count" id="stepsMeta">따라 하기 가이드</span>
+        </div>
+        <ol class="step-list" id="stepList">
+          <li class="step-item" data-step="1">
+            <div class="step-head">
+              <span class="step-no">1</span>
+              <div class="step-title"><span class="step-name">셋 볼 &amp; 시선</span><span class="step-en">Catch &amp; Set</span></div>
+            </div>
+            <p class="step-do"><b>따라 하기</b>공을 잡는 순간 시선을 림에 고정하고, 손목을 꺾어 공을 가슴~이마 앞에 준비해요.</p>
+            <div class="step-foot">
+              <p class="step-fb dim" id="stepFb1">영상을 불러오면 공 잡는 장면을 찾아 알려줘요.</p>
+              <button type="button" class="step-jump" id="stepJump1" data-step="1" disabled>이 장면 보기</button>
+            </div>
+          </li>
+          <li class="step-item" data-step="2">
+            <div class="step-head">
+              <span class="step-no">2</span>
+              <div class="step-title"><span class="step-name">무릎·엉덩이 굽히기</span><span class="step-en">Load</span></div>
+            </div>
+            <p class="step-do"><b>따라 하기</b>엉덩이를 뒤로 빼며 무릎을 굽혀 하체에 힘을 모아요. (이상적 무릎 각도 115~135°)</p>
+            <div class="step-foot">
+              <p class="step-fb dim" id="stepFb2">영상을 불러오면 가장 굽힌 무릎 각도를 알려줘요.</p>
+              <button type="button" class="step-jump" id="stepJump2" data-step="2" disabled>이 장면 보기</button>
+            </div>
+          </li>
+          <li class="step-item" data-step="3">
+            <div class="step-head">
+              <span class="step-no">3</span>
+              <div class="step-title"><span class="step-name">셋포인트 올리기</span><span class="step-en">Set Point</span></div>
+            </div>
+            <p class="step-do"><b>따라 하기</b>공을 이마~머리 위로 올리고 팔꿈치를 접어 슛 각을 잡아요. (셋포인트 팔꿈치 82~100°)</p>
+            <div class="step-foot">
+              <p class="step-fb dim" id="stepFb3">영상을 불러오면 셋포인트 팔꿈치 각도와 타점을 알려줘요.</p>
+              <button type="button" class="step-jump" id="stepJump3" data-step="3" disabled>이 장면 보기</button>
+            </div>
+          </li>
+          <li class="step-item" data-step="4">
+            <div class="step-head">
+              <span class="step-no">4</span>
+              <div class="step-title"><span class="step-name">릴리즈 &amp; 팔로우스루</span><span class="step-en">Release</span></div>
+            </div>
+            <p class="step-do"><b>따라 하기</b>팔을 쭉 펴고 손목을 스냅해 손끝이 림을 향하게 마무리해요. (릴리즈 팔꿈치 165° 이상)</p>
+            <div class="step-foot">
+              <p class="step-fb dim" id="stepFb4">영상을 불러오면 릴리즈 팔꿈치 각도와 발사각을 알려줘요.</p>
+              <button type="button" class="step-jump" id="stepJump4" data-step="4" disabled>이 장면 보기</button>
+            </div>
+          </li>
+        </ol>
+        <p class="hint" id="stepsHint">영상을 재생하면 각 단계에 내 수치가 채워지고, [이 장면 보기]로 그 순간에 멈춰 볼 수 있어요.</p>
+      </section>
+
+      <!-- ── 고급 도구 (기본 접힘) ── -->
+      <details class="card adv-card" id="advDetails">
+        <summary id="advSummary">
+          <span class="adv-sum">
+            <span class="adv-title" id="advLabel">고급 측정 · A/B 비교 열기</span>
+            <span class="adv-desc">수동 3점 각도 · 공 발사각 직접 찍기 · 캐치/릴리즈 타이머 · 상세 NBA 매칭 6지표 · A/B 비교 · 구간 반복 · 팔 선택</span>
+          </span>
+          <span class="adv-arrow" aria-hidden="true">▼</span>
+        </summary>
+        <div class="adv-body">
+
+          <div class="adv-block" aria-label="A·B 비교와 구간 반복">
+            <div class="adv-sub-title">A·B 비교 · 구간 반복</div>
+            <div class="mode-row">
+              <div class="seg" role="group" aria-label="보기 모드">
+                <button type="button" class="seg-btn active" id="modeSingle">단일 보기</button>
+                <button type="button" class="seg-btn" id="modeCompare">A·B 비교</button>
+              </div>
+            </div>
+            <div class="row">
+              <span class="row-label">A-B 반복</span>
+              <div class="loop-controls">
+                <button type="button" class="btn tiny" id="setA">A 찍기</button>
+                <button type="button" class="btn tiny" id="setB">B 찍기</button>
+                <button type="button" class="btn tiny toggle" id="loopToggle" aria-pressed="false">반복</button>
+                <span class="loop-readout mono" id="loopReadout">A – · B –</span>
+                <button type="button" class="link-btn" id="loopReset" hidden>해제</button>
+              </div>
+            </div>
+            <div class="row" id="syncRow" hidden>
+              <label class="switch-row">
+                <input type="checkbox" class="box" id="syncToggle" checked />
+                <span>A·B 동시 조작 <span class="quiet">— 재생·프레임 이동·배속을 두 영상에 함께</span></span>
+              </label>
+            </div>
+            <p class="hint" id="syncHint" hidden>기기에서 두 영상이 동시에 재생되지 않으면, 각 영상 아래 재생 버튼으로 따로 재생하세요. 시간 막대는 영상마다 따로 움직일 수 있어요.</p>
+            <p class="hint">프레임 이동은 1/30초 단위로 움직이고 바로 멈춰요. 0.25x로 낮춰 보다가 -1F / +1F로 릴리즈 순간을 잡아 보세요.</p>
+          </div>
 
         <!-- ── 자동 전신 각도 ── -->
         <div class="pose-hud" id="poseHud" data-side="" data-knee="">
@@ -1160,60 +1436,11 @@ input[type="checkbox"].box:checked::after{
           </div>
         </div>
 
-        <div class="transport">
-          <div class="transport-top">
-            <span class="time-main mono" id="timeMain">00:00.00</span>
-            <span class="time-dur mono" id="durMain">/ 00:00.00</span>
-            <span class="active-tag" id="activeTag">A 영상 조작</span>
-          </div>
-
-          <div class="transport-main">
-            <button type="button" class="step" id="stepBack">◀ -1F</button>
-            <button type="button" class="play-big" id="playMain" aria-label="재생"></button>
-            <button type="button" class="step" id="stepFwd">+1F ▶</button>
-          </div>
-
-          <div class="row">
-            <span class="row-label">배속</span>
-            <div class="chips" id="speedChips" role="group" aria-label="재생 배속">
-              <button type="button" class="chip" data-rate="0.1">0.1x</button>
-              <button type="button" class="chip" data-rate="0.25">0.25x</button>
-              <button type="button" class="chip" data-rate="0.5">0.5x</button>
-              <button type="button" class="chip" data-rate="0.75">0.75x</button>
-              <button type="button" class="chip active" data-rate="1">1.0x</button>
+          <div class="adv-block" aria-label="수동 그리기와 각도 측정">
+            <div class="card-title-row">
+              <h2>수동 그리기 · 3점 각도 측정</h2>
+              <span class="draw-target" id="drawTarget">A 영상에 그리기</span>
             </div>
-          </div>
-          <p class="hint" id="speedHint" hidden></p>
-
-          <div class="row">
-            <span class="row-label">A-B 반복</span>
-            <div class="loop-controls">
-              <button type="button" class="btn tiny" id="setA">A 찍기</button>
-              <button type="button" class="btn tiny" id="setB">B 찍기</button>
-              <button type="button" class="btn tiny toggle" id="loopToggle" aria-pressed="false">반복</button>
-              <span class="loop-readout mono" id="loopReadout">A – · B –</span>
-              <button type="button" class="link-btn" id="loopReset" hidden>해제</button>
-            </div>
-          </div>
-
-          <div class="row" id="syncRow" hidden>
-            <label class="switch-row">
-              <input type="checkbox" class="box" id="syncToggle" checked />
-              <span>A·B 동시 조작 <span class="quiet">— 재생·프레임 이동·배속을 두 영상에 함께</span></span>
-            </label>
-          </div>
-          <p class="hint" id="syncHint" hidden>기기에서 두 영상이 동시에 재생되지 않으면, 각 영상 아래 재생 버튼으로 따로 재생하세요. 시간 막대는 영상마다 따로 움직일 수 있어요.</p>
-
-          <p class="hint">프레임 이동은 1/30초 단위로 움직이고 바로 멈춰요. 0.25x로 낮춰 보다가 -1F / +1F로 릴리즈 순간을 잡아 보세요.</p>
-        </div>
-      </section>
-
-      <!-- ── 그리기 도구 ── -->
-      <section class="card" aria-label="그리기와 각도 측정">
-        <div class="card-title-row">
-          <h2>그리기 · 각도 측정</h2>
-          <span class="draw-target" id="drawTarget">A 영상에 그리기</span>
-        </div>
 
         <div class="tool-row" role="group" aria-label="그리기 도구">
           <button type="button" class="tool active" data-tool="move">손 이동</button>
@@ -1237,8 +1464,10 @@ input[type="checkbox"].box:checked::after{
           </div>
         </div>
 
-        <p class="hint" id="toolHint">영상을 탭하면 재생/일시정지돼요. 선수를 탭하면 그 선수를 선택해 따라가요. 선을 그리려면 위에서 도구를 고르세요.</p>
-      </section>
+            <p class="hint" id="toolHint">영상을 탭하면 재생/일시정지돼요. 선수를 탭하면 그 선수를 선택해 따라가요. 선을 그리려면 위에서 도구를 고르세요.</p>
+          </div>
+        </div>
+      </details>
     </div>
 
     <div class="col-side">
@@ -1512,6 +1741,18 @@ input[type="checkbox"].box:checked::after{
     lastTs: 0
   };
 
+  /* ── 공·손목 흐름 궤적 ── */
+  var TRAIL = { enabled: true };
+  var TRAIL_WINDOW = 1.8;   /* 최근 약 1.8초 */
+  var TRAIL_MAX = 45;       /* 또는 최근 약 45프레임 */
+  var TRAIL_GAP = 0.45;     /* 이보다 오래 끊기면 새 구간으로 보고 이어 붙이지 않음 */
+
+  /* ── 4단계 슛폼 정리 기준 ── */
+  var STEP_KNEE_LO = 115, STEP_KNEE_HI = 135;
+  var STEP_ELBOW_LO = 82, STEP_ELBOW_HI = 100;
+  var STEP_ELBOW_MAX_OK = 160;
+  var STEPS = { lastSig: '', active: 0 };
+
   var VISION = { modPromise: null, filesetPromise: null };
 
   function makeSide(key) {
@@ -1573,7 +1814,11 @@ input[type="checkbox"].box:checked::after{
       ballForce: false,
       timing: { catch: null, release: null },
       autoSamples: [],
-      timingAt: 0
+      timingAt: 0,
+      trail: [],
+      poseMinAt: null,
+      poseMaxAt: null,
+      kneeMinAt: null
     };
     sd.ctx = sd.canvas.getContext('2d');
     initPoseSmooth(sd);
@@ -1649,6 +1894,7 @@ input[type="checkbox"].box:checked::after{
       if (end <= L.a) continue;
       if (v.currentTime >= end) {
         try { v.currentTime = L.a; } catch (e) {}
+        resetTrail(sd);
       } else if (v.currentTime < L.a - 0.08) {
         try { v.currentTime = L.a; } catch (e) {}
       }
@@ -1661,6 +1907,7 @@ input[type="checkbox"].box:checked::after{
     var d = isFinite(v.duration) ? v.duration : 0;
     if (L.on && L.a != null && L.b != null && L.b > L.a && L.a < d - 0.05) {
       try { v.currentTime = L.a; } catch (e) {}
+      resetTrail(S[k]);
       playSide(k);
     }
     updatePlayUI();
@@ -1678,6 +1925,7 @@ input[type="checkbox"].box:checked::after{
         try { v.currentTime = Math.max(0, Math.min(L.a, d - 0.02)); } catch (e) {}
       }
     }
+    if (v.ended || (v.currentTime || 0) <= 0.04) resetTrail(sd);
     try {
       var p = v.play();
       if (p && typeof p.catch === 'function') p.catch(function () { updatePlayUI(); });
@@ -2039,6 +2287,7 @@ input[type="checkbox"].box:checked::after{
     if (!sd.loaded) return;
     var cr = contentRect(sd);
     if (POSE.enabled && sd.poses && sd.poses.length) drawPoseOverlay(ctx, sd, cr);
+    drawTrail(ctx, sd, cr);
     if (BALL.enabled && sd.ballTrail && sd.ballTrail.length) drawBallOverlay(ctx, sd, cr);
     for (var i = 0; i < sd.shapes.length; i++) drawShape(ctx, sd.shapes[i], cr, null);
     if (sd.drag) drawShape(ctx, sd.drag, cr, null);
@@ -2227,6 +2476,10 @@ input[type="checkbox"].box:checked::after{
     sd.kneeAngle = null;
     sd.kneeMin = null;
     sd.kneeMax = null;
+    sd.poseMinAt = null;
+    sd.poseMaxAt = null;
+    sd.kneeMinAt = null;
+    sd.trail = [];
     clearReleaseHeight(sd);
     initPoseSmooth(sd);
     sd.autoSamples = [];
@@ -2277,7 +2530,112 @@ input[type="checkbox"].box:checked::after{
     return { x: cr.x + p.x * cr.w, y: cr.y + p.y * cr.h };
   }
 
-  function drawSkeleton(ctx, pose, cr, col, alpha, width) {
+  /* ── 공·손목 이동 흐름선(궤적) ──
+     추적 중인 선수의 슈팅 손목(또는 같은 프레임에서 인식된 공) 좌표를 타임스탬프와 함께 기록하고,
+     최근 약 1.8초(또는 45프레임)의 점들을 부드러운 베지어 곡선으로 그린다. */
+  function resetTrail(sd) {
+    if (sd) sd.trail = [];
+  }
+
+  function pruneTrail(tr, t) {
+    while (tr.length && (tr.length > TRAIL_MAX || t - tr[0].t > TRAIL_WINDOW)) tr.shift();
+  }
+
+  function pushTrailPoint(sd, x, y, t, src) {
+    if (!sd || !isFinite(x) || !isFinite(y) || !isFinite(t)) return;
+    if (x < -0.05 || x > 1.05 || y < -0.05 || y > 1.05) return;
+    var tr = sd.trail || (sd.trail = []);
+    if (tr.length) {
+      var last = tr[tr.length - 1];
+      if (t < last.t - 0.002 || t - last.t > TRAIL_GAP) tr.length = 0;
+      else if (Math.abs(t - last.t) < 0.0015) {
+        // 같은 프레임이면 공 인식 위치를 우선하고, 손목으로 덮어쓰지 않는다
+        if (src === 'wrist' && last.src === 'ball') { pruneTrail(tr, t); return; }
+        last.x = x; last.y = y; last.t = t; last.src = src;
+        pruneTrail(tr, t);
+        return;
+      }
+    }
+    tr.push({ x: x, y: y, t: t, src: src });
+    pruneTrail(tr, t);
+  }
+
+  function traceSmoothPath(ctx, pts) {
+    var n = pts.length;
+    if (!n) return;
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    if (n === 2) { ctx.lineTo(pts[1].x, pts[1].y); return; }
+    for (var i = 0; i < n - 1; i++) {
+      var p0 = pts[i > 0 ? i - 1 : 0];
+      var p1 = pts[i];
+      var p2 = pts[i + 1];
+      var p3 = pts[i + 2 < n ? i + 2 : n - 1];
+      var c1x = p1.x + (p2.x - p0.x) / 6;
+      var c1y = p1.y + (p2.y - p0.y) / 6;
+      var c2x = p2.x - (p3.x - p1.x) / 6;
+      var c2y = p2.y - (p3.y - p1.y) / 6;
+      ctx.bezierCurveTo(c1x, c1y, c2x, c2y, p2.x, p2.y);
+    }
+  }
+
+  function drawTrail(ctx, sd, cr) {
+    if (!TRAIL.enabled) return;
+    var tr = sd.trail || [];
+    if (!tr.length) return;
+    var pts = [];
+    for (var i = 0; i < tr.length; i++) {
+      pts.push({ x: cr.x + tr[i].x * cr.w, y: cr.y + tr[i].y * cr.h });
+    }
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (pts.length === 1) {
+      ctx.beginPath();
+      ctx.arc(pts[0].x, pts[0].y, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(74,222,128,.92)';
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+    // 1) 어두운 외곽선으로 밝은 배경에서도 선이 또렷하게
+    traceSmoothPath(ctx, pts);
+    ctx.strokeStyle = 'rgba(2,12,8,.72)';
+    ctx.lineWidth = 10;
+    ctx.stroke();
+    // 2) 초록 글로우
+    traceSmoothPath(ctx, pts);
+    ctx.shadowColor = 'rgba(74,222,128,.9)';
+    ctx.shadowBlur = 14;
+    ctx.strokeStyle = 'rgba(74,222,128,.55)';
+    ctx.lineWidth = 6.5;
+    ctx.stroke();
+    // 3) 네온 그린 코어 (꼬리→머리로 점점 선명하게)
+    traceSmoothPath(ctx, pts);
+    var a = pts[0], b = pts[pts.length - 1];
+    var grad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+    grad.addColorStop(0, 'rgba(74,222,128,.16)');
+    grad.addColorStop(0.55, 'rgba(110,247,165,.88)');
+    grad.addColorStop(1, '#9BF8C4');
+    ctx.shadowBlur = 6;
+    ctx.shadowColor = 'rgba(74,222,128,.9)';
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 4.2;
+    ctx.stroke();
+    // 현재 지점(머리) 마커
+    ctx.shadowBlur = 0;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, 6.8, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(2,12,8,.78)';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, 4.2, 0, Math.PI * 2);
+    ctx.fillStyle = '#D6FFE7';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawSkeleton(ctx, pose, cr, col, alpha, width, glow) {
     var lms = pose.lms;
     if (!lms) return;
     ctx.save();
@@ -2286,6 +2644,7 @@ input[type="checkbox"].box:checked::after{
     ctx.lineJoin = 'round';
     var used = {};
     for (var pass = 0; pass < 2; pass++) {
+      ctx.shadowBlur = 0;
       for (var i = 0; i < BODY_LINKS.length; i++) {
         var ia = BODY_LINKS[i][0], ib = BODY_LINKS[i][1];
         var a = lms[ia], b = lms[ib];
@@ -2296,18 +2655,30 @@ input[type="checkbox"].box:checked::after{
         ctx.beginPath();
         ctx.moveTo(A.x, A.y);
         ctx.lineTo(B.x, B.y);
-        ctx.strokeStyle = pass === 0 ? 'rgba(0,0,0,.5)' : col;
-        ctx.lineWidth = pass === 0 ? width + 2.4 : width;
+        if (pass === 0) {
+          ctx.strokeStyle = 'rgba(0,0,0,.62)';
+          ctx.lineWidth = width + (glow ? 4.2 : 2.4);
+        } else {
+          ctx.strokeStyle = col;
+          ctx.lineWidth = width;
+          if (glow) { ctx.shadowColor = col; ctx.shadowBlur = 12; }
+        }
         ctx.stroke();
       }
     }
+    ctx.shadowBlur = 0;
+    var dotR = Math.max(2.2, width * 0.86);
     for (var k in used) {
       if (!Object.prototype.hasOwnProperty.call(used, k)) continue;
       var p = lms[k];
       if (!p) continue;
       var q = poseScreenPt(p, cr);
       ctx.beginPath();
-      ctx.arc(q.x, q.y, Math.max(2, width * 0.62), 0, Math.PI * 2);
+      ctx.arc(q.x, q.y, dotR + (glow ? 1.8 : 1), 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0,0,0,.68)';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(q.x, q.y, dotR, 0, Math.PI * 2);
       ctx.fillStyle = col;
       ctx.fill();
     }
@@ -2356,12 +2727,12 @@ input[type="checkbox"].box:checked::after{
     var selIdx = sel ? poses.indexOf(sel) : -1;
     for (var i = 0; i < poses.length; i++) {
       if (poses[i] === sel) continue;
-      drawSkeleton(ctx, poses[i], cr, '#C7D2E0', 0.5, 1.7);
+      drawSkeleton(ctx, poses[i], cr, '#C7D2E0', 0.42, 1.8, false);
       drawPoseBadge(ctx, poses[i], cr, i, false);
     }
     if (!sel) return;
-    var col = (sd.poseSide === 'left') ? '#22D3EE' : '#A3E635';
-    drawSkeleton(ctx, sel, cr, col, 0.96, 3);
+    var col = (sd.poseSide === 'left') ? '#22D3EE' : '#3DF58C';
+    drawSkeleton(ctx, sel, cr, col, 0.98, 4.6, true);
     drawPoseBadge(ctx, sel, cr, selIdx >= 0 ? selIdx : 0, true);
     if (sd.kneePts && sd.kneePts.length === 3) {
       drawAngle(ctx, sd.kneePts.map(function (p) { return poseScreenPt(p, cr); }), '#FB923C', cr);
@@ -2856,6 +3227,7 @@ input[type="checkbox"].box:checked::after{
     var hasPin = false;
     for (var i = 0; i < top.length; i++) if (top[i].player.id === MATCH.pinId) hasPin = true;
     if (!hasPin) MATCH.pinId = null;
+    updateSummaryMatch(top, loaded);
     var sig = JSON.stringify({
       k: state.active, ld: loaded, pin: MATCH.pinId,
       v: MATCH_METRICS.map(function (m) { return vals[m.key] == null ? null : Math.round(vals[m.key] * 100) / 100; }),
@@ -2935,6 +3307,237 @@ input[type="checkbox"].box:checked::after{
     $('matchTop3').innerHTML = topHTML;
   }
 
+  /* ────────────── 상단 요약 바 (핵심 3카드) ────────────── */
+  function updateSummaryAngles(sd, on) {
+    var ang = on ? sd.poseAngle : null;
+    var kang = on ? sd.kneeAngle : null;
+    var en = $('sumElbowNow');
+    if (!en) return;
+    en.textContent = ang != null ? Math.round(ang) : '–';
+    var eu = $('sumElbowUnit');
+    if (eu) eu.hidden = ang == null;
+    var er = $('sumElbowRange');
+    if (er) {
+      var mn = (sd && sd.poseMin != null) ? Math.round(sd.poseMin) + '°' : '–';
+      var mx = (sd && sd.poseMax != null) ? Math.round(sd.poseMax) + '°' : '–';
+      er.textContent = '접힘 ' + mn + ' → 폄 ' + mx;
+    }
+    var kn = $('sumKneeNow');
+    if (kn) {
+      kn.textContent = kang != null ? Math.round(kang) : '–';
+      var ku = $('sumKneeUnit');
+      if (ku) ku.hidden = kang == null;
+      var ks = $('sumKneeMinSub');
+      if (ks) ks.textContent = '가장 굽힘 ' + ((sd && sd.kneeMin != null) ? Math.round(sd.kneeMin) + '°' : '–');
+    }
+  }
+
+  function updateSummaryMatch(top, loaded) {
+    var nm = $('sumMatchName');
+    if (!nm) return;
+    var pc = $('sumMatchPct'), sb = $('sumMatchSub');
+    if (top && top.length) {
+      nm.textContent = top[0].player.name;
+      if (pc) pc.textContent = top[0].sim + '%';
+      if (sb) sb.textContent = '유사 · 탭해서 TOP 3 보기';
+    } else {
+      nm.textContent = '–';
+      if (pc) pc.textContent = '–';
+      if (sb) sb.textContent = loaded ? '측정 중… (영상을 재생해 주세요)' : '영상을 재생하면 찾아줘요';
+    }
+  }
+
+  /* ────────────── 4단계 슛폼 정리 ────────────── */
+  function stepTimes(sd, auto) {
+    var out = [null, null, null, null];
+    if (!sd || !sd.loaded) return out;
+    if (auto === undefined) { try { auto = computeAutoTiming(sd); } catch (e) { auto = null; } }
+    var c = sd.timing.catch, r = sd.timing.release;
+    var d = isFinite(sd.video.duration) ? sd.video.duration : 0;
+    function okT(v) { return v != null && isFinite(v) && v >= 0 && (d <= 0 || v <= d); }
+    // 1. 셋 볼 & 시선: 공 잡은 시점 → 최소 무릎 직전 → 자동 캐치 → 최소 팔꿈치 시점
+    if (okT(c)) out[0] = c;
+    else if (auto && okT(auto.catchT) && (!okT(sd.kneeMinAt) || auto.catchT <= sd.kneeMinAt)) out[0] = auto.catchT;
+    else if (okT(sd.kneeMinAt)) out[0] = Math.max(0, sd.kneeMinAt - 0.35);
+    else if (auto && okT(auto.catchT)) out[0] = auto.catchT;
+    else if (okT(sd.poseMinAt)) out[0] = sd.poseMinAt;
+    // 2. 무릎·엉덩이 굽히기: 가장 굽힌 순간
+    if (okT(sd.kneeMinAt)) out[1] = sd.kneeMinAt;
+    // 3. 셋포인트: 팔꿈치가 가장 접힌 순간
+    if (okT(sd.poseMinAt)) out[2] = sd.poseMinAt;
+    // 4. 릴리즈: 팔꿈치가 가장 펴진 순간 → 수동 릴리즈 → 자동 릴리즈
+    if (okT(sd.poseMaxAt)) out[3] = sd.poseMaxAt;
+    else if (okT(r) && (c == null || r >= c)) out[3] = r;
+    else if (auto && okT(auto.relT)) out[3] = auto.relT;
+    return out;
+  }
+
+  function buildStepFeedback(sd, times, auto) {
+    var fb = [
+      '영상을 불러오면 공 잡는 장면을 찾아 알려줘요.',
+      '영상을 불러오면 가장 굽힌 무릎 각도를 알려줘요.',
+      '영상을 불러오면 셋포인트 팔꿈치 각도와 타점을 알려줘요.',
+      '영상을 불러오면 릴리즈 팔꿈치 각도와 발사각을 알려줘요.'
+    ];
+    var filled = [false, false, false, false];
+    if (!sd || !sd.loaded) return { fb: fb, filled: filled };
+    if (auto === undefined) { try { auto = computeAutoTiming(sd); } catch (e) { auto = null; } }
+    // 1. 셋 볼 & 시선
+    var c = sd.timing.catch;
+    if (c != null) {
+      fb[0] = '공 잡음 ' + fmt(c) + '. 잡는 순간 시선을 림에 고정했는지 확인해 보세요.';
+      filled[0] = true;
+    } else if (auto && auto.catchT != null && (sd.kneeMinAt == null || auto.catchT <= sd.kneeMinAt)) {
+      fb[0] = fmt(auto.catchT) + ' 무렵 팔꿈치가 접히며 셋 볼이 시작돼요. 시선은 림에 고정!';
+      filled[0] = true;
+    } else if (times[0] != null) {
+      fb[0] = fmt(times[0]) + ' 무렵, 무릎을 굽히기 전 셋 볼 자세예요. 시선은 림에 고정!';
+      filled[0] = true;
+    } else if (auto && auto.catchT != null) {
+      fb[0] = fmt(auto.catchT) + ' 무렵 팔꿈치가 접히며 셋 볼이 시작돼요. 시선은 림에 고정!';
+      filled[0] = true;
+    } else {
+      fb[0] = '아직 셋 볼 장면을 못 찾았어요. 영상을 재생해 보세요.';
+    }
+    // 2. 무릎·엉덩이 굽히기 (이상적 115~135°)
+    if (sd.kneeMin != null) {
+      var k = Math.round(sd.kneeMin);
+      if (k > STEP_KNEE_HI) fb[1] = '무릎을 ' + k + '°까지만 굽혔어요. 조금 더 굽혀 힘을 모아보세요 (이상적 115~135°).';
+      else if (k < STEP_KNEE_LO) fb[1] = '무릎을 ' + k + '°까지 깊게 굽혔어요. 115~135° 정도로 조금만 덜 굽혀도 충분해요.';
+      else fb[1] = '무릎을 ' + k + '°까지 잘 굽혔어요. 이상적 범위(115~135°) 안이라 하체 힘을 잘 모았어요.';
+      filled[1] = true;
+    } else fb[1] = '아직 무릎 각도를 못 쟀어요. 영상을 재생해 보세요.';
+    // 3. 셋포인트 올리기 (이상적 팔꿈치 82~100° + 타점)
+    if (sd.poseMin != null) {
+      var e = Math.round(sd.poseMin);
+      var t3;
+      if (e > 104) t3 = '팔꿈치를 ' + e + '°로 접어 셋포인트를 잡았어요. 조금 더 접어 공을 이마 위로 올려 보세요.';
+      else if (e < STEP_ELBOW_LO) t3 = '팔꿈치를 ' + e + '°로 깊게 접었어요. 공을 이마 앞에 가볍게 두는 느낌으로 조금 풀어 보세요.';
+      else t3 = '팔꿈치를 ' + e + '°로 접어 셋포인트를 잘 잡았어요 (이상적 82~100°).';
+      if (sd.releaseHeightScore != null) {
+        var cat = heightCatFromScore(sd.releaseHeightScore);
+        if (cat === 'high') t3 += ' 타점은 머리 위예요.';
+        else if (cat === 'forehead') t3 += ' 타점은 이마 앞이에요.';
+        else t3 += ' 타점이 턱·눈높이로 낮아요. 공을 이마 위로 좀 더 높여 보세요.';
+      }
+      fb[2] = t3;
+      filled[2] = true;
+    } else fb[2] = '아직 셋포인트 팔꿈치 각도를 못 쟀어요. 영상을 재생해 보세요.';
+    // 4. 릴리즈 & 팔로우스루 (팔꿈치 폄 + 릴리즈 시간 + 발사각)
+    var parts = [];
+    if (sd.poseMax != null) {
+      var m = Math.round(sd.poseMax);
+      if (m < STEP_ELBOW_MAX_OK) parts.push('팔꿈치를 ' + m + '°까지 폈어요. 팔을 끝까지 더 펴 팔로우스루를 마무리해요.');
+      else parts.push('팔꿈치를 ' + m + '°까지 쫙 폈어요. 팔로우스루가 깔끔해요.');
+    }
+    var rel = null;
+    if (sd.timing.catch != null && sd.timing.release != null && sd.timing.release >= sd.timing.catch) rel = sd.timing.release - sd.timing.catch;
+    else if (auto) rel = auto.dur;
+    if (rel != null && isFinite(rel)) {
+      var rv = rel.toFixed(2) + '초';
+      if (rel > 0.6) parts.push('릴리즈는 ' + rv + '로 느린 편이에요. 조금 더 빠르게 올려 보세요.');
+      else if (rel < 0.3) parts.push('릴리즈는 ' + rv + '로 빠르게 채는 원모션이에요.');
+      else parts.push('릴리즈는 ' + rv + '로 안정적이에요.');
+    }
+    var man = launchShapeAngle(sd);
+    var la = man != null ? man : (sd.ballAngle != null ? sd.ballAngle : null);
+    if (la != null) {
+      var lv = Math.round(la);
+      if (la < 44) parts.push('발사각 ' + lv + '°로 아치가 낮아요. 조금 더 높여 보세요.');
+      else if (la > 58) parts.push('발사각 ' + lv + '°로 아치가 높아요. 조금 더 곧게 던져도 좋아요.');
+      else parts.push('발사각 ' + lv + '°로 좋은 아치예요.');
+    }
+    if (parts.length) { fb[3] = parts.join(' '); filled[3] = true; }
+    else fb[3] = '아직 릴리즈 장면을 못 찾았어요. 영상을 재생해 보세요.';
+    return { fb: fb, filled: filled };
+  }
+
+  function updateStepsHud() {
+    if (!$('stepList')) return;
+    var sd = S[state.active];
+    var loaded = !!(sd && sd.loaded);
+    var auto = null;
+    if (loaded) { try { auto = computeAutoTiming(sd); } catch (e) { auto = null; } }
+    var times = stepTimes(sd, auto);
+    var f = buildStepFeedback(sd, times, auto);
+    var sig = JSON.stringify({
+      k: state.active, ld: loaded,
+      t: times.map(function (x) { return x == null ? null : Math.round(x * 100) / 100; }),
+      fb: f.fb, fl: f.filled
+    });
+    if (sig === STEPS.lastSig) return;
+    STEPS.lastSig = sig;
+    for (var i = 0; i < 4; i++) {
+      var fbEl = $('stepFb' + (i + 1));
+      if (fbEl) {
+        fbEl.textContent = f.fb[i];
+        fbEl.classList.toggle('dim', !f.filled[i]);
+      }
+      var jb = $('stepJump' + (i + 1));
+      if (jb) {
+        var t = times[i];
+        jb.disabled = t == null;
+        jb.textContent = t != null ? '이 장면 보기 · ' + fmt(t) : '이 장면 보기';
+      }
+    }
+    var meta = $('stepsMeta');
+    if (meta) meta.textContent = !loaded ? '따라 하기 가이드' : ((f.filled[0] || f.filled[1] || f.filled[2] || f.filled[3]) ? '내 영상 기준 피드백' : '영상 재생 중 자동으로 채워져요');
+  }
+
+  function jumpToStep(n) {
+    var sd = S[state.active];
+    if (!sd || !sd.loaded) { toast('먼저 영상을 불러와 주세요.'); return; }
+    var times = stepTimes(sd);
+    var t = times[n - 1];
+    if (t == null) { toast('아직 이 장면을 찾지 못했어요. 영상을 재생해 보세요.'); return; }
+    var v = sd.video;
+    try { v.pause(); } catch (e) {}
+    var d = isFinite(v.duration) ? v.duration : 0;
+    var target = d > 0 ? clamp(t, 0, d - 0.001) : Math.max(0, t);
+    try { v.currentTime = target; } catch (e) {}
+    sd.poseLastTime = -1;
+    sd.poseForce = true;
+    sd.ballLastTime = -1;
+    sd.ballForce = true;
+    resetTrail(sd);
+    var items = $('stepList').querySelectorAll('.step-item');
+    for (var i = 0; i < items.length; i++) {
+      items[i].classList.toggle('active', parseInt(items[i].getAttribute('data-step'), 10) === n);
+    }
+    STEPS.active = n;
+    requestTick();
+    updateTimes();
+    updatePlayUI();
+    flashEl($('timeMain'));
+    flashEl(sd.time);
+    var stage = $('stage' + state.active);
+    if (stage && stage.scrollIntoView) { try { stage.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }
+  }
+
+  /* ────────────── 궤적 ON/OFF 칩 ────────────── */
+  function updateTrailUI() {
+    var ids = ['trailToggle', 'trailToggleB'];
+    for (var i = 0; i < ids.length; i++) {
+      var el = $(ids[i]);
+      if (!el) continue;
+      el.setAttribute('aria-pressed', TRAIL.enabled ? 'true' : 'false');
+      el.textContent = TRAIL.enabled ? '궤적 ON' : '궤적 OFF';
+    }
+  }
+
+  function bindTrailToggle(id) {
+    var el = $(id);
+    if (!el) return;
+    el.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      TRAIL.enabled = !TRAIL.enabled;
+      updateTrailUI();
+      redraw(S.A);
+      redraw(S.B);
+    });
+  }
+
   function posePlayerIndex(sd) {
     if (!sd || !sd.selectedPose || !sd.poses) return -1;
     return sd.poses.indexOf(sd.selectedPose);
@@ -3009,7 +3612,9 @@ input[type="checkbox"].box:checked::after{
     var st = $('poseStatus');
     st.textContent = info.text;
     st.classList.toggle('warn', !!info.warn);
+    updateSummaryAngles(sd, on);
     updateMatchHud();
+    updateStepsHud();
   }
 
   function launchShapeAngle(sd) {
@@ -3069,6 +3674,7 @@ input[type="checkbox"].box:checked::after{
     st.textContent = info.text;
     st.classList.toggle('warn', !!info.warn);
     updateMatchHud();
+    updateStepsHud();
   }
 
   function recordAutoSample(sd, chosen, aspect) {
@@ -3172,6 +3778,7 @@ input[type="checkbox"].box:checked::after{
       sub.textContent = state.active + ' 영상 · 영상 불러오기 전';
       autoEl.textContent = '영상에서 공을 잡은 순간과 던진 순간에 버튼을 누르면 걸린 시간을 재요. 버튼 값이 없으면 팔꿈치 접힘→폄 구간을 자동 참고로 보여줘요.';
       updateMatchHud();
+      updateStepsHud();
       return;
     }
     if (manualOk) {
@@ -3205,6 +3812,7 @@ input[type="checkbox"].box:checked::after{
       }
     }
     updateMatchHud();
+    updateStepsHud();
   }
 
   function markTiming(which) {
@@ -3307,11 +3915,13 @@ input[type="checkbox"].box:checked::after{
       sd.poseSide = chosen.side;
       sd.poseAngle = armRes.display;
       if (armRes.record != null) {
-        if (sd.poseMin == null || armRes.record < sd.poseMin) sd.poseMin = armRes.record;
-        if (sd.poseMax == null || armRes.record > sd.poseMax) sd.poseMax = armRes.record;
+        if (sd.poseMin == null || armRes.record < sd.poseMin) { sd.poseMin = armRes.record; sd.poseMinAt = tNow; }
+        if (sd.poseMax == null || armRes.record > sd.poseMax) { sd.poseMax = armRes.record; sd.poseMaxAt = tNow; }
         chosenRec = { side: chosen.side, a: chosen.a, b: chosen.b, c: chosen.c, vis: chosen.vis, angle: armRes.record };
         if (lms) recordReleaseHeight(sd, lms, chosenRec);
       }
+      // 슈팅 손목의 이동 흐름을 기록 (같은 프레임에서 공이 잡히면 공 위치로 덮어씀)
+      pushTrailPoint(sd, chosen.c.x, chosen.c.y, tNow, 'wrist');
     }
     var knee = null;
     if (lms) {
@@ -3337,7 +3947,7 @@ input[type="checkbox"].box:checked::after{
       sd.kneeSide = knee.side;
       sd.kneeAngle = kneeRes.display;
       if (kneeRes.record != null) {
-        if (sd.kneeMin == null || kneeRes.record < sd.kneeMin) sd.kneeMin = kneeRes.record;
+        if (sd.kneeMin == null || kneeRes.record < sd.kneeMin) { sd.kneeMin = kneeRes.record; sd.kneeMinAt = tNow; }
         if (sd.kneeMax == null || kneeRes.record > sd.kneeMax) sd.kneeMax = kneeRes.record;
       }
     }
@@ -3468,6 +4078,8 @@ input[type="checkbox"].box:checked::after{
       }
       while (tr.length && (t - tr[0].t > 2.0 || tr.length > 40)) tr.shift();
       updateBallAngle(sd);
+      // 손목 흐름선에 인식된 공 위치를 함께 반영
+      pushTrailPoint(sd, best.cx, best.cy, t, 'ball');
     } else {
       sd.ball = null;
       while (tr.length && t - tr[0].t > 2.0) tr.shift();
@@ -3676,6 +4288,10 @@ input[type="checkbox"].box:checked::after{
     sd.kneeAngle = null;
     sd.kneeMin = null;
     sd.kneeMax = null;
+    sd.poseMinAt = null;
+    sd.poseMaxAt = null;
+    sd.kneeMinAt = null;
+    sd.trail = [];
     clearReleaseHeight(sd);
     initPoseSmooth(sd);
     sd.poseLastTime = (sd.video && isFinite(sd.video.currentTime)) ? sd.video.currentTime : -1;
@@ -4051,6 +4667,7 @@ input[type="checkbox"].box:checked::after{
     v.addEventListener('timeupdate', function () { updateTimes(); });
     v.addEventListener('seeked', function () {
       updateTimes();
+      if ((v.currentTime || 0) <= 0.02 || (sd.poseLastTime >= 0 && v.currentTime < sd.poseLastTime - 0.002)) resetTrail(sd);
       sd.poseForce = true;
       sd.ballForce = true;
       sd.ballLastTime = -1;
@@ -4363,12 +4980,46 @@ input[type="checkbox"].box:checked::after{
     toast((state.chkTab === 'shot' ? '슛' : '드리블') + ' 폼 체크를 초기화했어요.');
   }
 
+  /* ────────────── 고급 도구 열기/닫기 ────────────── */
+  function syncAdvLabel() {
+    var d = $('advDetails');
+    var lb = $('advLabel');
+    if (!d || !lb) return;
+    lb.textContent = d.open ? '고급 측정 · A/B 비교 닫기' : '고급 측정 · A/B 비교 열기';
+  }
+
+  function openAdv() {
+    var d = $('advDetails');
+    if (d && !d.open) d.open = true;
+    syncAdvLabel();
+  }
+
   /* ────────────── 초기화 ────────────── */
   function bindEvents() {
     bindFileInput('fileA', 'A');
     bindFileInput('fileB', 'B');
     $('swapA').addEventListener('click', function () { $('fileA').click(); });
     $('swapB').addEventListener('click', function () { $('fileB').click(); });
+
+    bindTrailToggle('trailToggle');
+    bindTrailToggle('trailToggleB');
+    $('advDetails').addEventListener('toggle', syncAdvLabel);
+
+    $('sumMatch').addEventListener('click', function () {
+      openAdv();
+      var sd = S[state.active];
+      var hasTop = MATCH.top && MATCH.top.length;
+      try { $('matchHud').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+      flashEl($('matchPct'));
+      if (!hasTop) toast(sd && sd.loaded ? '측정된 지표가 아직 부족해요. 영상을 재생해 보세요.' : '먼저 영상을 불러와 주세요.');
+    });
+
+    $('stepList').addEventListener('click', function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest('.step-jump') : null;
+      if (!b || b.disabled) return;
+      var n = parseInt(b.getAttribute('data-step'), 10);
+      if (n >= 1 && n <= 4) jumpToStep(n);
+    });
 
     $('modeSingle').addEventListener('click', function () { setCompare(false); });
     $('modeCompare').addEventListener('click', function () { setCompare(true); });
@@ -4600,6 +5251,8 @@ input[type="checkbox"].box:checked::after{
     setCompare(false);
     renderBookmarks();
     renderChecklist();
+    updateTrailUI();
+    syncAdvLabel();
     updateAll();
   }
 
