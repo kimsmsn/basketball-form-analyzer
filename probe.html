@@ -11,7 +11,7 @@ window.addEventListener('unhandledrejection', function (e) { log('unhandledrejec
     log('UA: ' + navigator.userAgent);
     log('coi: ' + window.crossOriginIsolated + ' offscreen: ' + (typeof OffscreenCanvas));
     var t0 = performance.now();
-    var r = await fetch('pose_landmarker_lite.task');
+    var r = await fetch('https://cdn.jsdelivr.net/gh/kimsmsn/basketball-form-analyzer@main/pose_landmarker_lite.task');
     log('fetch status ' + r.status + ' len ' + r.headers.get('content-length') + ' type ' + r.headers.get('content-type'));
     var buf = new Uint8Array(await r.arrayBuffer());
     log('fetched bytes ' + buf.length + ' in ' + Math.round(performance.now() - t0) + 'ms');
