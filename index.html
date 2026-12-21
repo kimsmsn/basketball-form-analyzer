@@ -1929,6 +1929,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
       poseMaxAt: null,
       kneeMinAt: null,
       styleLock: null,
+      autoTimingLock: null,
       dribSamples: [],
       dribTrailL: [],
       dribTrailR: []
@@ -2035,10 +2036,14 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
       resetTrail(S[k]);
       playSide(k);
     } else {
-      /* 끝까지 재생한 영상은 분석값을 기준으로 스타일을 고정한다 */
+      /* 끝까지 재생한 영상은 분석값을 기준으로 스타일·자동 타이밍을 고정한다 (탐색해도 기준이 흔들리지 않게) */
+      try { S[k].autoTimingLock = computeAutoTiming(S[k]); } catch (e) {}
       lockShotStyle(S[k]);
       STEPS.lastSig = '';
+      MATCH.lastSig = '';
       updateStepsHud();
+      updateMatchHud(true);
+      updateTimingHud();
     }
     updatePlayUI();
   }
@@ -2619,6 +2624,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     sd.dribTrailR = [];
     sd.dribSamples = [];
     sd.styleLock = null;
+    sd.autoTimingLock = null;
     clearReleaseHeight(sd);
     initPoseSmooth(sd);
     sd.autoSamples = [];
@@ -3313,7 +3319,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
         vals.src.releaseTime = 'manual';
       }
     } else if (!(c != null && r != null && r < c)) {
-      var auto = computeAutoTiming(sd);
+      var auto = sd.autoTimingLock || computeAutoTiming(sd);
       if (auto && plausibleMetric('releaseTime', auto.dur)) {
         vals.releaseTime = auto.dur;
         vals.src.releaseTime = 'auto';
@@ -4008,7 +4014,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     var out = { style: 'two', score: 0, gap: null, cat: null, relTime: null, reasons: [] };
     if (!sd || !sd.loaded) return out;
     if (!vals) { try { vals = collectShotMetrics(sd); } catch (e) { vals = { src: {} }; } }
-    var auto = null; try { auto = computeAutoTiming(sd); } catch (e) { auto = null; }
+    var auto = null; try { auto = sd.autoTimingLock || computeAutoTiming(sd); } catch (e) { auto = null; }
     var score = 0;
     var cat = vals.releaseHeightCat || (sd.releaseHeightScore != null ? heightCatFromScore(sd.releaseHeightScore) : null);
     out.cat = cat || null;
@@ -4122,7 +4128,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
   function buildShotSteps(sd) {
     var loaded = !!(sd && sd.loaded);
     var auto = null;
-    if (loaded) { try { auto = computeAutoTiming(sd); } catch (e) { auto = null; } }
+    if (loaded) { try { auto = sd.autoTimingLock || computeAutoTiming(sd); } catch (e) { auto = null; } }
     var vals = loaded ? collectShotMetrics(sd) : { src: {} };
     var cnt = 0;
     MATCH_METRICS.forEach(function (m) { if (vals[m.key] != null) cnt++; });
@@ -5280,6 +5286,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     sd.dribTrailR = [];
     sd.dribSamples = [];
     sd.styleLock = null;
+    sd.autoTimingLock = null;
     STEPS.lastSig = '';
     clearReleaseHeight(sd);
     initPoseSmooth(sd);
