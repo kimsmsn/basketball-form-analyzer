@@ -410,6 +410,79 @@ input[type="checkbox"].box:checked::after{
   transform:rotate(-45deg) translate(1px,-2px);
 }
 
+/* ── 자동 팔꿈치 각도 HUD ── */
+.pose-hud{
+  margin-top:12px;
+  background:var(--fill);
+  border-radius:16px;
+  padding:12px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.pose-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.pose-current{display:flex;align-items:baseline;gap:8px;flex:1;min-width:0;flex-wrap:wrap;}
+.pose-label{font-size:12px;font-weight:700;color:var(--quiet);white-space:nowrap;}
+.pose-angle{
+  font-family:"Barlow Condensed",Pretendard,sans-serif;
+  font-size:34px;
+  font-weight:800;
+  line-height:1;
+  letter-spacing:.01em;
+  color:var(--lime);
+  font-variant-numeric:tabular-nums;
+}
+.pose-hud[data-side="left"] .pose-angle{color:var(--cyan);}
+.pose-hud[data-side=""] .pose-angle{color:var(--quiet);}
+.pose-arm{
+  font-size:11.5px;
+  font-weight:700;
+  color:var(--quiet);
+  background:var(--card);
+  padding:4px 9px;
+  border-radius:999px;
+  white-space:nowrap;
+}
+.pose-arm.on{background:var(--lime);color:var(--ground);}
+.pose-hud[data-side="left"] .pose-arm.on{background:var(--cyan);color:#08161B;}
+.pose-arms{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:2px;
+  background:var(--card);
+  border-radius:12px;
+  padding:3px;
+}
+.pose-arms .seg-btn{width:100%;padding:0 6px;}
+.pose-stats{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;
+  gap:8px;
+  align-items:stretch;
+}
+.pose-stat{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  background:var(--card);
+  border-radius:12px;
+  padding:8px 10px;
+  min-width:0;
+}
+.pose-stat-label{font-size:11px;font-weight:700;color:var(--quiet);white-space:nowrap;}
+.pose-stat-val{
+  font-family:"Barlow Condensed",Pretendard,sans-serif;
+  font-size:22px;
+  font-weight:800;
+  line-height:1.05;
+  color:var(--text);
+  font-variant-numeric:tabular-nums;
+}
+.pose-stats .link-btn{white-space:nowrap;}
+.pose-hud .hint{margin:0;}
+.pose-hud.off .pose-angle,.pose-hud.off .pose-stat-val{opacity:.45;}
+.pose-hud.off .pose-arms{opacity:.55;}
+
 /* ── 그리기 도구 카드 ── */
 .draw-target{
   font-size:11.5px;
@@ -722,6 +795,35 @@ input[type="checkbox"].box:checked::after{
           </div>
         </div>
 
+        <!-- ── 자동 팔꿈치 각도 ── -->
+        <div class="pose-hud" id="poseHud" data-side="">
+          <div class="pose-top">
+            <div class="pose-current">
+              <span class="pose-label">팔꿈치 각도</span>
+              <span class="pose-angle" id="poseAngle">–</span>
+              <span class="pose-arm" id="poseArm">양팔 자동</span>
+            </div>
+            <button type="button" class="btn tiny toggle" id="poseToggle" aria-pressed="true">자동 각도 ON</button>
+          </div>
+          <div class="pose-arms seg" id="poseArmSeg" role="group" aria-label="추적할 팔">
+            <button type="button" class="seg-btn active" data-arm="auto">양팔 자동</button>
+            <button type="button" class="seg-btn" data-arm="right">오른팔</button>
+            <button type="button" class="seg-btn" data-arm="left">왼팔</button>
+          </div>
+          <div class="pose-stats">
+            <div class="pose-stat">
+              <span class="pose-stat-label">최소 · 접힘</span>
+              <span class="pose-stat-val" id="poseMin">–</span>
+            </div>
+            <div class="pose-stat">
+              <span class="pose-stat-label">최대 · 폄</span>
+              <span class="pose-stat-val" id="poseMax">–</span>
+            </div>
+            <button type="button" class="link-btn" id="poseReset">기록 초기화</button>
+          </div>
+          <p class="hint" id="poseStatus">영상을 불러오면 어깨–팔꿈치–손목을 자동으로 인식해 각도를 재요.</p>
+        </div>
+
         <div class="transport">
           <div class="transport-top">
             <span class="time-main mono" id="timeMain">00:00.00</span>
@@ -847,6 +949,8 @@ input[type="checkbox"].box:checked::after{
   var LS_BM = 'bball_bm_';
   var LS_CHK = 'bball_chk_';
   var SS_TAB = 'bball_chk_tab';
+  var POSE_CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+  var POSE_MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
 
   var CHECK_DATA = {
     shot: [
@@ -907,6 +1011,15 @@ input[type="checkbox"].box:checked::after{
 
   var S = {};
 
+  var POSE = {
+    enabled: true,
+    arm: 'auto',
+    status: 'idle',
+    landmarker: null,
+    loadPromise: null,
+    lastTs: 0
+  };
+
   function makeSide(key) {
     var sd = {
       key: key,
@@ -929,7 +1042,15 @@ input[type="checkbox"].box:checked::after{
       drag: null,
       cssW: 0,
       cssH: 0,
-      scrubbing: false
+      scrubbing: false,
+      posePts: null,
+      poseSide: null,
+      poseAngle: null,
+      poseMin: null,
+      poseMax: null,
+      poseLastTime: -1,
+      poseLastDetectAt: 0,
+      poseForce: false
     };
     sd.ctx = sd.canvas.getContext('2d');
     return sd;
@@ -979,6 +1100,7 @@ input[type="checkbox"].box:checked::after{
     rafId = null;
     enforceLoop();
     updateTimes();
+    runPoseFrame();
     var playing = false;
     var ks = ['A', 'B'];
     for (var i = 0; i < ks.length; i++) {
@@ -1067,6 +1189,8 @@ input[type="checkbox"].box:checked::after{
       var t = (v.currentTime || 0) + dir * FRAME;
       t = clamp(t, 0, d > 0 ? d - 0.001 : 0);
       try { v.currentTime = t; } catch (e) {}
+      S[k].poseLastTime = -1;
+      S[k].poseForce = true;
     });
     requestTick();
     updateTimes();
@@ -1185,6 +1309,7 @@ input[type="checkbox"].box:checked::after{
 
     updatePlayUI();
     updateTimes();
+    updatePoseHud();
   }
 
   function updateAll() {
@@ -1383,6 +1508,7 @@ input[type="checkbox"].box:checked::after{
     ctx.clearRect(0, 0, r.width, r.height);
     if (!sd.loaded) return;
     var cr = contentRect(sd);
+    if (POSE.enabled && sd.posePts && sd.posePts.length === 3) drawPoseOverlay(ctx, sd, cr);
     for (var i = 0; i < sd.shapes.length; i++) drawShape(ctx, sd.shapes[i], cr, null);
     if (sd.drag) drawShape(ctx, sd.drag, cr, null);
     if (sd.pending.length) {
@@ -1436,6 +1562,228 @@ input[type="checkbox"].box:checked::after{
     fitStage(S.B);
   }
 
+  /* ────────────── 자동 팔꿈치 각도 (MediaPipe Pose) ────────────── */
+  function armName(side) {
+    return side === 'right' ? '오른팔' : (side === 'left' ? '왼팔' : '');
+  }
+
+  function lmVis(p) {
+    return (p && typeof p.visibility === 'number') ? p.visibility : 1;
+  }
+
+  function elbowAngle(lms, si, ei, wi, aspect) {
+    var s = lms[si], e = lms[ei], w = lms[wi];
+    if (!s || !e || !w) return null;
+    var v1x = (s.x - e.x) * aspect, v1y = s.y - e.y;
+    var v2x = (w.x - e.x) * aspect, v2y = w.y - e.y;
+    var m = Math.hypot(v1x, v1y) * Math.hypot(v2x, v2y);
+    if (!m) return null;
+    var cos = clamp((v1x * v2x + v1y * v2y) / m, -1, 1);
+    return Math.acos(cos) * 180 / Math.PI;
+  }
+
+  function armCandidate(lms, si, ei, wi, side, aspect) {
+    var s = lms[si], e = lms[ei], w = lms[wi];
+    if (!s || !e || !w) return null;
+    var vis = Math.min(lmVis(s), lmVis(e), lmVis(w));
+    if (vis < 0.3) return null;
+    var ang = elbowAngle(lms, si, ei, wi, aspect);
+    if (ang == null) return null;
+    return { side: side, s: s, e: e, w: w, vis: vis, angle: ang };
+  }
+
+  function drawPoseOverlay(ctx, sd, cr) {
+    var col = sd.poseSide === 'left' ? '#22D3EE' : '#A3E635';
+    var A = sd.posePts.map(function (p) {
+      return { x: cr.x + p.x * cr.w, y: cr.y + p.y * cr.h };
+    });
+    ctx.save();
+    ctx.globalAlpha = 0.96;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    drawAngle(ctx, A, col, cr);
+    ctx.restore();
+  }
+
+  function resetPoseStats(sd) {
+    sd.posePts = null;
+    sd.poseSide = null;
+    sd.poseAngle = null;
+    sd.poseMin = null;
+    sd.poseMax = null;
+    sd.poseLastTime = -1;
+    sd.poseLastDetectAt = 0;
+    sd.poseForce = true;
+  }
+
+  function poseStatusInfo() {
+    var sd = S[state.active];
+    if (!POSE.enabled) return { text: '자동 팔꿈치 각도가 꺼져 있어요. 켜면 어깨–팔꿈치–손목을 자동으로 추적해요.', warn: false };
+    if (POSE.status === 'loading') return { text: 'AI 자세 모델을 불러오는 중이에요… 처음엔 몇 초 걸려요.', warn: false };
+    if (POSE.status === 'error') return { text: '이 화면에선 자동 각도용 AI 모델을 불러올 수 없어요. 웹 버전(GitHub Pages)에선 바로 되고, 여기서는 아래 ‘3점 각도’로 팔꿈치를 직접 재면 돼요.', warn: true };
+    if (!sd || !sd.loaded) return { text: '영상을 불러오면 어깨–팔꿈치–손목을 자동으로 인식해 각도를 재요.', warn: false };
+    if (sd.posePts) {
+      return { text: armName(sd.poseSide) + ' 자동 인식 중' + (POSE.arm === 'auto' ? ' · 양팔 자동' : '') + '. 영상은 기기 밖으로 나가지 않아요.', warn: false };
+    }
+    return { text: '사람 전신이 잘 보이게 하고 재생하거나 멈춰 보세요. 팔이 안 보이면 아래 3점 각도를 쓰면 돼요.', warn: false };
+  }
+
+  function updatePoseHud() {
+    if (!$('poseHud')) return;
+    var sd = S[state.active];
+    var ang = (POSE.enabled && sd && sd.loaded) ? sd.poseAngle : null;
+    var side = (ang != null && sd) ? (sd.poseSide || '') : '';
+    var hud = $('poseHud');
+    hud.classList.toggle('off', !POSE.enabled);
+    hud.setAttribute('data-side', side);
+    $('poseAngle').textContent = ang != null ? Math.round(ang) + '°' : '–';
+    var armEl = $('poseArm');
+    armEl.textContent = side ? armName(side) : (POSE.arm === 'right' ? '오른팔' : (POSE.arm === 'left' ? '왼팔' : '양팔 자동'));
+    armEl.classList.toggle('on', !!side);
+    $('poseMin').textContent = (sd && sd.poseMin != null) ? Math.round(sd.poseMin) + '°' : '–';
+    $('poseMax').textContent = (sd && sd.poseMax != null) ? Math.round(sd.poseMax) + '°' : '–';
+    var tg = $('poseToggle');
+    tg.setAttribute('aria-pressed', POSE.enabled ? 'true' : 'false');
+    tg.textContent = POSE.enabled ? '자동 각도 ON' : '자동 각도 OFF';
+    var chips = $('poseArmSeg').querySelectorAll('.seg-btn');
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].classList.toggle('active', chips[i].getAttribute('data-arm') === POSE.arm);
+    }
+    var info = poseStatusInfo();
+    var st = $('poseStatus');
+    st.textContent = info.text;
+    st.classList.toggle('warn', !!info.warn);
+  }
+
+  function applyPoseResult(sd, res) {
+    var lms = res && res.landmarks && res.landmarks[0];
+    var chosen = null;
+    if (lms && lms.length >= 17) {
+      var aspect = (sd.video.videoWidth || 1) / (sd.video.videoHeight || 1);
+      var R = armCandidate(lms, 12, 14, 16, 'right', aspect);
+      var L = armCandidate(lms, 11, 13, 15, 'left', aspect);
+      if (POSE.arm === 'right') chosen = R;
+      else if (POSE.arm === 'left') chosen = L;
+      else if (R && L) {
+        if (Math.abs(R.w.y - L.w.y) < 0.03) chosen = R.vis >= L.vis ? R : L;
+        else chosen = R.w.y < L.w.y ? R : L;
+      } else {
+        chosen = R || L;
+      }
+    }
+    if (!chosen) {
+      sd.posePts = null;
+      sd.poseSide = null;
+      sd.poseAngle = null;
+    } else {
+      sd.posePts = [
+        { x: chosen.s.x, y: chosen.s.y },
+        { x: chosen.e.x, y: chosen.e.y },
+        { x: chosen.w.x, y: chosen.w.y }
+      ];
+      sd.poseSide = chosen.side;
+      sd.poseAngle = chosen.angle;
+      if (sd.poseMin == null || chosen.angle < sd.poseMin) sd.poseMin = chosen.angle;
+      if (sd.poseMax == null || chosen.angle > sd.poseMax) sd.poseMax = chosen.angle;
+    }
+    redraw(sd);
+    updatePoseHud();
+  }
+
+  function poseDetect(sd, force) {
+    if (!POSE.enabled || POSE.status !== 'ready' || !POSE.landmarker) return true;
+    var v = sd && sd.video;
+    if (!sd || !sd.loaded || !v || !(v.videoWidth > 0) || !(v.videoHeight > 0) || v.readyState < 2 || v.seeking) return false;
+    var now = (window.performance && performance.now) ? performance.now() : Date.now();
+    if (!force) {
+      if (Math.abs(v.currentTime - sd.poseLastTime) < 0.0005) return true;
+      if (sd.poseLastDetectAt && now - sd.poseLastDetectAt < 40) return true;
+    }
+    if (now <= POSE.lastTs) now = POSE.lastTs + 1;
+    POSE.lastTs = now;
+    sd.poseLastDetectAt = now;
+    sd.poseLastTime = v.currentTime;
+    var res = null;
+    try {
+      res = POSE.landmarker.detectForVideo(v, now);
+    } catch (err) {
+      return true;
+    }
+    applyPoseResult(sd, res);
+    return true;
+  }
+
+  function runPoseFrame() {
+    if (!POSE.enabled || POSE.status !== 'ready') return;
+    ['A', 'B'].forEach(function (k) {
+      var sd = S[k];
+      if (!sd.loaded) return;
+      var force = !!sd.poseForce;
+      if (poseDetect(sd, force)) sd.poseForce = false;
+    });
+  }
+
+  function hasWebGL2() {
+    try {
+      var c = document.createElement('canvas');
+      return !!(window.WebGL2RenderingContext && c.getContext('webgl2'));
+    } catch (e) { return false; }
+  }
+
+  function ensurePoseModel() {
+    if (POSE.landmarker || POSE.loadPromise) return POSE.loadPromise;
+    POSE.status = 'loading';
+    updatePoseHud();
+    POSE.loadPromise = (async function () {
+      try {
+        var mod = await import(POSE_CDN);
+        var FilesetResolver = mod.FilesetResolver;
+        var PoseLandmarker = mod.PoseLandmarker;
+        if (!FilesetResolver || !PoseLandmarker) throw new Error('PoseLandmarker module missing');
+        var fileset = await FilesetResolver.forVisionTasks(POSE_CDN + '/wasm');
+        var opts = {
+          baseOptions: { modelAssetPath: POSE_MODEL_URL, delegate: hasWebGL2() ? 'GPU' : 'CPU' },
+          runningMode: 'VIDEO',
+          numPoses: 1,
+          minPoseDetectionConfidence: 0.5,
+          minPosePresenceConfidence: 0.5,
+          minTrackingConfidence: 0.5
+        };
+        var lm = null;
+        try {
+          lm = await PoseLandmarker.createFromOptions(fileset, opts);
+        } catch (gpuErr) {
+          if (opts.baseOptions.delegate === 'CPU') throw gpuErr;
+          opts.baseOptions.delegate = 'CPU';
+          lm = await PoseLandmarker.createFromOptions(fileset, opts);
+        }
+        POSE.landmarker = lm;
+        POSE.status = 'ready';
+        ['A', 'B'].forEach(function (k) {
+          if (S[k].loaded) { S[k].poseLastTime = -1; S[k].poseForce = true; }
+        });
+        requestTick();
+      } catch (err) {
+        POSE.landmarker = null;
+        POSE.status = 'error';
+        POSE.loadPromise = null;
+      }
+      updatePoseHud();
+    })();
+    return POSE.loadPromise;
+  }
+
+  function resetPoseRecord() {
+    var sd = S[state.active];
+    if (!sd || !sd.loaded) { toast('먼저 영상을 불러와 주세요.'); return; }
+    if (sd.poseMin == null && sd.poseMax == null && sd.poseAngle == null && !sd.posePts) { toast('초기화할 각도 기록이 없어요.'); return; }
+    resetPoseStats(sd);
+    redraw(sd);
+    updatePoseHud();
+    requestTick();
+    toast(state.active + ' 영상의 각도 기록을 초기화했어요.');
+  }
+
   /* ────────────── 파일 불러오기 ────────────── */
   function isVideoFile(file) {
     if (file.type && file.type.indexOf('video/') === 0) return true;
@@ -1486,6 +1834,8 @@ input[type="checkbox"].box:checked::after{
     sd.pending = [];
     sd.drag = null;
     sd.hover = null;
+    resetPoseStats(sd);
+    if (POSE.enabled) ensurePoseModel();
     sd.panel.classList.remove('loaded');
     sd.title.textContent = sd.name;
     if (sd.emptyTitle) sd.emptyTitle.textContent = '영상을 불러오는 중이에요…';
@@ -1700,6 +2050,7 @@ input[type="checkbox"].box:checked::after{
   function bindSide(sd) {
     var v = sd.video;
     var k = sd.key;
+    try { v.playsInline = true; v.muted = true; } catch (e) {}
 
     function markVideoReady() {
       if (sd.loadTimer) { clearTimeout(sd.loadTimer); sd.loadTimer = null; }
@@ -1719,6 +2070,9 @@ input[type="checkbox"].box:checked::after{
       sd.history = [];
       fitStage(sd);
       updateAll();
+      sd.poseLastTime = -1;
+      sd.poseForce = true;
+      requestTick();
       setTimeout(refreshSpeedHint, 60);
     }
 
@@ -1732,10 +2086,19 @@ input[type="checkbox"].box:checked::after{
       updatePlayUI();
       setTimeout(refreshSpeedHint, 60);
     });
-    v.addEventListener('pause', function () { updatePlayUI(); updateTimes(); });
+    v.addEventListener('pause', function () {
+      updatePlayUI();
+      updateTimes();
+      sd.poseForce = true;
+      requestTick();
+    });
     v.addEventListener('ended', function () { onEnded(k); });
     v.addEventListener('timeupdate', function () { updateTimes(); });
-    v.addEventListener('seeked', function () { updateTimes(); });
+    v.addEventListener('seeked', function () {
+      updateTimes();
+      sd.poseForce = true;
+      requestTick();
+    });
     v.addEventListener('error', function () {
       if (!sd.url && !sd.dataUrl) return;
       if (sd.file && !sd.triedDataUrl) {
@@ -1776,6 +2139,8 @@ input[type="checkbox"].box:checked::after{
       var t = parseFloat(sd.scrub.value);
       if (!isFinite(t)) return;
       try { v.currentTime = t; } catch (e) {}
+      sd.poseForce = true;
+      requestTick();
       var dd = isFinite(v.duration) ? v.duration : 0;
       sd.time.textContent = fmt(t);
       sd.scrub.style.setProperty('--pct', dd > 0 ? ((t / dd) * 100).toFixed(2) + '%' : '0%');
@@ -1875,6 +2240,7 @@ input[type="checkbox"].box:checked::after{
     var d = isFinite(v.duration) ? v.duration : 0;
     var target = d > 0 ? clamp(b.t, 0, d - 0.001) : b.t;
     try { v.currentTime = target; } catch (e) {}
+    sd.poseForce = true;
     requestTick();
     updateTimes();
     updatePlayUI();
@@ -2085,6 +2451,32 @@ input[type="checkbox"].box:checked::after{
 
     $('undoBtn').addEventListener('click', undo);
     $('clearBtn').addEventListener('click', clearActive);
+
+    $('poseToggle').addEventListener('click', function () {
+      POSE.enabled = !POSE.enabled;
+      if (POSE.enabled) {
+        if (S.A.file || S.B.file) ensurePoseModel();
+        ['A', 'B'].forEach(function (k) { S[k].poseLastTime = -1; S[k].poseForce = true; });
+        requestTick();
+      }
+      ['A', 'B'].forEach(function (k) { redraw(S[k]); });
+      updatePoseHud();
+    });
+
+    $('poseArmSeg').addEventListener('click', function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest('.seg-btn') : null;
+      if (!b) return;
+      var a = b.getAttribute('data-arm');
+      if (a !== 'auto' && a !== 'right' && a !== 'left') return;
+      if (POSE.arm === a) return;
+      POSE.arm = a;
+      ['A', 'B'].forEach(function (k) { S[k].poseLastTime = -1; S[k].poseForce = true; });
+      if (POSE.enabled && !POSE.landmarker) ensurePoseModel();
+      requestTick();
+      updatePoseHud();
+    });
+
+    $('poseReset').addEventListener('click', resetPoseRecord);
 
     $('addBm').addEventListener('click', addBookmark);
 
