@@ -1186,6 +1186,23 @@ body[data-mode="dribble"] .style-row{display:none;}
 body[data-mode="dribble"] .match-hud:not(.drib-hud),
 body[data-mode="dribble"] .timing-hud{display:none;}
 body:not([data-mode="dribble"]) .drib-hud{display:none;}
+
+/* ────────────── 실시간 카메라 모드 ────────────── */
+.cam-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-top:8px;}
+.cam-bar .btn{min-height:44px;}
+.cam-start{background:var(--orange);color:var(--on-orange);}
+.cam-newshot{color:var(--lime);}
+.cam-banner{
+  margin:0 0 8px;padding:10px 12px;border-radius:12px;
+  background:rgba(249,115,22,.14);border:1px solid rgba(249,115,22,.5);
+  color:#FDBA74;font-size:12.5px;font-weight:700;line-height:1.5;
+}
+.cam-banner.info{background:rgba(34,211,238,.1);border-color:rgba(34,211,238,.45);color:#A5F3FC;}
+.cam-banner.live{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.45);color:#FCA5A5;}
+.cam-banner.live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#EF4444;margin-right:7px;vertical-align:1px;box-shadow:0 0 8px #EF4444;animation:pickPulse 1.4s ease-in-out infinite;}
+.panel.camera .panel-bar{display:none;}
+.panel.mirror .stage video{transform:scaleX(-1);}
+.transport.cam-live .step,.transport.cam-live .play-big,.transport.cam-live .speed-chips{opacity:.35;pointer-events:none;}
 </style>
 </head>
 <body>
@@ -1224,6 +1241,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
               <span class="panel-title" id="titleA">내 영상</span>
               <button type="button" class="btn tiny swap" id="swapA">영상 바꾸기</button>
             </div>
+            <div class="cam-banner" id="camBannerA" hidden role="status" aria-live="polite"></div>
             <div class="stage" id="stageA">
               <video id="vidA" playsinline webkit-playsinline muted preload="auto" disablepictureinpicture></video>
               <canvas id="canvA" aria-hidden="true"></canvas>
@@ -1245,6 +1263,12 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
               <button type="button" class="trail-chip black-chip" id="blackToggle" aria-pressed="false" aria-label="블랙모드 — 영상 배경을 검정으로 가리고 모션만 표시">블랙모드 OFF</button>
               <button type="button" class="repick-btn" id="repickA" hidden>선수 다시 고르기</button>
               <span class="pick-hint" id="pickHintA" hidden>선수를 탭해 고르세요</span>
+            </div>
+            <div class="cam-bar" id="camBarA" role="group" aria-label="실시간 카메라 제어">
+              <button type="button" class="btn tiny cam-start" id="camStartA">📷 실시간 카메라</button>
+              <button type="button" class="btn tiny cam-switch" id="camSwitchA" hidden>🔄 전·후면 전환</button>
+              <button type="button" class="btn tiny cam-stop" id="camStopA" hidden>⏹ 카메라 끄기</button>
+              <button type="button" class="btn tiny cam-newshot" id="camNewShotA" hidden>새 슛 측정</button>
             </div>
             <div class="panel-bar">
               <button type="button" class="mini-play" id="playA" aria-label="A 영상 재생" disabled></button>
@@ -1290,7 +1314,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
         </div>
 
         <!-- ── 심플 컨트롤: 재생 · 배속 · ±1프레임 ── -->
-        <div class="transport simple">
+        <div class="transport simple" id="transportMain">
           <div class="transport-top">
             <span class="time-main mono" id="timeMain">00:00.00</span>
             <span class="time-dur mono" id="durMain">/ 00:00.00</span>
@@ -1725,6 +1749,12 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     'pose_landmarker_lite.task',
     'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'
   ];
+  /* 실시간 카메라 모드 전용: 지연을 줄이기 위해 라이트 모델을 우선 사용 (영상 파일 분석은 계속 full 모델) */
+  var POSE_LITE_URLS = [
+    'pose_landmarker_lite.task',
+    'https://cdn.jsdelivr.net/gh/kimsmsn/basketball-form-analyzer@main/pose_landmarker_lite.task',
+    'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'
+  ];
   var BALL_MODEL_URLS = [
     'https://cdn.jsdelivr.net/gh/kimsmsn/basketball-form-analyzer@main/efficientdet_lite0.tflite',
     'efficientdet_lite0.tflite',
@@ -1992,7 +2022,10 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     status: 'idle',
     landmarker: null,
     loadPromise: null,
-    lastTs: 0
+    lastTs: 0,
+    liteLandmarker: null,   /* 실시간 카메라용 라이트 모델 */
+    litePromise: null,
+    liteStatus: 'idle'
   };
 
   var BALL = {
@@ -2007,6 +2040,15 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
   var TRAIL = { enabled: true };
   /* ── 블랙모드: 배경 영상을 가리고 모션·관절 각도·궤적·직접 찍기 선만 검정 위에 표시 (기본 OFF) ── */
   var BLACK = { on: false };
+  /* ── 실시간 카메라 모드 ── */
+  var CAM = {
+    banner: null,        /* { msg, kind } — 카메라가 꺼져 있을 때 보여 줄 안내 */
+    minInterval: 40,     /* 실시간 자세 감지 최소 간격(ms) */
+    ballInterval: 500,   /* 실시간 공 추적 간격(ms) — 자세 추적을 방해하지 않게 느리게 */
+    lastError: '',
+    _lastTxt: null,
+    _lastKind: null
+  };
   var TRAIL_WINDOW = 1.8;   /* 최근 약 1.8초 */
   var TRAIL_MAX = 45;       /* 또는 최근 약 45프레임 */
   var TRAIL_GAP = 0.45;     /* 이보다 오래 끊기면 새 구간으로 보고 이어 붙이지 않음 */
@@ -2048,6 +2090,10 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
       posePts: null,
       poseSide: null,
       poseAngle: null,
+      cam: null,
+      camBusy: false,
+      camSwitching: false,
+      mirror: false,
       poseMin: null,
       poseMax: null,
       poseLastTime: -1,
@@ -2162,6 +2208,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     for (var i = 0; i < ks.length; i++) {
       var sd = S[ks[i]];
       if (!sd.loaded) continue;
+      if (sd.cam && sd.cam.active) continue;
       var v = sd.video;
       if (v.paused || v.ended) continue;
       var d = isFinite(v.duration) ? v.duration : 0;
@@ -2212,6 +2259,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
   function playSide(k) {
     var sd = S[k];
     if (!sd.loaded) return;
+    if (sd.cam && sd.cam.active) return;
     var v = sd.video;
     var L = state.loop;
     if (L.on && L.a != null && L.b != null && L.b > L.a) {
@@ -2231,6 +2279,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
   function toggleSide(k) {
     var sd = S[k];
     if (!sd.loaded) return;
+    if (sd.cam && sd.cam.active) return;
     if (sd.video.paused || sd.video.ended) playSide(k);
     else sd.video.pause();
   }
@@ -2238,6 +2287,12 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
   function masterPlay() {
     var ks = masterTargets();
     if (!ks.length) { toast('먼저 영상을 불러와 주세요.'); return; }
+    for (var c = 0; c < ks.length; c++) {
+      if (S[ks[c]].cam && S[ks[c]].cam.active) {
+        toast('실시간 카메라에서는 재생·일시정지를 쓸 수 없어요. 끄려면 [⏹ 카메라 끄기]를 누르세요.');
+        return;
+      }
+    }
     var anyPlaying = false;
     for (var i = 0; i < ks.length; i++) {
       var v = S[ks[i]].video;
@@ -2250,6 +2305,12 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
   function stepFrame(dir) {
     var ks = masterTargets();
     if (!ks.length) { toast('먼저 영상을 불러와 주세요.'); return; }
+    for (var c = 0; c < ks.length; c++) {
+      if (S[ks[c]].cam && S[ks[c]].cam.active) {
+        toast('실시간 카메라에서는 프레임을 이동할 수 없어요.');
+        return;
+      }
+    }
     ks.forEach(function (k) {
       var v = S[k].video;
       try { v.pause(); } catch (e) {}
@@ -2301,6 +2362,14 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
         if (sd.scrub.disabled !== true) { sd.scrub.disabled = true; sd.playBtn.disabled = true; }
         continue;
       }
+      if (sd.cam && sd.cam.active) {
+        /* 실시간 카메라: 탐색 막대 없이 LIVE 표시, 경과 시간은 메인 시계에 표시 */
+        sd.time.textContent = '● LIVE';
+        sd.scrub.value = '0';
+        sd.scrub.style.setProperty('--pct', '0%');
+        if (sd.scrub.disabled !== true) { sd.scrub.disabled = true; sd.playBtn.disabled = true; }
+        continue;
+      }
       if (sd.scrub.disabled !== false) { sd.scrub.disabled = false; sd.playBtn.disabled = false; }
       var d = isFinite(v.duration) ? v.duration : 0;
       var t = clamp(v.currentTime || 0, 0, d || 0);
@@ -2311,7 +2380,10 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
       sd.scrub.style.setProperty('--pct', d > 0 ? ((t / d) * 100).toFixed(2) + '%' : '0%');
     }
     var a = S[state.active];
-    if (a.loaded) {
+    if (a.loaded && a.cam && a.cam.active) {
+      $('timeMain').textContent = fmt(nowT(a));
+      $('durMain').textContent = '/ ● 실시간';
+    } else if (a.loaded) {
       var av = a.video;
       $('timeMain').textContent = fmt(av.currentTime || 0);
       $('durMain').textContent = '/ ' + fmt(isFinite(av.duration) ? av.duration : 0);
@@ -2332,7 +2404,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
   function refreshSpeedHint() {
     var hint = $('speedHint');
     var ks = loadedKeys();
-    if (!ks.length) { hint.hidden = true; return; }
+    if (!ks.length || (S.A.cam && S.A.cam.active)) { hint.hidden = true; return; }
     var actual = S[ks[0]].video.playbackRate;
     if (Math.abs(actual - state.speed) > 0.01) {
       hint.textContent = '이 기기에서는 ' + state.speed + 'x 대신 ' + actual + 'x로 재생돼요.';
@@ -2347,6 +2419,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     state.speed = rate;
     var ks = loadedKeys();
     ks.forEach(function (k) {
+      if (S[k].cam && S[k].cam.active) return;
       var v = S[k].video;
       try { v.defaultPlaybackRate = rate; v.playbackRate = rate; } catch (e) {}
     });
@@ -2374,7 +2447,8 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     $('drawTarget').textContent = tag;
 
     var at = $('activeTag');
-    if (state.compare && state.sync && loadedKeys().length > 1) at.textContent = 'A·B 함께 조작';
+    if (S[state.active].cam && S[state.active].cam.active) at.textContent = '실시간 카메라';
+    else if (state.compare && state.sync && loadedKeys().length > 1) at.textContent = 'A·B 함께 조작';
     else at.textContent = state.active + ' 영상 조작';
 
     updatePlayUI();
@@ -2840,8 +2914,14 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     [27, 29], [29, 31], [27, 31], [28, 30], [30, 32], [28, 32]
   ];
 
-  function poseScreenPt(p, cr) {
-    return { x: cr.x + p.x * cr.w, y: cr.y + p.y * cr.h };
+  /* 전면(user) 카메라 거울 보기: 화면(video)은 CSS로 좌우 반전하므로,
+     좌표는 그릴 때 x만 반전해 맞춘다. 캔버스 전체를 뒤집지 않아 각도 숫자·라벨은 바로 읽힌다. */
+  function mapX(sd, x, cr) {
+    return cr.x + ((sd && sd.mirror) ? (1 - x) : x) * cr.w;
+  }
+
+  function poseScreenPt(p, cr, sd) {
+    return { x: mapX(sd, p.x, cr), y: cr.y + p.y * cr.h };
   }
 
   /* ── 공·손목 이동 흐름선(궤적) ──
@@ -2902,7 +2982,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     if (!tr.length) return;
     var pts = [];
     for (var i = 0; i < tr.length; i++) {
-      pts.push({ x: cr.x + tr[i].x * cr.w, y: cr.y + tr[i].y * cr.h });
+      pts.push({ x: mapX(sd, tr[i].x, cr), y: cr.y + tr[i].y * cr.h });
     }
     ctx.save();
     ctx.lineCap = 'round';
@@ -2952,7 +3032,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     ctx.restore();
   }
 
-  function drawSkeleton(ctx, pose, cr, col, alpha, width, glow) {
+  function drawSkeleton(ctx, pose, cr, col, alpha, width, glow, sd) {
     var lms = pose.lms;
     if (!lms) return;
     ctx.save();
@@ -2968,7 +3048,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
         if (!a || !b || lmVis(a) < 0.3 || lmVis(b) < 0.3) continue;
         used[ia] = true;
         used[ib] = true;
-        var A = poseScreenPt(a, cr), B = poseScreenPt(b, cr);
+        var A = poseScreenPt(a, cr, sd), B = poseScreenPt(b, cr, sd);
         ctx.beginPath();
         ctx.moveTo(A.x, A.y);
         ctx.lineTo(B.x, B.y);
@@ -2989,7 +3069,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
       if (!Object.prototype.hasOwnProperty.call(used, k)) continue;
       var p = lms[k];
       if (!p) continue;
-      var q = poseScreenPt(p, cr);
+      var q = poseScreenPt(p, cr, sd);
       ctx.beginPath();
       ctx.arc(q.x, q.y, dotR + (glow ? 1.8 : 1), 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(0,0,0,.68)';
@@ -3002,7 +3082,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     ctx.restore();
   }
 
-  function drawPoseBadge(ctx, pose, cr, index, selected) {
+  function drawPoseBadge(ctx, pose, cr, index, selected, sd) {
     var lms = pose.lms;
     var hx = 0, hy = 1, cnt = 0;
     for (var i = 0; i <= 8; i++) {
@@ -3015,7 +3095,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     }
     if (!cnt) { hx = pose.center.x; hy = pose.bbox.y0; }
     else hx = hx / cnt;
-    var x = cr.x + clamp(hx, 0.05, 0.95) * cr.w;
+    var x = mapX(sd, clamp(hx, 0.05, 0.95), cr);
     var y = cr.y + hy * cr.h - 17;
     if (y < 18) y = 18;
     var label = selected ? (index + 1) + ' 선택' : String(index + 1);
@@ -3048,22 +3128,22 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
       // 다중 인물 선택 상태: 모든 후보를 보여 주고 탭으로 고르게 한다
       for (var i = 0; i < poses.length; i++) {
         if (poses[i] === sel) continue;
-        drawSkeleton(ctx, poses[i], cr, '#C7D2E0', 0.42, 1.8, false);
-        drawPoseBadge(ctx, poses[i], cr, i, false);
+        drawSkeleton(ctx, poses[i], cr, '#C7D2E0', 0.42, 1.8, false, sd);
+        drawPoseBadge(ctx, poses[i], cr, i, false, sd);
       }
     }
     if (!sel) return;
     // 선택된 1명만 표시한다. 다중 인물에서 선택을 마친 상태(!pickMode)에서는
     // 나머지 인물의 스켈레톤·라벨을 전혀 그리지 않는다.
     var col = (sd.poseSide === 'left') ? '#22D3EE' : '#3DF58C';
-    drawSkeleton(ctx, sel, cr, col, 0.98, 4.6, true);
+    drawSkeleton(ctx, sel, cr, col, 0.98, 4.6, true, sd);
     // 영상에 1명만 잡히면 번호/선택 배지 없이 깔끔하게 1명만 그린다
-    if (multi) drawPoseBadge(ctx, sel, cr, selIdx >= 0 ? selIdx : 0, true);
+    if (multi) drawPoseBadge(ctx, sel, cr, selIdx >= 0 ? selIdx : 0, true, sd);
     if (sd.kneePts && sd.kneePts.length === 3) {
-      drawAngle(ctx, sd.kneePts.map(function (p) { return poseScreenPt(p, cr); }), '#FB923C', cr);
+      drawAngle(ctx, sd.kneePts.map(function (p) { return poseScreenPt(p, cr, sd); }), '#FB923C', cr);
     }
     if (sd.posePts && sd.posePts.length === 3) {
-      drawAngle(ctx, sd.posePts.map(function (p) { return poseScreenPt(p, cr); }), col, cr);
+      drawAngle(ctx, sd.posePts.map(function (p) { return poseScreenPt(p, cr, sd); }), col, cr);
     }
   }
 
@@ -3111,7 +3191,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     if (sy != null) drawHLine(ctx, cr.x, cr.x + cr.w, cr.y + sy * cr.h, 'rgba(34,211,238,.9)', '어깨');
     if (hy != null) drawHLine(ctx, cr.x, cr.x + cr.w, cr.y + hy * cr.h, 'rgba(251,146,60,.95)', '골반');
     if (hy != null && hx != null) {
-      var px = cr.x + clamp(hx, 0.08, 0.92) * cr.w;
+      var px = mapX(sd, clamp(hx, 0.08, 0.92), cr);
       var py = cr.y + hy * cr.h;
       // 무게중심 낮춤 게이지 (골반 중심에서 아래로)
       var pct = (sd.kneeMin != null && isFinite(sd.kneeMin)) ? clamp(Math.round((170 - sd.kneeMin) / 60 * 100), 0, 100) : null;
@@ -3144,10 +3224,10 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     ctx.restore();
   }
 
-  function drawWristTrail(ctx, tr, cr, col, rgb) {
+  function drawWristTrail(ctx, tr, cr, col, rgb, sd) {
     if (!tr || !tr.length) return;
     var pts = [];
-    for (var i = 0; i < tr.length; i++) pts.push({ x: cr.x + tr[i].x * cr.w, y: cr.y + tr[i].y * cr.h });
+    for (var i = 0; i < tr.length; i++) pts.push({ x: mapX(sd, tr[i].x, cr), y: cr.y + tr[i].y * cr.h });
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -3193,8 +3273,8 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
 
   function drawDribbleTrails(ctx, sd, cr) {
     if (!TRAIL.enabled) return;
-    drawWristTrail(ctx, sd.dribTrailL, cr, '#67E8F9', '34,211,238');
-    drawWristTrail(ctx, sd.dribTrailR, cr, '#BEF264', '163,230,53');
+    drawWristTrail(ctx, sd.dribTrailL, cr, '#67E8F9', '34,211,238', sd);
+    drawWristTrail(ctx, sd.dribTrailR, cr, '#BEF264', '163,230,53', sd);
   }
 
   function drawLaunchAngle(ctx, p1, p2, col, cr) {
@@ -3267,8 +3347,8 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     if (tr.length >= 2) {
       for (var i = 1; i < tr.length; i++) {
         var a = tr[i - 1], b = tr[i];
-        var ax = cr.x + a.x * cr.w, ay = cr.y + a.y * cr.h;
-        var bx = cr.x + b.x * cr.w, by = cr.y + b.y * cr.h;
+        var ax = mapX(sd, a.x, cr), ay = cr.y + a.y * cr.h;
+        var bx = mapX(sd, b.x, cr), by = cr.y + b.y * cr.h;
         var f = i / (tr.length - 1);
         ctx.beginPath();
         ctx.moveTo(ax, ay);
@@ -3285,12 +3365,12 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
       var p = tr[j];
       var f2 = (j + 1) / tr.length;
       ctx.beginPath();
-      ctx.arc(cr.x + p.x * cr.w, cr.y + p.y * cr.h, 1.5 + 1.5 * f2, 0, Math.PI * 2);
+      ctx.arc(mapX(sd, p.x, cr), cr.y + p.y * cr.h, 1.5 + 1.5 * f2, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(251,146,60,' + (0.25 + 0.6 * f2).toFixed(3) + ')';
       ctx.fill();
     }
     if (sd.ball) {
-      var bx2 = cr.x + sd.ball.x * cr.w, by2 = cr.y + sd.ball.y * cr.h;
+      var bx2 = mapX(sd, sd.ball.x, cr), by2 = cr.y + sd.ball.y * cr.h;
       var r = clamp(Math.max(sd.ball.r * cr.w, sd.ball.r * cr.h, 10), 10, 70);
       ctx.beginPath();
       ctx.arc(bx2, by2, r, 0, Math.PI * 2);
@@ -3388,7 +3468,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     if (!nose || !shL || !shR) return;
     if (lmVis(nose) < 0.25 || lmVis(shL) < 0.25 || lmVis(shR) < 0.25 || lmVis(chosen.c) < 0.25) return;
     var ang = chosen.angle;
-    var t = Math.round((sd.video.currentTime || 0) * 1000) / 1000;
+    var t = Math.round(nowT(sd) * 1000) / 1000;
     var prevAny = sd.releaseHeightLastAny || null;
     sd.releaseHeightLastAny = { ang: ang, t: t };
     if (ang < RELEASE_HEIGHT_MIN) return;
@@ -4770,8 +4850,11 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     var sub = $('reportSub');
     if (!sub) return;
     var mode = state.mode;
-    if (loaded) sub.textContent = state.active + ' 영상 · ' + (mode === 'dribble' ? '드리블 자동 측정' : '슛 자동 측정');
-    else sub.textContent = mode === 'dribble' ? '드리블 영상을 재생하면 자동으로 채워요' : '영상을 재생하면 자동으로 채워요';
+    if (loaded) {
+      var sd = S[state.active];
+      var srcTxt = (sd && sd.cam && sd.cam.active) ? '실시간 카메라' : (state.active + ' 영상');
+      sub.textContent = srcTxt + ' · ' + (mode === 'dribble' ? '드리블 자동 측정' : '슛 자동 측정');
+    } else sub.textContent = mode === 'dribble' ? '드리블 영상을 재생하면 자동으로 채워요' : '영상을 재생하면 자동으로 채워요';
   }
 
   function updateStepsHud() {
@@ -4810,6 +4893,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
   function jumpToStep(n) {
     var sd = S[state.active];
     if (!sd || !sd.loaded) { toast('먼저 영상을 불러와 주세요.'); return; }
+    if (sd.cam && sd.cam.active) { toast('실시간 카메라에서는 지난 장면으로 돌아갈 수 없어요.'); return; }
     var out = state.mode === 'dribble' ? buildDribbleSteps(sd) : buildShotSteps(sd);
     var step = out.steps[n - 1];
     var t = step ? step.t : null;
@@ -4978,7 +5062,24 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
 
   function poseStatusInfo() {
     var sd = S[state.active];
+    var live = !!(sd && sd.cam && sd.cam.active);
     if (!POSE.enabled) return { text: '자동 전신 각도가 꺼져 있어요. 켜면 전신 스켈레톤과 팔꿈치·무릎 각도를 추적해요.', warn: false };
+    if (live) {
+      if (!poseActiveLandmarker(sd)) {
+        if (POSE.liteStatus === 'error' && POSE.status === 'error') return { text: '이 화면에선 자동 각도용 AI 모델을 불러올 수 없어요. 웹 버전(GitHub Pages)에선 바로 되고, 3점 각도로 팔꿈치·무릎을 직접 재면 돼요.', warn: true };
+        return { text: '실시간 카메라용 라이트 AI 모델을 불러오는 중이에요… 처음엔 몇 초 걸려요.', warn: false };
+      }
+      if (sd.posePts || sd.kneePts) {
+        var lnm = (sd.poseSide ? armName(sd.poseSide) : '') + (sd.poseSide && sd.kneeSide ? '·' : '') + (sd.kneeSide ? kneeName(sd.kneeSide) : '');
+        var lextra = '';
+        if (sd.poses && sd.poses.length > 1) {
+          var lidx = posePlayerIndex(sd);
+          lextra = ' · 선수 ' + sd.poses.length + '명 중 ' + (lidx >= 0 ? (lidx + 1) + '번' : '선택 없음') + (sd.pickMode ? ' (화면에서 탭해 선택)' : (sd.userSelected ? ' 선택 · 다른 선수는 다시 고르기' : ' 자동'));
+        }
+        return { text: lnm + ' 자동 인식 중(실시간 카메라)' + lextra + '. 카메라 화면은 기기 밖으로 나가지 않아요.', warn: false };
+      }
+      return { text: '사람 전신이 잘 보이게 해 주세요. 화면에 선수가 여러 명 보이면 탭해서 고를 수 있어요.', warn: false };
+    }
     if (POSE.status === 'loading') return { text: 'AI 자세 모델을 불러오는 중이에요… 처음엔 몇 초 걸려요.', warn: false };
     if (POSE.status === 'error') return { text: '이 화면에선 자동 각도용 AI 모델을 불러올 수 없어요. 웹 버전(GitHub Pages)에선 바로 되고, 여기서는 아래 ‘3점 각도’로 팔꿈치·무릎을 직접 재면 돼요.', warn: true };
     if (!sd || !sd.loaded) return { text: '영상을 불러오면 전신(머리·어깨·몸통·팔·다리)을 인식해 팔꿈치·무릎 각도를 재요.', warn: false };
@@ -5027,17 +5128,21 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     }
     var pi = $('playerInfo');
     if (pi) {
+      var live = !!(sd && sd.cam && sd.cam.active);
+      var lmReady = live ? !!poseActiveLandmarker(sd) : (POSE.status === 'ready');
+      var loading = live ? (POSE.liteStatus === 'loading' || POSE.status === 'loading') : (POSE.status === 'loading');
+      var failed = live ? (POSE.liteStatus === 'error' && POSE.status === 'error') : (POSE.status === 'error');
       if (!sd || !sd.loaded) pi.textContent = '영상을 불러오면 선수를 인식해요';
       else if (!POSE.enabled) pi.textContent = '자동 각도 OFF';
-      else if (POSE.status === 'ready') {
+      else if (lmReady) {
         var n = sd.poses ? sd.poses.length : 0;
         var idx = posePlayerIndex(sd);
         if (n > 1 && sd.pickMode) pi.textContent = '선수 ' + n + '명 인식 · ' + (idx >= 0 ? (idx + 1) + '번 고르는 중' : '선택할 선수를 탭하세요');
         else if (n > 0 && idx >= 0) pi.textContent = '선수 ' + n + '명 인식 · ' + (idx + 1) + '번 선택' + (sd.userSelected ? '' : ' (자동)');
         else if (n > 0) pi.textContent = '선수 ' + n + '명 인식 · 선택 선수를 놓쳤어요';
         else pi.textContent = '선수를 찾는 중…';
-      } else if (POSE.status === 'loading') pi.textContent = '선수 모델 불러오는 중…';
-      else if (POSE.status === 'error') pi.textContent = '자동 인식 사용 불가';
+      } else if (loading) pi.textContent = '선수 모델 불러오는 중…';
+      else if (failed) pi.textContent = '자동 인식 사용 불가';
       else pi.textContent = '선수 인식 대기';
     }
     var pa = $('playerAuto');
@@ -5048,6 +5153,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     var st = $('poseStatus');
     st.textContent = info.text;
     st.classList.toggle('warn', !!info.warn);
+    if (S.A) updateCamUI(S.A);
     updateMatchHud();
     updateDribbleHud();
     updateStepsHud();
@@ -5114,8 +5220,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
   }
 
   function recordAutoSample(sd, chosen, aspect) {
-    var v = sd.video;
-    var t = v.currentTime || 0;
+    var t = nowT(sd);
     var arr = sd.autoSamples;
     if (arr.length && Math.abs(arr[arr.length - 1].t - t) < 0.001) return;
     var bd = null;
@@ -5183,7 +5288,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
       }
     }
     if (!cycles.length) return null;
-    var cur = sd.video ? (sd.video.currentTime || 0) : 0;
+    var cur = nowT(sd);
     var best = null, bestD = Infinity;
     for (var c = 0; c < cycles.length; c++) {
       var cy = cycles[c];
@@ -5254,7 +5359,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
   function markTiming(which) {
     var sd = S[state.active];
     if (!sd.loaded) { toast('먼저 영상을 불러와 주세요.'); return; }
-    var t = Math.round((sd.video.currentTime || 0) * 1000) / 1000;
+    var t = Math.round(nowT(sd) * 1000) / 1000;
     sd.timing[which] = t;
     var c = sd.timing.catch, r = sd.timing.release;
     updateTimingHud();
@@ -5264,7 +5369,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
 
   function applyPoseResult(sd, res, force) {
     var aspect = (sd.video.videoWidth || 1) / (sd.video.videoHeight || 1);
-    var tNow = sd.video.currentTime || 0;
+    var tNow = nowT(sd);
     var src = (res && res.landmarks) || [];
     var list = [];
     for (var i = 0; i < src.length; i++) {
@@ -5400,21 +5505,25 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
   }
 
   function poseDetect(sd, force) {
-    if (!POSE.enabled || POSE.status !== 'ready' || !POSE.landmarker) return true;
+    if (!POSE.enabled) return true;
+    var lm = poseActiveLandmarker(sd);
+    if (!lm) return true;
     var v = sd && sd.video;
     if (!sd || !sd.loaded || !v || !(v.videoWidth > 0) || !(v.videoHeight > 0) || v.readyState < 2 || v.seeking) return false;
+    var live = !!(sd.cam && sd.cam.active);
+    var ct = nowT(sd);
     var now = (window.performance && performance.now) ? performance.now() : Date.now();
     if (!force) {
-      if (Math.abs(v.currentTime - sd.poseLastTime) < 0.0005) return true;
-      if (sd.poseLastDetectAt && now - sd.poseLastDetectAt < 40) return true;
+      if (!live && Math.abs(ct - sd.poseLastTime) < 0.0005) return true;
+      if (sd.poseLastDetectAt && now - sd.poseLastDetectAt < (live ? CAM.minInterval : 40)) return true;
     }
     if (now <= POSE.lastTs) now = POSE.lastTs + 1;
     POSE.lastTs = now;
     sd.poseLastDetectAt = now;
-    sd.poseLastTime = v.currentTime;
+    sd.poseLastTime = ct;
     var res = null;
     try {
-      res = POSE.landmarker.detectForVideo(v, now);
+      res = lm.detectForVideo(v, now);
     } catch (err) {
       return true;
     }
@@ -5483,7 +5592,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
   }
 
   function applyBallResult(sd, res) {
-    var t = sd.video.currentTime || 0;
+    var t = nowT(sd);
     var tr = sd.ballTrail;
     if (tr.length && (t + 0.05 < tr[tr.length - 1].t || t - tr[tr.length - 1].t > 0.7)) {
       sd.ballTrail = tr = [];
@@ -5530,15 +5639,17 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     if (!BALL.enabled || BALL.status !== 'ready' || !BALL.detector) return true;
     var v = sd && sd.video;
     if (!sd || !sd.loaded || !v || !(v.videoWidth > 0) || !(v.videoHeight > 0) || v.readyState < 2 || v.seeking) return false;
+    var live = !!(sd.cam && sd.cam.active);
+    var ct = nowT(sd);
     var now = (window.performance && performance.now) ? performance.now() : Date.now();
     if (!force) {
-      if (Math.abs(v.currentTime - sd.ballLastTime) < 0.0005) return true;
-      if (sd.ballLastDetectAt && now - sd.ballLastDetectAt < 70) return true;
+      if (Math.abs(ct - sd.ballLastTime) < 0.0005) return true;
+      if (sd.ballLastDetectAt && now - sd.ballLastDetectAt < (live ? CAM.ballInterval : 70)) return true;
     }
     if (now <= BALL.lastTs) now = BALL.lastTs + 1;
     BALL.lastTs = now;
     sd.ballLastDetectAt = now;
-    sd.ballLastTime = v.currentTime;
+    sd.ballLastTime = ct;
     var res = null;
     try {
       res = BALL.detector.detectForVideo(v, now);
@@ -5549,13 +5660,19 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     return true;
   }
 
+  /* requestAnimationFrame(tick)마다 호출: 영상 파일은 시점이 바낄 때만, 실시간 카메라는 매 프레임 감지 */
   function runPoseFrame() {
     ['A', 'B'].forEach(function (k) {
       var sd = S[k];
       if (!sd.loaded) return;
-      if (POSE.enabled && POSE.status === 'ready') {
-        var force = !!sd.poseForce;
-        if (poseDetect(sd, force)) sd.poseForce = false;
+      if (POSE.enabled) {
+        var lm = poseActiveLandmarker(sd);
+        if (lm) {
+          var force = !!sd.poseForce;
+          if (poseDetect(sd, force)) sd.poseForce = false;
+        } else if (sd.cam && sd.cam.active && POSE.liteStatus === 'idle') {
+          ensureCamPoseModel();
+        }
       }
       if (BALL.enabled && BALL.status === 'ready') {
         var bforce = !!sd.ballForce;
@@ -5716,6 +5833,313 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     var sd = S[state.active];
     if (!sd || !sd.loaded) { toast('먼저 영상을 불러와 주세요.'); return; }
     if (sd.poseMin == null && sd.poseMax == null && sd.kneeMin == null && sd.kneeMax == null && sd.releaseHeightScore == null && sd.poseAngle == null && sd.kneeAngle == null && !sd.posePts && !sd.kneePts) { toast('초기화할 각도 기록이 없어요.'); return; }
+    clearMeasurement(sd, false);
+    /* 현재 프레임은 다시 감지하지 않고 다음 프레임(재생·탐색·실시간 카메라)부터 새로 잰다 */
+    sd.poseLastTime = nowT(sd);
+    sd.poseForce = false;
+    redraw(sd);
+    updatePoseHud();
+    toast((sd.cam && sd.cam.active ? '실시간 카메라' : (state.active + ' 영상')) + '의 각도 기록을 초기화했어요. 다음 프레임부터 다시 잡아요.');
+  }
+
+  /* ────────────── 실시간 카메라 모드 ──────────────
+     A 패널의 <video>에 getUserMedia 스트림을 연결해 실시간으로 분석한다.
+     - 자세 모델은 지연을 줄이기 위해 pose_landmarker_lite.task(라이트)를 우선 사용
+       (영상 파일 분석은 기존대로 full 모델을 그대로 사용)
+     - 시간 기준은 영상 currentTime 대신 카메라 시작 시점부터 단조 증가하는 nowT(sd) */
+  function camSupported() {
+    return !!(window.isSecureContext && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  }
+
+  /* 시간 기준(초): 실시간 카메라는 시작 시점부터 단조 증가, 영상 파일은 currentTime */
+  function nowT(sd) {
+    if (sd && sd.cam && sd.cam.active) {
+      var pn = (window.performance && performance.now) ? performance.now() : Date.now();
+      return Math.max(0, (pn - sd.cam.startedAt) / 1000);
+    }
+    return (sd && sd.video && sd.video.currentTime) || 0;
+  }
+
+  function camErrorMessage(err) {
+    var name = (err && err.name) || '';
+    if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') {
+      return '카메라 권한이 거부됐어요. 주소창 옆의 카메라 권한을 ‘허용’으로 바꾼 뒤 다시 눌러 주세요. 피클 앱 안에서는 카메라를 열 수 없으니 Safari·Chrome에서 웹 주소(GitHub Pages)로 열어 주세요.';
+    }
+    if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+      return '카메라를 찾을 수 없어요. 기기에 카메라가 연결·사용 가능한지 확인해 주세요.';
+    }
+    if (name === 'NotReadableError' || name === 'TrackStartError' || name === 'AbortError') {
+      return '카메라가 다른 앱에서 쓰이고 있거나 켤 수 없어요. 다른 앱을 닫고 다시 눌러 주세요.';
+    }
+    if (name === 'OverconstrainedError') {
+      return '이 기기에서 요청한 카메라 설정(1280×720)을 쓸 수 없어요. 다시 눌러 기본 설정으로 시도해 주세요.';
+    }
+    return '카메라를 켤 수 없어요' + (name ? ' (' + name + ')' : '') + '. HTTPS 웹 주소(GitHub Pages)에서 다시 시도해 주세요.';
+  }
+
+  function camBannerRender(sd) {
+    var el = $('camBannerA');
+    if (!el) return;
+    var txt = '', kind = '';
+    if (sd && sd.cam && sd.cam.active) {
+      var faceTxt = sd.cam.facingMode === 'user' ? '전면(셀카) 카메라 · 거울 보기' : '후면 카메라';
+      var modelTxt = '';
+      if (POSE.liteLandmarker) modelTxt = ' · AI: 라이트 모델(실시간)';
+      else if (POSE.landmarker) modelTxt = ' · AI: 풀 모델(대체)';
+      else if (POSE.liteStatus === 'error' && POSE.status === 'error') modelTxt = ' · AI 모델을 불러오지 못해 각도 인식이 꺼져 있어요';
+      else modelTxt = ' · 실시간용 라이트 AI 모델 불러오는 중…';
+      txt = '실시간 카메라 · ' + faceTxt + modelTxt;
+      kind = 'live';
+    } else if (sd && sd.camBusy) {
+      txt = sd.camSwitching ? '🔄 카메라를 전환하는 중이에요…' : '📷 카메라를 켜는 중이에요… 권한 요청이 뜨면 허용해 주세요.';
+      kind = 'info';
+    } else if (CAM.banner) {
+      txt = CAM.banner.msg;
+      kind = CAM.banner.kind || '';
+    }
+    if (CAM._lastTxt === txt && CAM._lastKind === kind) return;
+    CAM._lastTxt = txt;
+    CAM._lastKind = kind;
+    el.hidden = !txt;
+    el.textContent = txt;
+    el.className = 'cam-banner' + (kind ? ' ' + kind : '');
+  }
+
+  function updateCamUI(sd) {
+    if (!sd || sd.key !== 'A') return;
+    var active = !!(sd.cam && sd.cam.active);
+    var busy = !!sd.camBusy;
+    var start = $('camStartA'), sw = $('camSwitchA'), stop = $('camStopA'), nw = $('camNewShotA');
+    if (start) start.hidden = active || busy;
+    if (sw) sw.hidden = !active;
+    if (stop) stop.hidden = !active;
+    if (nw) nw.hidden = !active;
+    var tr = $('transportMain');
+    if (tr) tr.classList.toggle('cam-live', active);
+    camBannerRender(sd);
+  }
+
+  function poseActiveLandmarker(sd) {
+    if (sd && sd.cam && sd.cam.active) {
+      if (POSE.liteLandmarker) return POSE.liteLandmarker;
+      if (POSE.status === 'ready' && POSE.landmarker) return POSE.landmarker;
+      return null;
+    }
+    return (POSE.status === 'ready' && POSE.landmarker) ? POSE.landmarker : null;
+  }
+
+  /* 실시간 카메라 전용 라이트 자세 모델을 불러온다. 실패하면 기존 full 모델로 대체 */
+  function ensureCamPoseModel() {
+    if (POSE.liteLandmarker) return Promise.resolve(POSE.liteLandmarker);
+    if (POSE.litePromise) return POSE.litePromise;
+    POSE.liteStatus = 'loading';
+    camBannerRender(S.A);
+    POSE.litePromise = (async function () {
+      try {
+        var mod = await loadVisionMod();
+        var PoseLandmarker = mod.PoseLandmarker;
+        if (!PoseLandmarker) throw new Error('PoseLandmarker module missing');
+        var fileset = await loadVisionFileset();
+        var lm = null, lastErr = null;
+        var delegate = preferredDelegate();
+        for (var u = 0; u < POSE_LITE_URLS.length && !lm; u++) {
+          var opts = {
+            baseOptions: { modelAssetPath: POSE_LITE_URLS[u], delegate: delegate },
+            runningMode: 'VIDEO',
+            numPoses: 5,
+            minPoseDetectionConfidence: 0.6,
+            minPosePresenceConfidence: 0.6,
+            minTrackingConfidence: 0.6
+          };
+          try {
+            lm = await PoseLandmarker.createFromOptions(fileset, opts);
+          } catch (err1) {
+            lastErr = err1;
+            if (delegate === 'GPU') {
+              try {
+                opts.baseOptions.delegate = 'CPU';
+                lm = await PoseLandmarker.createFromOptions(fileset, opts);
+              } catch (err2) { lastErr = err2; }
+            }
+          }
+        }
+        if (!lm) throw lastErr || new Error('PoseLandmarker lite create failed');
+        POSE.liteLandmarker = lm;
+        POSE.liteStatus = 'ready';
+        ['A', 'B'].forEach(function (k) {
+          if (S[k].loaded) { S[k].poseLastTime = -1; S[k].poseForce = true; }
+        });
+        updatePoseHud();
+        requestTick();
+      } catch (err) {
+        POSE.liteLandmarker = null;
+        POSE.liteStatus = 'error';
+        POSE.litePromise = null;
+        if (!POSE.landmarker && POSE.status !== 'ready' && POSE.status !== 'loading') ensurePoseModel();
+        updatePoseHud();
+      }
+      camBannerRender(S.A);
+      updateCamUI(S.A);
+    })();
+    setTimeout(function () {
+      if (POSE.liteStatus === 'loading') { POSE.liteStatus = 'error'; camBannerRender(S.A); updatePoseHud(); }
+    }, 75000);
+    return POSE.litePromise;
+  }
+
+  function attachCameraStream(sd, stream, facing) {
+    var v = sd.video;
+    if (sd.cam && sd.cam.stream && sd.cam.stream !== stream) {
+      try { sd.cam.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    }
+    if (sd.loadTimer) { clearTimeout(sd.loadTimer); sd.loadTimer = null; }
+    if (sd.url) { try { URL.revokeObjectURL(sd.url); } catch (e) {} sd.url = null; }
+    sd.file = null; sd.dataUrl = null; sd.triedDataUrl = false;
+    try { v.pause(); } catch (e) {}
+    try { v.removeAttribute('src'); } catch (e) {}
+    try { v.srcObject = stream; } catch (e) {}
+    try {
+      v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+      v.muted = true; v.defaultMuted = true; v.setAttribute('muted', ''); v.autoplay = true;
+    } catch (e) {}
+    var pn = (window.performance && performance.now) ? performance.now() : Date.now();
+    sd.cam = { active: true, stream: stream, facingMode: facing, startedAt: pn };
+    sd.mirror = (facing === 'user');
+    sd.panel.classList.add('camera');
+    sd.panel.classList.toggle('mirror', sd.mirror);
+    sd.panel.classList.add('loaded');
+    sd.name = '실시간 카메라';
+    sd.title.textContent = '실시간 카메라';
+    sd.loaded = true;
+    sd.shapes = []; sd.history = []; sd.pending = []; sd.drag = null; sd.hover = null;
+    sd.scrub.disabled = true; sd.playBtn.disabled = true;
+    resetPoseStats(sd);
+    sd.poseLastTime = -1; sd.poseForce = true;
+    sd.ballLastTime = -1; sd.ballForce = true;
+    try {
+      var vt = stream.getVideoTracks()[0];
+      if (vt) vt.addEventListener('ended', function () {
+        if (sd.cam && sd.cam.stream === stream) stopCamera(sd, { ended: true });
+      });
+    } catch (e) {}
+    fitStage(sd);
+    updateAll();
+    updateCamUI(sd);
+    updatePoseHud();
+    if (POSE.enabled) ensureCamPoseModel();
+    if (BALL.enabled) ensureBallModel();
+    try {
+      var p = v.play();
+      if (p && typeof p.catch === 'function') p.catch(function () {});
+    } catch (e) {}
+    requestTick();
+  }
+
+  async function startCamera(key, facing, isSwitch) {
+    var sd = S[key || 'A'];
+    if (!sd) return false;
+    if (sd.camBusy) return false;
+    var prev = sd.cam;
+    if (facing !== 'user' && facing !== 'environment') {
+      facing = (prev && prev.facingMode) ? prev.facingMode : 'user';
+    }
+    CAM.banner = null;
+    if (!camSupported()) {
+      var msg = !window.isSecureContext
+        ? '이 환경은 HTTPS가 아니어서 실시간 카메라를 열 수 없어요. HTTPS 웹 주소(예: Safari·Chrome에서 여는 GitHub Pages 버전)에서 열어 주세요. 지금은 [영상 불러오기]로 찍어 둔 영상을 골라 주세요.'
+        : '이 환경에서는 실시간 카메라를 열 수 없어요(피클 앱 안·오프라인 등). 카메라는 HTTPS 웹 주소(예: Safari·Chrome에서 여는 GitHub Pages 버전)에서 켜져요. 지금은 [영상 불러오기]로 찍어 둔 영상을 골라 주세요.';
+      CAM.banner = { msg: msg, kind: 'warn' };
+      camBannerRender(sd);
+      updateCamUI(sd);
+      toast('이 환경에서는 실시간 카메라를 열 수 없어요.');
+      return false;
+    }
+    sd.camBusy = true;
+    sd.camSwitching = !!isSwitch;
+    camBannerRender(sd);
+    updateCamUI(sd);
+    var stream = null, err = null;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: false
+      });
+    } catch (e1) {
+      err = e1;
+      if (e1 && e1.name === 'OverconstrainedError') {
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          err = null;
+        } catch (e2) { err = e2; }
+      }
+    }
+    sd.camBusy = false;
+    sd.camSwitching = false;
+    if (!stream) {
+      CAM.lastError = (err && err.name) || 'Error';
+      var emsg = camErrorMessage(err);
+      if (prev && prev.active) {
+        toast('카메라를 전환하지 못했어요. ' + emsg);
+        camBannerRender(sd);
+        updateCamUI(sd);
+        return false;
+      }
+      CAM.banner = { msg: emsg, kind: 'warn' };
+      camBannerRender(sd);
+      updateCamUI(sd);
+      toast('카메라를 켤 수 없어요. 위 안내를 확인해 주세요.');
+      return false;
+    }
+    CAM.lastError = '';
+    attachCameraStream(sd, stream, facing);
+    return true;
+  }
+
+  function switchCamera(key) {
+    var sd = S[key || 'A'];
+    if (!sd || !sd.cam || !sd.cam.active || sd.camBusy) return;
+    var next = sd.cam.facingMode === 'user' ? 'environment' : 'user';
+    startCamera(sd.key, next, true).then(function (ok) {
+      if (ok) toast(sd.cam && sd.cam.facingMode === 'user' ? '전면 카메라로 전환했어요.' : '후면 카메라로 전환했어요.');
+    });
+  }
+
+  function stopCamera(sd, opts) {
+    opts = opts || {};
+    if (!sd) return;
+    if (sd.cam && sd.cam.stream) {
+      try { sd.cam.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    }
+    try { sd.video.pause(); } catch (e) {}
+    try { sd.video.srcObject = null; } catch (e) {}
+    sd.cam = null;
+    sd.camBusy = false;
+    sd.camSwitching = false;
+    sd.mirror = false;
+    sd.panel.classList.remove('camera', 'mirror', 'loaded');
+    sd.loaded = false;
+    sd.name = '';
+    sd.title.textContent = sd.key === 'A' ? '내 영상' : '비교 영상';
+    sd.shapes = []; sd.history = []; sd.pending = []; sd.drag = null; sd.hover = null;
+    sd.scrub.disabled = true; sd.playBtn.disabled = true;
+    sd.scrub.value = '0';
+    sd.scrub.style.setProperty('--pct', '0%');
+    resetPoseStats(sd);
+    resetTrail(sd);
+    sd.poseLastTime = -1; sd.ballLastTime = -1;
+    CAM.banner = null;
+    fitStage(sd);
+    updateAll();
+    updateCamUI(sd);
+    updatePoseHud();
+    redraw(sd);
+    if (!opts.silent) {
+      toast(opts.ended ? '카메라 연결이 끊겨 실시간 카메라를 종료했어요.' : '카메라를 껐어요.');
+    }
+  }
+
+  /* 측정값 초기화: includeTiming이 참이면 캐치·릴리즈 타이머와 공 추적 상태까지 함께 리셋 */
+  function clearMeasurement(sd, includeTiming) {
     sd.posePts = null;
     sd.poseSide = null;
     sd.poseAngle = null;
@@ -5736,13 +6160,34 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     sd.styleLock = null;
     sd.autoTimingLock = null;
     STEPS.lastSig = '';
+    MATCH.lastSig = '';
+    DRIB.lastSig = '';
     clearReleaseHeight(sd);
     initPoseSmooth(sd);
-    sd.poseLastTime = (sd.video && isFinite(sd.video.currentTime)) ? sd.video.currentTime : -1;
+    if (includeTiming) {
+      resetBallState(sd);
+      resetTimingState(sd);
+    }
+  }
+
+  /* 새 슛 측정: 실시간 연습 중 현재 수치를 리셋하고 다음 동작부터 다시 잡는다 */
+  function resetForNewAttempt() {
+    var sd = S[state.active];
+    if (!sd || !sd.loaded) { toast('먼저 영상을 불러와 주세요.'); return; }
+    clearMeasurement(sd, true);
+    /* 실시간 카메라는 시간이 계속 흐르므로 다음 프레임부터 새로 기록된다 */
+    sd.poseLastTime = nowT(sd);
     sd.poseForce = false;
+    sd.ballLastTime = nowT(sd);
+    sd.ballForce = false;
     redraw(sd);
     updatePoseHud();
-    toast(state.active + ' 영상의 각도 기록을 초기화했어요. 다음 프레임부터 다시 잡아요.');
+    updateBallHud();
+    updateTimingHud();
+    updateStepsHud();
+    requestTick();
+    flashEl($('reportCard'));
+    toast('새 슛 측정을 시작해요 — 수치를 리셋했어요.');
   }
 
   /* ────────────── 파일 불러오기 ────────────── */
@@ -5781,6 +6226,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     if (!file) return;
     if (!isVideoFile(file)) { toast('영상 파일만 불러올 수 있어요.'); return; }
     var sd = S[k];
+    if (sd.cam && sd.cam.active) stopCamera(sd, { silent: true });
     try { sd.video.pause(); } catch (e) {}
     if (sd.loadTimer) { clearTimeout(sd.loadTimer); sd.loadTimer = null; }
     if (sd.url) { try { URL.revokeObjectURL(sd.url); } catch (e) {} }
@@ -6031,6 +6477,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     var nx = (clientX - r.left - cr.x) / cr.w;
     var ny = (clientY - r.top - cr.y) / cr.h;
     if (nx < 0 || nx > 1 || ny < 0 || ny > 1) return -1;
+    if (sd.mirror) nx = 1 - nx;
     var best = -1, bestArea = Infinity;
     var pad = 0.025;
     for (var i = 0; i < sd.poses.length; i++) {
@@ -6068,6 +6515,10 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
 
     function markVideoReady() {
       if (sd.loadTimer) { clearTimeout(sd.loadTimer); sd.loadTimer = null; }
+      if (sd.cam && sd.cam.active) {
+        /* 실시간 카메라 스트림: 메타데이터가 오면 바로 칠 정하고 추적 시작 */
+        if (sd.loaded) { fitStage(sd); updateAll(); updateCamUI(sd); requestTick(); return; }
+      }
       if (sd.loaded) { fitStage(sd); updateAll(); if (sd.poseForce || sd.ballForce) requestTick(); return; }
       sd.loaded = true;
       sd.panel.classList.add('loaded');
@@ -6245,6 +6696,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
   function addBookmark() {
     var sd = S[state.active];
     if (!sd.loaded) { bmMessage('영상을 먼저 불러와 주세요.'); return; }
+    if (sd.cam && sd.cam.active) { bmMessage('실시간 카메라에서는 북마크를 찍을 수 없어요.'); return; }
     var t = sd.video.currentTime || 0;
     var id = Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
     var key = LS_BM + id;
@@ -6266,6 +6718,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     setActive(side);
     if (state.active !== side) state.active = side;
     var sd = S[side];
+    if (sd.cam && sd.cam.active) { bmMessage('실시간 카메라에서는 북마크 시점으로 이동할 수 없어요.'); return; }
     var v = sd.video;
     try { v.pause(); } catch (e) {}
     var d = isFinite(v.duration) ? v.duration : 0;
@@ -6455,6 +6908,12 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     bindBlackToggle('blackToggleB');
     bindRepick('repickA', 'A');
     bindRepick('repickB', 'B');
+
+    /* 📷 실시간 카메라 (A 패널) */
+    $('camStartA').addEventListener('click', function () { startCamera('A'); });
+    $('camSwitchA').addEventListener('click', function () { switchCamera('A'); });
+    $('camStopA').addEventListener('click', function () { stopCamera(S.A); });
+    $('camNewShotA').addEventListener('click', resetForNewAttempt);
     $('advDetails').addEventListener('toggle', syncAdvLabel);
 
     $('sumMatch').addEventListener('click', function () {
@@ -6534,7 +6993,8 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     $('poseToggle').addEventListener('click', function () {
       POSE.enabled = !POSE.enabled;
       if (POSE.enabled) {
-        if (S.A.file || S.B.file) ensurePoseModel();
+        if (S.A.cam && S.A.cam.active) ensureCamPoseModel();
+        else if (S.A.file || S.B.file) ensurePoseModel();
         ['A', 'B'].forEach(function (k) { S[k].poseLastTime = -1; S[k].poseForce = true; });
         requestTick();
       }
@@ -6550,7 +7010,10 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
       if (POSE.arm === a) return;
       POSE.arm = a;
       ['A', 'B'].forEach(function (k) { S[k].poseLastTime = -1; S[k].poseForce = true; });
-      if (POSE.enabled && !POSE.landmarker) ensurePoseModel();
+      if (POSE.enabled && !poseActiveLandmarker(S[state.active])) {
+        if (S[state.active] && S[state.active].cam && S[state.active].cam.active) ensureCamPoseModel();
+        else ensurePoseModel();
+      }
       requestTick();
       updatePoseHud();
     });
@@ -6578,7 +7041,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     $('ballToggle').addEventListener('click', function () {
       BALL.enabled = !BALL.enabled;
       if (BALL.enabled) {
-        if (S.A.file || S.B.file) ensureBallModel();
+        if (S.A.file || S.B.file || (S.A.cam && S.A.cam.active)) ensureBallModel();
         ['A', 'B'].forEach(function (k) { S[k].ballLastTime = -1; S[k].ballForce = true; });
         requestTick();
       }
@@ -6712,6 +7175,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
   function setLoopPoint(which) {
     var sd = S[state.active];
     if (!sd.loaded) { toast('먼저 영상을 불러와 주세요.'); return; }
+    if (sd.cam && sd.cam.active) { toast('실시간 카메라에서는 A-B 구간 반복을 쓸 수 없어요.'); return; }
     state.loop[which] = Math.round((sd.video.currentTime || 0) * 1000) / 1000;
     if (state.loop.on && state.loop.a != null && state.loop.b != null && state.loop.b <= state.loop.a) {
       state.loop.on = false;
@@ -6724,6 +7188,9 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     var L = state.loop;
     if (L.a == null || L.b == null) { toast('A와 B 시점을 먼저 찍어 주세요.'); return; }
     if (L.b <= L.a) { toast('B 시점은 A보다 뒤여야 해요. B를 다시 찍어 주세요.'); return; }
+    var anyCam = false;
+    masterTargets().forEach(function (k) { if (S[k].cam && S[k].cam.active) anyCam = true; });
+    if (anyCam) { toast('실시간 카메라에서는 A-B 구간 반복을 쓸 수 없어요.'); return; }
     L.on = !L.on;
     if (L.on) {
       masterTargets().forEach(function (k) {
@@ -6753,6 +7220,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     updateBlackUI();
     updateRepickUI(S.A);
     updateRepickUI(S.B);
+    updateCamUI(S.A);
     syncAdvLabel();
     updateAll();
     updateDribbleHud(true);
