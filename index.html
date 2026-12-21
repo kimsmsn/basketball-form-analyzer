@@ -1288,6 +1288,9 @@ input[type="checkbox"].box:checked::after{
   var SS_TAB = 'bball_chk_tab';
   var POSE_CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
   var POSE_MODEL_URLS = [
+    'https://cdn.jsdelivr.net/gh/kimsmsn/basketball-form-analyzer@main/pose_landmarker_full.task',
+    'pose_landmarker_full.task',
+    'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/latest/pose_landmarker_full.task',
     'https://cdn.jsdelivr.net/gh/kimsmsn/basketball-form-analyzer@main/pose_landmarker_lite.task',
     'pose_landmarker_lite.task',
     'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'
@@ -1336,8 +1339,8 @@ input[type="checkbox"].box:checked::after{
   var NBA_PLAYERS = [
     {
       id: 'curry', name: '스테판 커리', en: 'Stephen Curry',
-      elbowMin: [86, 96], elbowMax: [164, 174], kneeMin: [116, 130],
-      releaseHeight: 'forehead', releaseTime: [0.30, 0.40], launchAngle: [50, 56],
+      elbowMin: [86, 96], elbowMax: [164, 176], kneeMin: [116, 130],
+      releaseHeight: 'forehead', releaseTime: [0.30, 0.45], launchAngle: [48, 56],
       styleTag: '초고속 원모션 · 고아치',
       summary: '셋포인트를 짧게 접고 손끝으로 빠르게 채는 원모션. 공이 이마 앞에서 떠나며 아치가 높아요.'
     },
@@ -1419,9 +1422,9 @@ input[type="checkbox"].box:checked::after{
       summary: '큰 손으로 공을 감싸 이마 앞에서 일정한 리듬으로 놓는 기계적인 투모션.'
     },
     {
-      id: 'allen', name: '레이 알렌', en: 'Ray Allen',
-      elbowMin: [88, 98], elbowMax: [172, 180], kneeMin: [120, 134],
-      releaseHeight: 'high', releaseTime: [0.42, 0.54], launchAngle: [47, 54],
+      id: 'allen', name: '레이 앨런', en: 'Ray Allen',
+      elbowMin: [88, 98], elbowMax: [173, 180], kneeMin: [120, 134],
+      releaseHeight: 'high', releaseTime: [0.44, 0.56], launchAngle: [46, 53],
       styleTag: '교과서 정석 · 완성형 팔로우스루',
       summary: '팔꿈치를 끝까지 펴고 손목을 완전히 꺾는, 교과서로 불리는 팔로우스루.'
     },
@@ -1441,10 +1444,12 @@ input[type="checkbox"].box:checked::after{
     }
   ];
 
+  /* 타점 높이 점수 s(코 대비 손목 높이) 구간: low < 0.15 <= forehead < 0.95 <= high.
+     pos는 각 구간의 대표 위치값으로, heightPosFromScore가 구간 안의 s를 pos 주변(±0.09)으로 매핑한다. */
   var HEIGHT_META = {
-    high: { pos: 0.85, short: '머리 위', label: '머리 위(투모션)' },
+    high: { pos: 1.15, short: '머리 위', label: '머리 위(투모션)' },
     forehead: { pos: 0.45, short: '이마 앞', label: '이마 앞' },
-    low: { pos: 0.15, short: '턱·눈 앞', label: '턱·눈높이(빠른 원모션)' }
+    low: { pos: 0.05, short: '턱·눈 앞', label: '턱·눈높이(빠른 원모션)' }
   };
 
   var MATCH_METRICS = [
@@ -1551,6 +1556,13 @@ input[type="checkbox"].box:checked::after{
       kneeMax: null,
       releaseHeightScore: null,
       releaseHeightAt: null,
+      releaseHeightProvisional: null,
+      releaseHeightProvisionalAt: null,
+      releaseHeightNearest: null,
+      releaseHeightLastPre: null,
+      releaseHeightLastAny: null,
+      releaseHeightEpisodes: [],
+      releaseHeightEpisode: null,
       ball: null,
       ballTrail: [],
       ballAngle: null,
@@ -1564,6 +1576,7 @@ input[type="checkbox"].box:checked::after{
       timingAt: 0
     };
     sd.ctx = sd.canvas.getContext('2d');
+    initPoseSmooth(sd);
     return sd;
   }
   S.A = makeSide('A');
@@ -2109,14 +2122,66 @@ input[type="checkbox"].box:checked::after{
     return Math.acos(cos) * 180 / Math.PI;
   }
 
+  var LIMB_MIN_VIS = 0.45;
+
   function limbCandidate(lms, ai, bi, ci, side, aspect) {
     var a = lms[ai], b = lms[bi], c = lms[ci];
     if (!a || !b || !c) return null;
     var vis = Math.min(lmVis(a), lmVis(b), lmVis(c));
-    if (vis < 0.3) return null;
+    if (vis < LIMB_MIN_VIS) return null;
     var ang = jointAngle(lms, ai, bi, ci, aspect);
     if (ang == null) return null;
     return { side: side, a: a, b: b, c: c, vis: vis, angle: ang };
+  }
+
+  /* ── 연속 프레임 스무딩 · 이상치(튐) 필터 ──
+     - 직전 유효 각도와 30° 넘게 급변한 값은 다음 유효 프레임에서도 이어질 때만 채택(단발 스파이크 무시)
+     - 채택된 최근 3개 유효 프레임의 중앙값을 최소/최대·타점 기록에 쓴다
+     - -1F/+1F 수동 프레임 이동(poseForce)이면 표시는 원래 각도로 바로, 기록은 필터통과 값만 반영 */
+  var POSE_SMOOTH_N = 3;
+  var POSE_SPIKE_JUMP = 30;
+  var POSE_SPIKE_CONFIRM = 25;
+  var POSE_HIST_GAP = 0.5;
+
+  function initPoseSmooth(sd) {
+    sd.armHist = { left: [], right: [] };
+    sd.armPending = { left: null, right: null };
+    sd.armMedian = { left: null, right: null };
+    sd.kneeHist = { left: [], right: [] };
+    sd.kneePending = { left: null, right: null };
+    sd.kneeMedian = { left: null, right: null };
+  }
+
+  function pushSmoothAngle(hists, pendings, medians, side, raw, t, force) {
+    if (!side) side = 'right';
+    var hist = hists[side] || (hists[side] = []);
+    var pending = pendings[side] || null;
+    if (hist.length && Math.abs(t - hist[hist.length - 1].t) > POSE_HIST_GAP) {
+      hist.length = 0;
+      pending = null;
+    }
+    var accepted = true;
+    if (hist.length && Math.abs(raw - hist[hist.length - 1].ang) > POSE_SPIKE_JUMP) {
+      if (pending && Math.abs(t - pending.t) > 0.001 && Math.abs(raw - pending.ang) <= POSE_SPIKE_CONFIRM) pending = { ang: raw, n: pending.n + 1, t: t };
+      else pending = { ang: raw, n: 1, t: t };
+      if (pending.n < 2) accepted = false;
+    } else {
+      pending = null;
+    }
+    if (accepted) {
+      pending = null;
+      hist.push({ t: t, ang: raw });
+      if (hist.length > POSE_SMOOTH_N) hist.shift();
+      var vals = hist.map(function (h) { return h.ang; }).sort(function (a, b) { return a - b; });
+      medians[side] = vals.length >= 3 ? vals[1] : (vals.length === 2 ? (vals[0] + vals[1]) / 2 : vals[0]);
+    }
+    pendings[side] = pending;
+    var med = medians[side] != null ? medians[side] : raw;
+    return {
+      accepted: accepted,
+      display: force ? raw : med,
+      record: accepted ? (force ? raw : med) : null
+    };
   }
 
   function summarizePose(lms, aspect) {
@@ -2162,8 +2227,8 @@ input[type="checkbox"].box:checked::after{
     sd.kneeAngle = null;
     sd.kneeMin = null;
     sd.kneeMax = null;
-    sd.releaseHeightScore = null;
-    sd.releaseHeightAt = null;
+    clearReleaseHeight(sd);
+    initPoseSmooth(sd);
     sd.autoSamples = [];
     sd.timingAt = 0;
   }
@@ -2431,33 +2496,149 @@ input[type="checkbox"].box:checked::after{
   /* ────────────── 닮은 NBA 슈폼 매칭 ────────────── */
   function heightCatFromScore(s) {
     if (s == null || !isFinite(s)) return null;
-    if (s >= 0.6) return 'high';
-    if (s >= 0) return 'forehead';
+    if (s >= 0.95) return 'high';
+    if (s >= 0.15) return 'forehead';
     return 'low';
   }
 
+  /* 타점 점수 s를 위치값으로 바꾼다. 구간(밴드) 안에서는 그 타점의 기준값(pos) 주변
+     ±0.09로 매핑해, 같은 타점이면 오차가 0.15 이하로 작게 나오고 구간을 벗어나는 값에만 페널티를 준다. */
   function heightPosFromScore(s) {
-    return clamp((s + 0.8) / 2.4, 0, 1);
+    if (s == null || !isFinite(s)) return 0;
+    if (s >= 0.95) {
+      return HEIGHT_META.high.pos + 0.09 * clamp((s - 1.15) / 0.45, -1, 1);
+    }
+    if (s >= 0.15) {
+      return HEIGHT_META.forehead.pos + 0.09 * clamp((s - 0.45) / 0.4, -1, 1);
+    }
+    return HEIGHT_META.low.pos + 0.045 * clamp(s / 0.15, -1, 1);
   }
 
-  /* 최대 팔꿈치 폄(릴리즈) 부근에서 손목이 코·어깨 대비 얼마나 높았는지 기록.
+  var RELEASE_HEIGHT_MIN = 125;
+  var RELEASE_WINDOW_LO = 145;
+  var RELEASE_WINDOW_HI = 168;
+  var RELEASE_EPISODE_GAP = 0.35;
+
+  function clearReleaseHeight(sd) {
+    sd.releaseHeightScore = null;
+    sd.releaseHeightAt = null;
+    sd.releaseHeightProvisional = null;
+    sd.releaseHeightProvisionalAt = null;
+    sd.releaseHeightNearest = null;
+    sd.releaseHeightLastPre = null;
+    sd.releaseHeightLastAny = null;
+    sd.releaseHeightEpisodes = [];
+    sd.releaseHeightEpisode = null;
+  }
+
+  function releaseEpisodeMean(ep) {
+    var sum = 0;
+    for (var i = 0; i < ep.samples.length; i++) sum += ep.samples[i].s;
+    return sum / ep.samples.length;
+  }
+
+  /* 여러 번 릴리즈 구간을 스치더라도 실제 슛처럼 이어서 팔로우스루가 가장 크게 펴진
+     구간(episode)을 대표로 고른다. 폄 각이 비슷하면 평균 손목 높이가 큰 쪽. */
+  function bestReleaseEpisode(sd) {
+    var eps = sd.releaseHeightEpisodes;
+    if (!eps || !eps.length) return null;
+    var best = eps[0];
+    for (var i = 1; i < eps.length; i++) {
+      var e = eps[i];
+      if (e.afterPeak > best.afterPeak + 0.5) best = e;
+      else if (Math.abs(e.afterPeak - best.afterPeak) <= 0.5 && releaseEpisodeMean(e) > releaseEpisodeMean(best)) best = e;
+    }
+    return best;
+  }
+
+  /* 공이 손을 떠나는 실제 릴리즈 구간(팔꿈치 145°~168°)에서 손목이 코·어깨 대비 얼마나 높았는지 기록.
+     팔로우스루 정점(머리 위)이 아니라 이 구간에서 잰 값의 평균을 쓴다.
+     아직 이 구간에 들지 않았으면 125° 이상에서 잰 최댓값을 임시로 보여주고,
+     구간을 건너뛰면 160°에 가장 가까웠던 값을 대신 쓴다.
      s = (코 y - 손목 y) / (어깨 중앙 y - 코 y) · 양수면 손목이 코보다 위. */
   function recordReleaseHeight(sd, lms, chosen) {
     if (!lms || !chosen || !chosen.c) return;
     var nose = lms[0], shL = lms[11], shR = lms[12];
     if (!nose || !shL || !shR) return;
     if (lmVis(nose) < 0.25 || lmVis(shL) < 0.25 || lmVis(shR) < 0.25 || lmVis(chosen.c) < 0.25) return;
-    if (chosen.angle < 125) return;
+    var ang = chosen.angle;
+    var t = Math.round((sd.video.currentTime || 0) * 1000) / 1000;
+    var prevAny = sd.releaseHeightLastAny || null;
+    sd.releaseHeightLastAny = { ang: ang, t: t };
+    if (ang < RELEASE_HEIGHT_MIN) return;
     var shY = (shL.y + shR.y) / 2;
     var unit = shY - nose.y;
     if (!(unit > 0.012)) return;
     var s = (nose.y - chosen.c.y) / unit;
     if (!isFinite(s)) return;
     s = clamp(s, -3, 3);
-    if (sd.releaseHeightScore == null || s > sd.releaseHeightScore) {
-      sd.releaseHeightScore = Math.round(s * 100) / 100;
-      sd.releaseHeightAt = Math.round((sd.video.currentTime || 0) * 1000) / 1000;
+
+    var eps = sd.releaseHeightEpisodes || (sd.releaseHeightEpisodes = []);
+    var ep = sd.releaseHeightEpisode || null;
+    if (ep && t - ep.lastT > RELEASE_EPISODE_GAP) { ep = null; sd.releaseHeightEpisode = null; }
+
+    if (ang >= RELEASE_WINDOW_LO && ang <= RELEASE_WINDOW_HI) {
+      if (!ep) {
+        ep = { samples: [], firstT: t, lastT: t, afterPeak: 0 };
+        eps.push(ep);
+        sd.releaseHeightEpisode = ep;
+      }
+      var rep = -1;
+      for (var i = ep.samples.length - 1; i >= 0; i--) {
+        if (Math.abs(ep.samples[i].t - t) < 0.002) { rep = i; break; }
+      }
+      if (rep >= 0) ep.samples[rep] = { t: t, s: s, ang: ang };
+      else ep.samples.push({ t: t, s: s, ang: ang });
+      ep.lastT = t;
+      if (ep.samples.length > 120) ep.samples.splice(0, ep.samples.length - 120);
+    } else if (ang < RELEASE_WINDOW_LO) {
+      if (sd.releaseHeightProvisional == null || s > sd.releaseHeightProvisional) {
+        sd.releaseHeightProvisional = Math.round(s * 100) / 100;
+        sd.releaseHeightProvisionalAt = t;
+      }
+      sd.releaseHeightLastPre = { s: s, ang: ang, t: t };
+    } else {
+      // ang > RELEASE_WINDOW_HI
+      if (!ep) {
+        // 프레임을 건너뛰어 145°~168° 구간을 통째로 지나갔으면 직전·현재 중 160°에 가까운 값으로 구간을 만든다.
+        // 직전 구간 기록이 없고 앞 프레임이 145° 미만이었으면(빠른 릴리즈로 프레임이 드묾) 현재 프레임으로 구간을 만든다.
+        var lp = sd.releaseHeightLastPre;
+        var pick = null;
+        if (lp && t - lp.t <= 0.4) pick = Math.abs(lp.ang - 160) <= Math.abs(ang - 160) ? lp : { s: s, ang: ang, t: t };
+        else if (prevAny && t - prevAny.t <= 1.6 && prevAny.ang < RELEASE_WINDOW_LO) pick = { s: s, ang: ang, t: t };
+        if (pick) {
+          ep = { samples: [{ t: pick.t, s: pick.s, ang: pick.ang }], firstT: pick.t, lastT: t, afterPeak: ang };
+          eps.push(ep);
+          sd.releaseHeightEpisode = ep;
+          sd.releaseHeightLastPre = null;
+        }
+      } else if (t - ep.lastT <= 0.6) {
+        if (ang > ep.afterPeak) ep.afterPeak = ang;
+      }
     }
+    var near = sd.releaseHeightNearest;
+    if (!near || Math.abs(ang - 160) < Math.abs(near.ang - 160)) {
+      sd.releaseHeightNearest = { s: s, ang: ang, t: t };
+    }
+
+    var score = null, at = null;
+    var chosenEp = bestReleaseEpisode(sd);
+    if (chosenEp) {
+      score = releaseEpisodeMean(chosenEp);
+      at = chosenEp.lastT;
+    } else if (sd.releaseHeightNearest && sd.releaseHeightNearest.ang > RELEASE_WINDOW_HI) {
+      score = sd.releaseHeightNearest.s;
+      at = sd.releaseHeightNearest.t;
+    } else if (sd.releaseHeightProvisional != null) {
+      score = sd.releaseHeightProvisional;
+      at = sd.releaseHeightProvisionalAt != null ? sd.releaseHeightProvisionalAt : t;
+    } else if (sd.releaseHeightNearest) {
+      score = sd.releaseHeightNearest.s;
+      at = sd.releaseHeightNearest.t;
+    }
+    if (score == null) return;
+    sd.releaseHeightScore = Math.round(score * 100) / 100;
+    sd.releaseHeightAt = at;
   }
 
   /* 자세 추적이 튀어 생리학적으로 나올 수 없는 값은 미측정으로 본다 */
@@ -2506,6 +2687,16 @@ input[type="checkbox"].box:checked::after{
     return vals;
   }
 
+  /* 구간 [lo, hi] 기준 오차: 안이면 중심 0·가장자리 0.15, 밖이면 벗어난 거리에 비례해 0.15→1 */
+  function rangeError(v, rg, full) {
+    var lo = rg[0], hi = rg[1];
+    var half = Math.max((hi - lo) / 2, 1e-6);
+    var center = (lo + hi) / 2;
+    if (v >= lo && v <= hi) return 0.15 * Math.abs(v - center) / half;
+    var out = v < lo ? (lo - v) : (v - hi);
+    return clamp(0.15 + 0.85 * (out / full), 0, 1);
+  }
+
   function metricError(player, m, vals) {
     var v = vals[m.key];
     if (v == null) return null;
@@ -2515,9 +2706,7 @@ input[type="checkbox"].box:checked::after{
       if (vals.releaseHeightCat && vals.releaseHeightCat !== player.releaseHeight) f = Math.max(f, 0.4);
       return f;
     }
-    var rg = player[m.key];
-    var center = (rg[0] + rg[1]) / 2;
-    return clamp(Math.abs(v - center) / m.full, 0, 1);
+    return rangeError(v, player[m.key], m.full);
   }
 
   function rankMatches(vals) {
@@ -2533,10 +2722,11 @@ input[type="checkbox"].box:checked::after{
         err[m.key] = f;
         wf += m.w * f;
       });
-      var sim = clamp(Math.round(100 - 36 * (wf / wsum)), 45, 97);
-      return { player: pl, sim: sim, err: err };
+      var raw = wf / wsum;
+      var sim = clamp(Math.round(100 - 60 * raw), 45, 99);
+      return { player: pl, sim: sim, raw: Math.round(raw * 10000) / 10000, err: err };
     });
-    list.sort(function (a, b) { return (b.sim - a.sim) || a.player.name.localeCompare(b.player.name); });
+    list.sort(function (a, b) { return (a.raw - b.raw) || (b.sim - a.sim) || a.player.name.localeCompare(b.player.name); });
     return list;
   }
 
@@ -2583,39 +2773,57 @@ input[type="checkbox"].box:checked::after{
     return '셋포인트를 조금 낮추고 끊김 없이 빠르게 놓아 보세요.';
   }
 
+  function rangeGap(rg, v) {
+    if (v < rg[0]) return { dir: -1, d: rg[0] - v };
+    if (v > rg[1]) return { dir: 1, d: v - rg[1] };
+    return { dir: 0, d: Math.abs(v - (rg[0] + rg[1]) / 2) };
+  }
+
   function diffLine(pl, m, vals) {
     var v = vals[m.key];
     if (m.key === 'elbowMin') {
-      var c1 = centerOf(pl.elbowMin), d1 = Math.round(Math.abs(v - c1));
-      if (v > c1) return '셋포인트 팔꿈치 ' + degStr(v) + '로 ' + pl.name + ' 기준 ' + rangeStr(pl.elbowMin, '°') + '보다 ' + d1 + '° 덜 접혀요. 공을 잡을 때 팔꿈치를 조금 더 접어 힘을 모아 보세요.';
-      return '셋포인트 팔꿈치 ' + degStr(v) + '로 ' + pl.name + ' 기준 ' + rangeStr(pl.elbowMin, '°') + '보다 ' + d1 + '° 더 접혀요. 셋포인트를 조금 풀어 팔꿈치를 ' + degStr(c1) + ' 근처로 맞춰 보세요.';
+      var rg1 = pl.elbowMin, g1 = rangeGap(rg1, v), c1 = centerOf(rg1), d1 = Math.round(g1.d);
+      if (g1.dir > 0) return '셋포인트 팔꿈치 ' + degStr(v) + '로 ' + pl.name + ' 기준 ' + rangeStr(rg1, '°') + '보다 ' + d1 + '° 덜 접혀요. 공을 잡을 때 팔꿈치를 조금 더 접어 힘을 모아 보세요.';
+      if (g1.dir < 0) return '셋포인트 팔꿈치 ' + degStr(v) + '로 ' + pl.name + ' 기준 ' + rangeStr(rg1, '°') + '보다 ' + d1 + '° 더 접혀요. 셋포인트를 조금 풀어 팔꿈치를 ' + degStr(c1) + ' 근처로 맞춰 보세요.';
+      return '셋포인트 팔꿈치 ' + degStr(v) + '로 ' + pl.name + ' 기준 ' + rangeStr(rg1, '°') + ' 안이지만 중심 ' + degStr(c1) + '에서 ' + d1 + '° 벗어나요. ' + (v > c1 ? '조금 더 접어 ' : '조금 더 펴 ') + degStr(c1) + ' 근처로 맞춰 보세요.';
     }
     if (m.key === 'elbowMax') {
-      var c2 = centerOf(pl.elbowMax), d2 = Math.round(Math.abs(v - c2));
-      if (v < c2) return '릴리즈 팔꿈치 ' + degStr(v) + '로 ' + pl.name + ' 기준 ' + rangeStr(pl.elbowMax, '°') + '보다 ' + d2 + '° 덜 펴진 채 놓아요. 릴리즈 때 팔꿈치를 끝까지 펴 보세요.';
-      return '릴리즈 팔꿈치 ' + degStr(v) + '로 ' + pl.name + ' 기준 ' + rangeStr(pl.elbowMax, '°') + '보다 ' + d2 + '° 더 펴져요. 살짝 힘을 빼고 부드럽게 팔로우스루를 마무리해 보세요.';
+      var rg2 = pl.elbowMax, g2 = rangeGap(rg2, v), c2 = centerOf(rg2), d2 = Math.round(g2.d);
+      if (g2.dir < 0) return '릴리즈 팔꿈치 ' + degStr(v) + '로 ' + pl.name + ' 기준 ' + rangeStr(rg2, '°') + '보다 ' + d2 + '° 덜 펴진 채 놓아요. 릴리즈 때 팔꿈치를 끝까지 펴 보세요.';
+      if (g2.dir > 0) return '릴리즈 팔꿈치 ' + degStr(v) + '로 ' + pl.name + ' 기준 ' + rangeStr(rg2, '°') + '보다 ' + d2 + '° 더 펴져요. 살짝 힘을 빼고 부드럽게 팔로우스루를 마무리해 보세요.';
+      return '릴리즈 팔꿈치 ' + degStr(v) + '로 ' + pl.name + ' 기준 ' + rangeStr(rg2, '°') + ' 안이지만 중심 ' + degStr(c2) + '에서 ' + d2 + '° 벗어나요. ' + (v > c2 ? '조금 덜 펴고 ' : '조금 더 펴서 ') + degStr(c2) + ' 근처로 맞춰 보세요.';
     }
     if (m.key === 'kneeMin') {
-      var c3 = centerOf(pl.kneeMin), d3 = Math.round(Math.abs(v - c3));
-      if (v > c3) return '무릎 굽힘 ' + degStr(v) + '로 ' + pl.name + ' 기준 ' + rangeStr(pl.kneeMin, '°') + '보다 ' + d3 + '° 덜 앉아요. 점프 전 무릎을 더 굽혀 힘을 모아 보세요.';
-      return '무릎 굽힘 ' + degStr(v) + '로 ' + pl.name + ' 기준 ' + rangeStr(pl.kneeMin, '°') + '보다 ' + d3 + '° 더 깊게 앉아요. 조금만 덜 굽혀도 충분해요.';
+      var rg3 = pl.kneeMin, g3 = rangeGap(rg3, v), c3 = centerOf(rg3), d3 = Math.round(g3.d);
+      if (g3.dir > 0) return '무릎 굽힘 ' + degStr(v) + '로 ' + pl.name + ' 기준 ' + rangeStr(rg3, '°') + '보다 ' + d3 + '° 덜 앉아요. 점프 전 무릎을 더 굽혀 힘을 모아 보세요.';
+      if (g3.dir < 0) return '무릎 굽힘 ' + degStr(v) + '로 ' + pl.name + ' 기준 ' + rangeStr(rg3, '°') + '보다 ' + d3 + '° 더 깊게 앉아요. 조금만 덜 굽혀도 충분해요.';
+      return '무릎 굽힘 ' + degStr(v) + '로 ' + pl.name + ' 기준 ' + rangeStr(rg3, '°') + ' 안이지만 중심 ' + degStr(c3) + '에서 ' + d3 + '° 벗어나요. ' + (v > c3 ? '조금 더 굽혀 ' : '조금 덜 굽혀 ') + degStr(c3) + ' 근처로 맞춰 보세요.';
     }
     if (m.key === 'releaseHeight') {
       var myCat = vals.releaseHeightCat;
       var mine = HEIGHT_META[myCat], theirs = HEIGHT_META[pl.releaseHeight];
+      if (myCat === pl.releaseHeight) {
+        if (myCat === 'high') return '타점이 머리 위로 ' + pl.name + josaWaIng(pl.name) + ' 같은 타점이에요. 팔로우스루에서 손목이 머리 위로 조금 더 높이 올라가게 마무리해 보세요.';
+        if (myCat === 'low') return '타점이 턱·눈높이로 ' + pl.name + josaWaIng(pl.name) + ' 같은 타점이에요. 공을 조금 더 앞·낮게 잡고 빠르게 놓아 보세요.';
+        var rawH = vals.releaseHeightRaw;
+        if (rawH != null && rawH < 0.45) return '타점이 이마 앞으로 ' + pl.name + josaWaIng(pl.name) + ' 같은 타점이지만 기준보다 손목이 조금 낮아요. 공을 이마 중앙 높이까지 조금 더 올려 보세요.';
+        return '타점이 이마 앞으로 ' + pl.name + josaWaIng(pl.name) + ' 같은 타점이지만 기준보다 손목이 조금 높아요. 공을 이마 앞에서 조금 더 일찍 놓아 보세요.';
+      }
       return '타점이 ' + mine.label + '인데 ' + pl.name + josaEunNeun(pl.name) + ' ' + theirs.label + ' 기준이에요. ' + heightTip(pl.releaseHeight, myCat);
     }
     if (m.key === 'releaseTime') {
-      var c5 = centerOf(pl.releaseTime), d5 = Math.abs(v - c5).toFixed(2);
+      var rg5 = pl.releaseTime, g5 = rangeGap(rg5, v), c5 = centerOf(rg5), d5 = g5.d.toFixed(2);
       var tail = vals.src.releaseTime === 'auto' ? ' (자동 참고값)' : '';
-      if (v > c5) return '릴리즈 ' + secStr(v) + '로 ' + pl.name + ' 기준 ' + rangeStr(pl.releaseTime, '초') + '보다 ' + d5 + '초 느려요' + tail + '. 셋포인트에서 공을 더 빠르게 올려 보세요.';
-      return '릴리즈 ' + secStr(v) + '로 ' + pl.name + ' 기준 ' + rangeStr(pl.releaseTime, '초') + '보다 ' + d5 + '초 빨라요' + tail + '. 조금 여유를 두고 팔로우스루까지 마무리해 보세요.';
+      if (g5.dir > 0) return '릴리즈 ' + secStr(v) + '로 ' + pl.name + ' 기준 ' + rangeStr(rg5, '초') + '보다 ' + d5 + '초 느려요' + tail + '. 셋포인트에서 공을 더 빠르게 올려 보세요.';
+      if (g5.dir < 0) return '릴리즈 ' + secStr(v) + '로 ' + pl.name + ' 기준 ' + rangeStr(rg5, '초') + '보다 ' + d5 + '초 빨라요' + tail + '. 조금 여유를 두고 팔로우스루까지 마무리해 보세요.';
+      return '릴리즈 ' + secStr(v) + '로 ' + pl.name + ' 기준 ' + rangeStr(rg5, '초') + ' 안이지만 중심 ' + secStr(c5) + '에서 ' + d5 + '초 벗어나요' + tail + '. ' + (v > c5 ? '조금 더 빠르게' : '조금 여유 있게') + ' 올려 보세요.';
     }
     if (m.key === 'launchAngle') {
-      var c6 = centerOf(pl.launchAngle), d6 = Math.round(Math.abs(v - c6));
+      var rg6 = pl.launchAngle, g6 = rangeGap(rg6, v), c6 = centerOf(rg6), d6 = Math.round(g6.d);
       var tail6 = vals.src.launchAngle === 'auto' ? ' (자동 추적값)' : '';
-      if (v < c6) return '발사각 ' + degStr(v) + '로 ' + pl.name + ' 기준 ' + rangeStr(pl.launchAngle, '°') + '보다 ' + d6 + '° 낮아 아치가 낮은 편이에요' + tail6 + '. 릴리즈 각을 조금 더 높여 보세요.';
-      return '발사각 ' + degStr(v) + '로 ' + pl.name + ' 기준 ' + rangeStr(pl.launchAngle, '°') + '보다 ' + d6 + '° 높아 아치가 높은 편이에요' + tail6 + '. 조금 더 곧게 던져도 좋아요.';
+      if (g6.dir < 0) return '발사각 ' + degStr(v) + '로 ' + pl.name + ' 기준 ' + rangeStr(rg6, '°') + '보다 ' + d6 + '° 낮아 아치가 낮은 편이에요' + tail6 + '. 릴리즈 각을 조금 더 높여 보세요.';
+      if (g6.dir > 0) return '발사각 ' + degStr(v) + '로 ' + pl.name + ' 기준 ' + rangeStr(rg6, '°') + '보다 ' + d6 + '° 높아 아치가 높은 편이에요' + tail6 + '. 조금 더 곧게 던져도 좋아요.';
+      return '발사각 ' + degStr(v) + '로 ' + pl.name + ' 기준 ' + rangeStr(rg6, '°') + ' 안이지만 중심 ' + degStr(c6) + '에서 ' + d6 + '° 벗어나요' + tail6 + '. ' + (v < c6 ? '조금 더 높여' : '조금 더 곧게') + ' 던져 보세요.';
     }
     return '';
   }
@@ -3010,8 +3218,9 @@ input[type="checkbox"].box:checked::after{
     if (c != null && r != null && r < c) toast('던짐 시점이 잡음보다 앞서요. 순서를 다시 찍어 주세요.');
   }
 
-  function applyPoseResult(sd, res) {
+  function applyPoseResult(sd, res, force) {
     var aspect = (sd.video.videoWidth || 1) / (sd.video.videoHeight || 1);
+    var tNow = sd.video.currentTime || 0;
     var src = (res && res.landmarks) || [];
     var list = [];
     for (var i = 0; i < src.length; i++) {
@@ -3083,21 +3292,26 @@ input[type="checkbox"].box:checked::after{
         else chosen = R.c.y < L.c.y ? R : L;
       } else chosen = R || L;
     }
+    var chosenRec = null;
     if (!chosen) {
       sd.posePts = null;
       sd.poseSide = null;
       sd.poseAngle = null;
     } else {
+      var armRes = pushSmoothAngle(sd.armHist, sd.armPending, sd.armMedian, chosen.side, chosen.angle, tNow, !!force);
       sd.posePts = [
         { x: chosen.a.x, y: chosen.a.y },
         { x: chosen.b.x, y: chosen.b.y },
         { x: chosen.c.x, y: chosen.c.y }
       ];
       sd.poseSide = chosen.side;
-      sd.poseAngle = chosen.angle;
-      if (sd.poseMin == null || chosen.angle < sd.poseMin) sd.poseMin = chosen.angle;
-      if (sd.poseMax == null || chosen.angle > sd.poseMax) sd.poseMax = chosen.angle;
-      if (lms) recordReleaseHeight(sd, lms, chosen);
+      sd.poseAngle = armRes.display;
+      if (armRes.record != null) {
+        if (sd.poseMin == null || armRes.record < sd.poseMin) sd.poseMin = armRes.record;
+        if (sd.poseMax == null || armRes.record > sd.poseMax) sd.poseMax = armRes.record;
+        chosenRec = { side: chosen.side, a: chosen.a, b: chosen.b, c: chosen.c, vis: chosen.vis, angle: armRes.record };
+        if (lms) recordReleaseHeight(sd, lms, chosenRec);
+      }
     }
     var knee = null;
     if (lms) {
@@ -3114,17 +3328,20 @@ input[type="checkbox"].box:checked::after{
       sd.kneeSide = null;
       sd.kneeAngle = null;
     } else {
+      var kneeRes = pushSmoothAngle(sd.kneeHist, sd.kneePending, sd.kneeMedian, knee.side, knee.angle, tNow, !!force);
       sd.kneePts = [
         { x: knee.a.x, y: knee.a.y },
         { x: knee.b.x, y: knee.b.y },
         { x: knee.c.x, y: knee.c.y }
       ];
       sd.kneeSide = knee.side;
-      sd.kneeAngle = knee.angle;
-      if (sd.kneeMin == null || knee.angle < sd.kneeMin) sd.kneeMin = knee.angle;
-      if (sd.kneeMax == null || knee.angle > sd.kneeMax) sd.kneeMax = knee.angle;
+      sd.kneeAngle = kneeRes.display;
+      if (kneeRes.record != null) {
+        if (sd.kneeMin == null || kneeRes.record < sd.kneeMin) sd.kneeMin = kneeRes.record;
+        if (sd.kneeMax == null || kneeRes.record > sd.kneeMax) sd.kneeMax = kneeRes.record;
+      }
     }
-    if (chosen && selected) recordAutoSample(sd, chosen, aspect);
+    if (chosenRec && selected) recordAutoSample(sd, chosenRec, aspect);
     redraw(sd);
     updatePoseHud();
     var tnow = (window.performance && performance.now) ? performance.now() : Date.now();
@@ -3153,7 +3370,7 @@ input[type="checkbox"].box:checked::after{
     } catch (err) {
       return true;
     }
-    applyPoseResult(sd, res);
+    applyPoseResult(sd, res, force);
     return true;
   }
 
@@ -3304,6 +3521,22 @@ input[type="checkbox"].box:checked::after{
     } catch (e) { return false; }
   }
 
+  /* WebGL이 소프트웨어 렌더(SwiftShader 등)면 GPU 위임이 CPU보다 훨씬 느리므로 CPU를 쓴다 */
+  function isSoftwareGL() {
+    try {
+      var c = document.createElement('canvas');
+      var gl = c.getContext('webgl2') || c.getContext('webgl');
+      if (!gl) return true;
+      var ext = gl.getExtension('WEBGL_debug_renderer_info');
+      var renderer = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : (gl.getParameter(gl.RENDERER) || '');
+      return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(renderer));
+    } catch (e) { return false; }
+  }
+
+  function preferredDelegate() {
+    return (hasWebGL2() && !isSoftwareGL()) ? 'GPU' : 'CPU';
+  }
+
   function loadVisionMod() {
     if (!VISION.modPromise) {
       VISION.modPromise = import(POSE_CDN).catch(function (err) { VISION.modPromise = null; throw err; });
@@ -3333,15 +3566,15 @@ input[type="checkbox"].box:checked::after{
         var fileset = await loadVisionFileset();
         var lm = null;
         var lastErr = null;
-        var delegate = hasWebGL2() ? 'GPU' : 'CPU';
+        var delegate = preferredDelegate();
         for (var u = 0; u < POSE_MODEL_URLS.length && !lm; u++) {
           var opts = {
             baseOptions: { modelAssetPath: POSE_MODEL_URLS[u], delegate: delegate },
             runningMode: 'VIDEO',
             numPoses: 5,
-            minPoseDetectionConfidence: 0.45,
-            minPosePresenceConfidence: 0.45,
-            minTrackingConfidence: 0.45
+            minPoseDetectionConfidence: 0.6,
+            minPosePresenceConfidence: 0.6,
+            minTrackingConfidence: 0.6
           };
           try {
             lm = await PoseLandmarker.createFromOptions(fileset, opts);
@@ -3387,7 +3620,7 @@ input[type="checkbox"].box:checked::after{
         var fileset = await loadVisionFileset();
         var det = null;
         var lastErr = null;
-        var delegate = hasWebGL2() ? 'GPU' : 'CPU';
+        var delegate = preferredDelegate();
         for (var u = 0; u < BALL_MODEL_URLS.length && !det; u++) {
           var opts = {
             baseOptions: { modelAssetPath: BALL_MODEL_URLS[u], delegate: delegate },
@@ -3443,8 +3676,8 @@ input[type="checkbox"].box:checked::after{
     sd.kneeAngle = null;
     sd.kneeMin = null;
     sd.kneeMax = null;
-    sd.releaseHeightScore = null;
-    sd.releaseHeightAt = null;
+    clearReleaseHeight(sd);
+    initPoseSmooth(sd);
     sd.poseLastTime = (sd.video && isFinite(sd.video.currentTime)) ? sd.video.currentTime : -1;
     sd.poseForce = false;
     redraw(sd);
