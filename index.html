@@ -421,7 +421,8 @@ input[type="checkbox"].box:checked::after{
   gap:10px;
 }
 .pose-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
-.pose-current{display:flex;align-items:baseline;gap:8px;flex:1;min-width:0;flex-wrap:wrap;}
+.pose-angles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:1;min-width:0;}
+.pose-current{display:flex;align-items:baseline;gap:8px;min-width:0;flex-wrap:wrap;}
 .pose-label{font-size:12px;font-weight:700;color:var(--quiet);white-space:nowrap;}
 .pose-angle{
   font-family:"Barlow Condensed",Pretendard,sans-serif;
@@ -432,8 +433,10 @@ input[type="checkbox"].box:checked::after{
   color:var(--lime);
   font-variant-numeric:tabular-nums;
 }
-.pose-hud[data-side="left"] .pose-angle{color:var(--cyan);}
-.pose-hud[data-side=""] .pose-angle{color:var(--quiet);}
+.pose-hud[data-side="left"] .pose-angle.elbow{color:var(--cyan);}
+.pose-hud[data-side=""] .pose-angle.elbow{color:var(--quiet);}
+.pose-angle.knee{color:var(--orange-bright);}
+.pose-hud[data-knee=""] .pose-angle.knee{color:var(--quiet);}
 .pose-arm{
   font-size:11.5px;
   font-weight:700;
@@ -454,9 +457,21 @@ input[type="checkbox"].box:checked::after{
   padding:3px;
 }
 .pose-arms .seg-btn{width:100%;padding:0 6px;}
+.pose-player{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+  background:var(--card);
+  border-radius:12px;
+  padding:4px 4px 4px 12px;
+  min-height:44px;
+}
+.pose-player-txt{font-size:12px;font-weight:700;color:var(--quiet);}
 .pose-stats{
   display:grid;
-  grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;
+  grid-template-columns:repeat(2,minmax(0,1fr));
   gap:8px;
   align-items:stretch;
 }
@@ -478,10 +493,73 @@ input[type="checkbox"].box:checked::after{
   color:var(--text);
   font-variant-numeric:tabular-nums;
 }
-.pose-stats .link-btn{white-space:nowrap;}
+.pose-stats .link-btn{white-space:nowrap;grid-column:1 / -1;justify-self:start;min-height:38px;}
 .pose-hud .hint{margin:0;}
 .pose-hud.off .pose-angle,.pose-hud.off .pose-stat-val{opacity:.45;}
 .pose-hud.off .pose-arms{opacity:.55;}
+
+/* ── 공 추적 · 발사각 HUD ── */
+.ball-hud{
+  margin-top:12px;
+  background:var(--fill);
+  border-radius:16px;
+  padding:12px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.ball-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.ball-current{display:flex;align-items:baseline;gap:8px;flex:1;min-width:0;flex-wrap:wrap;}
+.pose-angle.ball-angle{color:var(--orange-bright);}
+.ball-hud[data-dir=""] .ball-angle{color:var(--quiet);}
+.ball-hud .pose-arm.on{background:var(--orange);color:var(--on-orange);}
+.ball-stats{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;
+  gap:8px;
+  align-items:stretch;
+}
+.ball-stats .btn{align-self:stretch;background:var(--card);}
+.ball-stats .btn.primary{background:var(--orange);color:var(--on-orange);}
+.ball-stats .pose-stat-val.ball-track-state{font-size:17px;}
+.ball-hud .hint{margin:0;}
+.ball-hud.off .pose-angle,.ball-hud.off .pose-stat-val{opacity:.45;}
+@media (max-width:430px){
+  .ball-stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+  .ball-stats .btn{grid-column:1 / -1;}
+}
+
+/* ── 캐치 → 릴리즈 타이머 ── */
+.timing-hud{
+  margin-top:12px;
+  background:var(--fill);
+  border-radius:16px;
+  padding:12px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.timing-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.timing-title{font-size:13px;font-weight:800;color:var(--text);}
+.timing-sub{display:block;font-size:11.5px;font-weight:600;color:var(--quiet);margin-top:2px;}
+.timing-big-row{display:flex;align-items:baseline;gap:6px;min-height:40px;}
+.timing-big{
+  font-family:"Barlow Condensed",Pretendard,sans-serif;
+  font-size:40px;
+  font-weight:800;
+  line-height:1;
+  color:var(--orange-bright);
+  font-variant-numeric:tabular-nums;
+}
+.timing-big.auto{color:var(--quiet);}
+.timing-unit{font-size:16px;font-weight:800;color:var(--quiet);}
+.timing-btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;}
+.timing-btn{min-height:48px;font-size:14px;background:var(--card);}
+.timing-btn.catch{background:var(--cyan);color:#08161B;}
+.timing-btn.release{background:var(--orange);color:var(--on-orange);}
+.timing-btn:active{transform:scale(.97);}
+.timing-times{font-size:12px;color:var(--quiet);}
+.timing-hud .hint{margin:0;}
 
 /* ── 그리기 도구 카드 ── */
 .draw-target{
@@ -795,13 +873,20 @@ input[type="checkbox"].box:checked::after{
           </div>
         </div>
 
-        <!-- ── 자동 팔꿈치 각도 ── -->
-        <div class="pose-hud" id="poseHud" data-side="">
+        <!-- ── 자동 전신 각도 ── -->
+        <div class="pose-hud" id="poseHud" data-side="" data-knee="">
           <div class="pose-top">
-            <div class="pose-current">
-              <span class="pose-label">팔꿈치 각도</span>
-              <span class="pose-angle" id="poseAngle">–</span>
-              <span class="pose-arm" id="poseArm">양팔 자동</span>
+            <div class="pose-angles">
+              <div class="pose-current">
+                <span class="pose-label">팔꿈치</span>
+                <span class="pose-angle elbow" id="poseAngle">–</span>
+                <span class="pose-arm" id="poseArm">양팔 자동</span>
+              </div>
+              <div class="pose-current">
+                <span class="pose-label">무릎</span>
+                <span class="pose-angle knee" id="kneeAngle">–</span>
+                <span class="pose-arm" id="kneeArm">무릎</span>
+              </div>
             </div>
             <button type="button" class="btn tiny toggle" id="poseToggle" aria-pressed="true">자동 각도 ON</button>
           </div>
@@ -810,18 +895,75 @@ input[type="checkbox"].box:checked::after{
             <button type="button" class="seg-btn" data-arm="right">오른팔</button>
             <button type="button" class="seg-btn" data-arm="left">왼팔</button>
           </div>
+          <div class="pose-player">
+            <span class="pose-player-txt" id="playerInfo">영상을 불러오면 선수를 인식해요</span>
+            <button type="button" class="link-btn" id="playerAuto">가운데 선수로</button>
+          </div>
           <div class="pose-stats">
             <div class="pose-stat">
-              <span class="pose-stat-label">최소 · 접힘</span>
+              <span class="pose-stat-label">팔꿈치 최소 · 접힘</span>
               <span class="pose-stat-val" id="poseMin">–</span>
             </div>
             <div class="pose-stat">
-              <span class="pose-stat-label">최대 · 폄</span>
+              <span class="pose-stat-label">팔꿈치 최대 · 폄</span>
               <span class="pose-stat-val" id="poseMax">–</span>
+            </div>
+            <div class="pose-stat">
+              <span class="pose-stat-label">무릎 최소</span>
+              <span class="pose-stat-val" id="kneeMin">–</span>
+            </div>
+            <div class="pose-stat">
+              <span class="pose-stat-label">무릎 최대</span>
+              <span class="pose-stat-val" id="kneeMax">–</span>
             </div>
             <button type="button" class="link-btn" id="poseReset">기록 초기화</button>
           </div>
-          <p class="hint" id="poseStatus">영상을 불러오면 어깨–팔꿈치–손목을 자동으로 인식해 각도를 재요.</p>
+          <p class="hint" id="poseStatus">영상을 불러오면 전신(머리·어깨·몸통·팔·다리)을 인식해 팔꿈치·무릎 각도를 재요.</p>
+        </div>
+
+        <!-- ── 공 추적 · 발사각 ── -->
+        <div class="ball-hud" id="ballHud" data-dir="">
+          <div class="ball-top">
+            <div class="ball-current">
+              <span class="pose-label">공 발사각</span>
+              <span class="pose-angle ball-angle" id="ballAngle">–</span>
+              <span class="pose-arm" id="ballDir">대기</span>
+            </div>
+            <button type="button" class="btn tiny toggle" id="ballToggle" aria-pressed="true">공 추적 ON</button>
+          </div>
+          <div class="ball-stats">
+            <div class="pose-stat">
+              <span class="pose-stat-label">직접 측정</span>
+              <span class="pose-stat-val" id="ballManual">–</span>
+            </div>
+            <div class="pose-stat">
+              <span class="pose-stat-label">추적 상태</span>
+              <span class="pose-stat-val ball-track-state" id="ballState">–</span>
+            </div>
+            <button type="button" class="btn tiny" id="ballMeasureBtn">공 각도 직접 찍기</button>
+          </div>
+          <p class="hint" id="ballStatus">영상을 불러오면 농구공을 자동으로 찾아 상승 궤적의 지면 대비 발사각을 재요.</p>
+        </div>
+
+        <!-- ── 캐치 → 릴리즈 타이머 ── -->
+        <div class="timing-hud" id="timingHud">
+          <div class="timing-top">
+            <div>
+              <span class="timing-title">공 잡음 → 던짐까지</span>
+              <span class="timing-sub" id="timingSub">A 영상 · 영상 불러오기 전</span>
+            </div>
+            <button type="button" class="link-btn" id="timingReset">초기화</button>
+          </div>
+          <div class="timing-big-row">
+            <span class="timing-big" id="timingValue">–</span>
+            <span class="timing-unit" id="timingUnit"></span>
+          </div>
+          <div class="timing-btns">
+            <button type="button" class="btn timing-btn catch" id="catchBtn">공 잡음 (Catch)</button>
+            <button type="button" class="btn timing-btn release" id="releaseBtn">던짐 (Release)</button>
+          </div>
+          <div class="timing-times mono" id="timingTimes">잡음 – · 던짐 –</div>
+          <p class="hint" id="timingAuto">영상에서 공을 잡은 순간과 던진 순간에 버튼을 누르면 걸린 시간을 재요. 버튼 값이 없으면 팔꿈치 접힘→폄 구간을 자동 참고로 보여줘요.</p>
         </div>
 
         <div class="transport">
@@ -882,6 +1024,7 @@ input[type="checkbox"].box:checked::after{
         <div class="tool-row" role="group" aria-label="그리기 도구">
           <button type="button" class="tool active" data-tool="move">손 이동</button>
           <button type="button" class="tool" data-tool="angle">3점 각도</button>
+          <button type="button" class="tool" data-tool="launch">공 각도</button>
           <button type="button" class="tool" data-tool="line">직선</button>
           <button type="button" class="tool" data-tool="free">자유선</button>
           <button type="button" class="tool" data-tool="erase">지우개</button>
@@ -900,7 +1043,7 @@ input[type="checkbox"].box:checked::after{
           </div>
         </div>
 
-        <p class="hint" id="toolHint">영상을 탭하면 재생/일시정지돼요. 선을 그리려면 위에서 도구를 고르세요.</p>
+        <p class="hint" id="toolHint">영상을 탭하면 재생/일시정지돼요. 선수를 탭하면 그 선수를 선택해 따라가요. 선을 그리려면 위에서 도구를 고르세요.</p>
       </section>
     </div>
 
@@ -955,6 +1098,11 @@ input[type="checkbox"].box:checked::after{
     'pose_landmarker_lite.task',
     'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'
   ];
+  var BALL_MODEL_URLS = [
+    'https://cdn.jsdelivr.net/gh/kimsmsn/basketball-form-analyzer@main/efficientdet_lite0.tflite',
+    'efficientdet_lite0.tflite',
+    'https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite'
+  ];
 
   var CHECK_DATA = {
     shot: [
@@ -974,8 +1122,9 @@ input[type="checkbox"].box:checked::after{
   };
 
   var TOOL_HINTS = {
-    move: '영상을 탭하면 재생/일시정지돼요. 선을 그리려면 위에서 도구를 고르세요.',
+    move: '영상을 탭하면 재생/일시정지돼요. 다른 선수를 탭하면 그 선수를 선택해 따라가요. 선을 그리려면 위에서 도구를 고르세요.',
     angle: '3곳을 차례로 탭하세요. 두 번째 탭한 점이 각도의 꼭짓점이 돼요 — 팔꿈치·무릎·릴리즈 각도 측정용.',
+    launch: '공이 손을 떠나는 지점과 궤적 위 한 점을 차례로 탭하세요. 지면(수평) 대비 공 각도를 바로 재요.',
     line: '시작점에서 끝점까지 드래그해 기준선을 그려요. 수직 정렬·슈팅 라인 확인용.',
     free: '손가락으로 드래그해 공 궤적이나 손목 스냅을 따라 그려요.',
     erase: '지우고 싶은 선을 탭하세요.'
@@ -1024,6 +1173,16 @@ input[type="checkbox"].box:checked::after{
     lastTs: 0
   };
 
+  var BALL = {
+    enabled: true,
+    status: 'idle',
+    detector: null,
+    loadPromise: null,
+    lastTs: 0
+  };
+
+  var VISION = { modPromise: null, filesetPromise: null };
+
   function makeSide(key) {
     var sd = {
       key: key,
@@ -1054,7 +1213,27 @@ input[type="checkbox"].box:checked::after{
       poseMax: null,
       poseLastTime: -1,
       poseLastDetectAt: 0,
-      poseForce: false
+      poseForce: false,
+      poses: [],
+      selectedPose: null,
+      selectedHip: null,
+      userSelected: false,
+      kneePts: null,
+      kneeSide: null,
+      kneeAngle: null,
+      kneeMin: null,
+      kneeMax: null,
+      ball: null,
+      ballTrail: [],
+      ballAngle: null,
+      ballDir: null,
+      ballAscMax: null,
+      ballLastDetectAt: 0,
+      ballLastTime: -1,
+      ballForce: false,
+      timing: { catch: null, release: null },
+      autoSamples: [],
+      timingAt: 0
     };
     sd.ctx = sd.canvas.getContext('2d');
     return sd;
@@ -1195,6 +1374,8 @@ input[type="checkbox"].box:checked::after{
       try { v.currentTime = t; } catch (e) {}
       S[k].poseLastTime = -1;
       S[k].poseForce = true;
+      S[k].ballLastTime = -1;
+      S[k].ballForce = true;
     });
     requestTick();
     updateTimes();
@@ -1314,6 +1495,8 @@ input[type="checkbox"].box:checked::after{
     updatePlayUI();
     updateTimes();
     updatePoseHud();
+    updateBallHud();
+    updateTimingHud();
   }
 
   function updateAll() {
@@ -1493,6 +1676,8 @@ input[type="checkbox"].box:checked::after{
       }
     } else if (sh.type === 'angle') {
       if (A.length >= 3) drawAngle(ctx, A, col, cr);
+    } else if (sh.type === 'launch') {
+      if (A.length >= 2) drawLaunchAngle(ctx, A[0], A[1], col, cr);
     }
     ctx.restore();
   }
@@ -1512,12 +1697,19 @@ input[type="checkbox"].box:checked::after{
     ctx.clearRect(0, 0, r.width, r.height);
     if (!sd.loaded) return;
     var cr = contentRect(sd);
-    if (POSE.enabled && sd.posePts && sd.posePts.length === 3) drawPoseOverlay(ctx, sd, cr);
+    if (POSE.enabled && sd.poses && sd.poses.length) drawPoseOverlay(ctx, sd, cr);
+    if (BALL.enabled && sd.ballTrail && sd.ballTrail.length) drawBallOverlay(ctx, sd, cr);
     for (var i = 0; i < sd.shapes.length; i++) drawShape(ctx, sd.shapes[i], cr, null);
     if (sd.drag) drawShape(ctx, sd.drag, cr, null);
     if (sd.pending.length) {
       var col = state.color;
-      if (sd.pending.length === 2 && sd.hover) {
+      if (state.tool === 'launch') {
+        if (sd.pending.length === 1 && sd.hover) {
+          drawShape(ctx, { type: 'launch', pts: [sd.pending[0], sd.hover], color: col }, cr, 0.9);
+        } else if (sd.pending.length === 1) {
+          drawDot(ctx, { x: cr.x + sd.pending[0][0] * cr.w, y: cr.y + sd.pending[0][1] * cr.h }, col);
+        }
+      } else if (sd.pending.length === 2 && sd.hover) {
         drawShape(ctx, { type: 'angle', pts: [sd.pending[0], sd.pending[1], sd.hover], color: col }, cr, 0.95);
       } else if (sd.pending.length === 1 && sd.hover) {
         var p1 = { x: cr.x + sd.pending[0][0] * cr.w, y: cr.y + sd.pending[0][1] * cr.h };
@@ -1566,86 +1758,393 @@ input[type="checkbox"].box:checked::after{
     fitStage(S.B);
   }
 
-  /* ────────────── 자동 팔꿈치 각도 (MediaPipe Pose) ────────────── */
+  /* ────────────── 자동 전신 각도 · 선수 선택 · 공 추적 (MediaPipe) ────────────── */
   function armName(side) {
     return side === 'right' ? '오른팔' : (side === 'left' ? '왼팔' : '');
+  }
+  function kneeName(side) {
+    return side === 'right' ? '오른무릎' : (side === 'left' ? '왼무릎' : '');
   }
 
   function lmVis(p) {
     return (p && typeof p.visibility === 'number') ? p.visibility : 1;
   }
 
-  function elbowAngle(lms, si, ei, wi, aspect) {
-    var s = lms[si], e = lms[ei], w = lms[wi];
-    if (!s || !e || !w) return null;
-    var v1x = (s.x - e.x) * aspect, v1y = s.y - e.y;
-    var v2x = (w.x - e.x) * aspect, v2y = w.y - e.y;
+  function jointAngle(lms, ai, bi, ci, aspect) {
+    var a = lms[ai], b = lms[bi], c = lms[ci];
+    if (!a || !b || !c) return null;
+    var v1x = (a.x - b.x) * aspect, v1y = a.y - b.y;
+    var v2x = (c.x - b.x) * aspect, v2y = c.y - b.y;
     var m = Math.hypot(v1x, v1y) * Math.hypot(v2x, v2y);
     if (!m) return null;
     var cos = clamp((v1x * v2x + v1y * v2y) / m, -1, 1);
     return Math.acos(cos) * 180 / Math.PI;
   }
 
-  function armCandidate(lms, si, ei, wi, side, aspect) {
-    var s = lms[si], e = lms[ei], w = lms[wi];
-    if (!s || !e || !w) return null;
-    var vis = Math.min(lmVis(s), lmVis(e), lmVis(w));
+  function limbCandidate(lms, ai, bi, ci, side, aspect) {
+    var a = lms[ai], b = lms[bi], c = lms[ci];
+    if (!a || !b || !c) return null;
+    var vis = Math.min(lmVis(a), lmVis(b), lmVis(c));
     if (vis < 0.3) return null;
-    var ang = elbowAngle(lms, si, ei, wi, aspect);
+    var ang = jointAngle(lms, ai, bi, ci, aspect);
     if (ang == null) return null;
-    return { side: side, s: s, e: e, w: w, vis: vis, angle: ang };
+    return { side: side, a: a, b: b, c: c, vis: vis, angle: ang };
   }
 
-  function drawPoseOverlay(ctx, sd, cr) {
-    var col = sd.poseSide === 'left' ? '#22D3EE' : '#A3E635';
-    var A = sd.posePts.map(function (p) {
-      return { x: cr.x + p.x * cr.w, y: cr.y + p.y * cr.h };
-    });
-    ctx.save();
-    ctx.globalAlpha = 0.96;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    drawAngle(ctx, A, col, cr);
-    ctx.restore();
+  function summarizePose(lms, aspect) {
+    if (!lms || lms.length < 33) return null;
+    var x0 = 1, y0 = 1, x1 = 0, y1 = 0, cnt = 0;
+    for (var i = 0; i < lms.length; i++) {
+      var p = lms[i];
+      if (!p || lmVis(p) < 0.3) continue;
+      if (p.x < x0) x0 = p.x;
+      if (p.x > x1) x1 = p.x;
+      if (p.y < y0) y0 = p.y;
+      if (p.y > y1) y1 = p.y;
+      cnt++;
+    }
+    if (cnt < 6) return null;
+    var hip = null;
+    if (lmVis(lms[23]) >= 0.25 && lmVis(lms[24]) >= 0.25) {
+      hip = { x: (lms[23].x + lms[24].x) / 2, y: (lms[23].y + lms[24].y) / 2 };
+    } else if (lmVis(lms[11]) >= 0.25 && lmVis(lms[12]) >= 0.25) {
+      hip = { x: (lms[11].x + lms[12].x) / 2, y: (lms[11].y + lms[12].y) / 2 };
+    } else {
+      hip = { x: (x0 + x1) / 2, y: (y0 + y1) / 2 };
+    }
+    var w = Math.max(0.02, (x1 - x0) * aspect);
+    var h = Math.max(0.02, y1 - y0);
+    return {
+      lms: lms,
+      bbox: { x0: x0, y0: y0, x1: x1, y1: y1 },
+      hip: hip,
+      center: { x: (x0 + x1) / 2, y: (y0 + y1) / 2 },
+      w: w, h: h, area: w * h
+    };
   }
 
-  function resetPoseStats(sd) {
+  function resetPlayerStats(sd) {
     sd.posePts = null;
     sd.poseSide = null;
     sd.poseAngle = null;
     sd.poseMin = null;
     sd.poseMax = null;
+    sd.kneePts = null;
+    sd.kneeSide = null;
+    sd.kneeAngle = null;
+    sd.kneeMin = null;
+    sd.kneeMax = null;
+    sd.autoSamples = [];
+    sd.timingAt = 0;
+  }
+
+  function resetBallState(sd) {
+    sd.ball = null;
+    sd.ballTrail = [];
+    sd.ballAngle = null;
+    sd.ballDir = null;
+    sd.ballAscMax = null;
+    sd.ballLastDetectAt = 0;
+    sd.ballLastTime = -1;
+    sd.ballForce = true;
+  }
+
+  function resetTimingState(sd) {
+    sd.timing = { catch: null, release: null };
+    sd.autoSamples = [];
+    sd.timingAt = 0;
+  }
+
+  function resetPoseStats(sd) {
+    sd.poses = [];
+    sd.selectedPose = null;
+    sd.selectedHip = null;
+    sd.userSelected = false;
     sd.poseLastTime = -1;
     sd.poseLastDetectAt = 0;
     sd.poseForce = true;
+    resetPlayerStats(sd);
+    resetBallState(sd);
+    resetTimingState(sd);
+  }
+
+  /* ── 스켈레톤 · 공 궤적 · 발사각 그리기 ── */
+  var BODY_LINKS = [
+    [7, 3], [3, 2], [2, 1], [1, 0], [0, 4], [4, 5], [5, 6], [6, 8],
+    [11, 12], [11, 23], [12, 24], [23, 24],
+    [11, 13], [13, 15], [12, 14], [14, 16],
+    [15, 17], [15, 19], [15, 21], [16, 18], [16, 20], [16, 22],
+    [23, 25], [25, 27], [24, 26], [26, 28],
+    [27, 29], [29, 31], [27, 31], [28, 30], [30, 32], [28, 32]
+  ];
+
+  function poseScreenPt(p, cr) {
+    return { x: cr.x + p.x * cr.w, y: cr.y + p.y * cr.h };
+  }
+
+  function drawSkeleton(ctx, pose, cr, col, alpha, width) {
+    var lms = pose.lms;
+    if (!lms) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    var used = {};
+    for (var pass = 0; pass < 2; pass++) {
+      for (var i = 0; i < BODY_LINKS.length; i++) {
+        var ia = BODY_LINKS[i][0], ib = BODY_LINKS[i][1];
+        var a = lms[ia], b = lms[ib];
+        if (!a || !b || lmVis(a) < 0.3 || lmVis(b) < 0.3) continue;
+        used[ia] = true;
+        used[ib] = true;
+        var A = poseScreenPt(a, cr), B = poseScreenPt(b, cr);
+        ctx.beginPath();
+        ctx.moveTo(A.x, A.y);
+        ctx.lineTo(B.x, B.y);
+        ctx.strokeStyle = pass === 0 ? 'rgba(0,0,0,.5)' : col;
+        ctx.lineWidth = pass === 0 ? width + 2.4 : width;
+        ctx.stroke();
+      }
+    }
+    for (var k in used) {
+      if (!Object.prototype.hasOwnProperty.call(used, k)) continue;
+      var p = lms[k];
+      if (!p) continue;
+      var q = poseScreenPt(p, cr);
+      ctx.beginPath();
+      ctx.arc(q.x, q.y, Math.max(2, width * 0.62), 0, Math.PI * 2);
+      ctx.fillStyle = col;
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawPoseBadge(ctx, pose, cr, index, selected) {
+    var lms = pose.lms;
+    var hx = 0, hy = 1, cnt = 0;
+    for (var i = 0; i <= 8; i++) {
+      var p = lms[i];
+      if (p && lmVis(p) >= 0.3) {
+        hx += p.x;
+        if (p.y < hy) hy = p.y;
+        cnt++;
+      }
+    }
+    if (!cnt) { hx = pose.center.x; hy = pose.bbox.y0; }
+    else hx = hx / cnt;
+    var x = cr.x + clamp(hx, 0.05, 0.95) * cr.w;
+    var y = cr.y + hy * cr.h - 17;
+    if (y < 18) y = 18;
+    var label = selected ? (index + 1) + ' 선택' : String(index + 1);
+    ctx.save();
+    ctx.font = '800 14px "Barlow Condensed", Pretendard, sans-serif';
+    var tw = ctx.measureText(label).width;
+    var w = Math.max(26, tw + 16), h = 24;
+    roundRectPath(ctx, x - w / 2, y - h / 2, w, h, 12);
+    ctx.fillStyle = selected ? '#F97316' : 'rgba(10,13,18,.84)';
+    ctx.fill();
+    if (!selected) {
+      ctx.strokeStyle = 'rgba(205,214,228,.65)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
+    ctx.fillStyle = selected ? '#14171C' : '#E7ECF3';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, x, y + 1);
+    ctx.restore();
+  }
+
+  function drawPoseOverlay(ctx, sd, cr) {
+    var poses = sd.poses || [];
+    var sel = sd.selectedPose;
+    var selIdx = sel ? poses.indexOf(sel) : -1;
+    for (var i = 0; i < poses.length; i++) {
+      if (poses[i] === sel) continue;
+      drawSkeleton(ctx, poses[i], cr, '#C7D2E0', 0.5, 1.7);
+      drawPoseBadge(ctx, poses[i], cr, i, false);
+    }
+    if (!sel) return;
+    var col = (sd.poseSide === 'left') ? '#22D3EE' : '#A3E635';
+    drawSkeleton(ctx, sel, cr, col, 0.96, 3);
+    drawPoseBadge(ctx, sel, cr, selIdx >= 0 ? selIdx : 0, true);
+    if (sd.kneePts && sd.kneePts.length === 3) {
+      drawAngle(ctx, sd.kneePts.map(function (p) { return poseScreenPt(p, cr); }), '#FB923C', cr);
+    }
+    if (sd.posePts && sd.posePts.length === 3) {
+      drawAngle(ctx, sd.posePts.map(function (p) { return poseScreenPt(p, cr); }), col, cr);
+    }
+  }
+
+  function drawLaunchAngle(ctx, p1, p2, col, cr) {
+    var dx = p2.x - p1.x;
+    var dy = p2.y - p1.y;
+    var len = Math.hypot(dx, dy);
+    if (len < 2) return;
+    var dyUp = -dy;
+    var deg = Math.atan2(dyUp, Math.abs(dx)) * 180 / Math.PI;
+    var base = dx >= 0 ? 0 : Math.PI;
+    var v = Math.atan2(dy, dx);
+    while (v - base > Math.PI) v -= Math.PI * 2;
+    while (v - base < -Math.PI) v += Math.PI * 2;
+    var r = Math.min(44, len * 0.4);
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    var blen = Math.max(46, Math.abs(dx) * 1.06 + 12);
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.moveTo(p1.x, p1.y);
+    ctx.lineTo(p1.x + (dx >= 0 ? blen : -blen), p1.y);
+    ctx.strokeStyle = 'rgba(0,0,0,.55)';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+    ctx.setLineDash([]);
+    if (r > 8) {
+      ctx.beginPath();
+      ctx.arc(p1.x, p1.y, r, base, v, v < base);
+      ctx.strokeStyle = 'rgba(0,0,0,.55)';
+      ctx.lineWidth = 5;
+      ctx.stroke();
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+    strokeTwo(ctx, p1, p2, col, 3.2);
+    var ah = Math.min(14, len * 0.22);
+    if (ah > 5) {
+      var ang = Math.atan2(dy, dx);
+      ctx.beginPath();
+      ctx.moveTo(p2.x, p2.y);
+      ctx.lineTo(p2.x - ah * Math.cos(ang - 0.42), p2.y - ah * Math.sin(ang - 0.42));
+      ctx.moveTo(p2.x, p2.y);
+      ctx.lineTo(p2.x - ah * Math.cos(ang + 0.42), p2.y - ah * Math.sin(ang + 0.42));
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+    drawDot(ctx, p1, col);
+    drawDot(ctx, p2, col);
+    var mid = base + (v - base) / 2;
+    var lx = p1.x + Math.cos(mid) * (r + 30);
+    var ly = p1.y + Math.sin(mid) * (r + 30);
+    lx = clamp(lx, 40, Math.max(40, cr.sw - 40));
+    ly = clamp(ly, 20, Math.max(20, cr.sh - 20));
+    drawLabel(ctx, lx, ly, Math.round(deg) + '°', col);
+    ctx.restore();
+  }
+
+  function drawBallOverlay(ctx, sd, cr) {
+    var tr = sd.ballTrail || [];
+    if (!tr.length) return;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (tr.length >= 2) {
+      for (var i = 1; i < tr.length; i++) {
+        var a = tr[i - 1], b = tr[i];
+        var ax = cr.x + a.x * cr.w, ay = cr.y + a.y * cr.h;
+        var bx = cr.x + b.x * cr.w, by = cr.y + b.y * cr.h;
+        var f = i / (tr.length - 1);
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(bx, by);
+        ctx.strokeStyle = 'rgba(0,0,0,.45)';
+        ctx.lineWidth = 2 + 3.5 * f + 2;
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(251,146,60,' + (0.2 + 0.7 * f).toFixed(3) + ')';
+        ctx.lineWidth = 1.5 + 3 * f;
+        ctx.stroke();
+      }
+    }
+    for (var j = 0; j < tr.length; j++) {
+      var p = tr[j];
+      var f2 = (j + 1) / tr.length;
+      ctx.beginPath();
+      ctx.arc(cr.x + p.x * cr.w, cr.y + p.y * cr.h, 1.5 + 1.5 * f2, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(251,146,60,' + (0.25 + 0.6 * f2).toFixed(3) + ')';
+      ctx.fill();
+    }
+    if (sd.ball) {
+      var bx2 = cr.x + sd.ball.x * cr.w, by2 = cr.y + sd.ball.y * cr.h;
+      var r = clamp(Math.max(sd.ball.r * cr.w, sd.ball.r * cr.h, 10), 10, 70);
+      ctx.beginPath();
+      ctx.arc(bx2, by2, r, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(0,0,0,.65)';
+      ctx.lineWidth = 5;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(bx2, by2, r, 0, Math.PI * 2);
+      ctx.strokeStyle = '#FB923C';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(bx2, by2, 3, 0, Math.PI * 2);
+      ctx.fillStyle = '#FB923C';
+      ctx.fill();
+      if (sd.ballAngle != null) {
+        var lx = bx2 + r + 28;
+        var ly = by2 - r - 10;
+        if (lx > cr.sw - 44) lx = bx2 - r - 28;
+        lx = clamp(lx, 36, Math.max(36, cr.sw - 36));
+        ly = clamp(ly, 18, Math.max(18, cr.sh - 18));
+        drawLabel(ctx, lx, ly, Math.round(sd.ballAngle) + '°', '#FB923C');
+      }
+    }
+    ctx.restore();
+  }
+
+  /* ── HUD 갱신 ── */
+  function posePlayerIndex(sd) {
+    if (!sd || !sd.selectedPose || !sd.poses) return -1;
+    return sd.poses.indexOf(sd.selectedPose);
   }
 
   function poseStatusInfo() {
     var sd = S[state.active];
-    if (!POSE.enabled) return { text: '자동 팔꿈치 각도가 꺼져 있어요. 켜면 어깨–팔꿈치–손목을 자동으로 추적해요.', warn: false };
+    if (!POSE.enabled) return { text: '자동 전신 각도가 꺼져 있어요. 켜면 전신 스켈레톤과 팔꿈치·무릎 각도를 추적해요.', warn: false };
     if (POSE.status === 'loading') return { text: 'AI 자세 모델을 불러오는 중이에요… 처음엔 몇 초 걸려요.', warn: false };
-    if (POSE.status === 'error') return { text: '이 화면에선 자동 각도용 AI 모델을 불러올 수 없어요. 웹 버전(GitHub Pages)에선 바로 되고, 여기서는 아래 ‘3점 각도’로 팔꿈치를 직접 재면 돼요.', warn: true };
-    if (!sd || !sd.loaded) return { text: '영상을 불러오면 어깨–팔꿈치–손목을 자동으로 인식해 각도를 재요.', warn: false };
-    if (sd.posePts) {
-      return { text: armName(sd.poseSide) + ' 자동 인식 중' + (POSE.arm === 'auto' ? ' · 양팔 자동' : '') + '. 영상은 기기 밖으로 나가지 않아요.', warn: false };
+    if (POSE.status === 'error') return { text: '이 화면에선 자동 각도용 AI 모델을 불러올 수 없어요. 웹 버전(GitHub Pages)에선 바로 되고, 여기서는 아래 ‘3점 각도’로 팔꿈치·무릎을 직접 재면 돼요.', warn: true };
+    if (!sd || !sd.loaded) return { text: '영상을 불러오면 전신(머리·어깨·몸통·팔·다리)을 인식해 팔꿈치·무릎 각도를 재요.', warn: false };
+    if (sd.posePts || sd.kneePts) {
+      var nm = (sd.poseSide ? armName(sd.poseSide) : '') + (sd.poseSide && sd.kneeSide ? '·' : '') + (sd.kneeSide ? kneeName(sd.kneeSide) : '');
+      var extra = '';
+      if (sd.poses && sd.poses.length > 1) {
+        var idx = posePlayerIndex(sd);
+        extra = ' · 선수 ' + sd.poses.length + '명 중 ' + (idx >= 0 ? (idx + 1) + '번' : '선택 없음') + (sd.userSelected ? '' : ' 자동') + ' (다른 선수는 영상에서 탭)';
+      }
+      return { text: nm + ' 자동 인식 중' + extra + '. 영상은 기기 밖으로 나가지 않아요.', warn: false };
     }
-    return { text: '사람 전신이 잘 보이게 하고 재생하거나 멈춰 보세요. 팔이 안 보이면 아래 3점 각도를 쓰면 돼요.', warn: false };
+    return { text: '사람 전신이 잘 보이게 하고 재생하거나 멈춰 보세요. 여러 선수가 보이면 영상에서 다른 선수를 탭해 바꿀 수 있어요.', warn: false };
   }
 
   function updatePoseHud() {
     if (!$('poseHud')) return;
     var sd = S[state.active];
-    var ang = (POSE.enabled && sd && sd.loaded) ? sd.poseAngle : null;
+    var on = POSE.enabled && sd && sd.loaded;
+    var ang = on ? sd.poseAngle : null;
     var side = (ang != null && sd) ? (sd.poseSide || '') : '';
+    var kang = on ? sd.kneeAngle : null;
+    var kside = (kang != null && sd) ? (sd.kneeSide || '') : '';
     var hud = $('poseHud');
     hud.classList.toggle('off', !POSE.enabled);
     hud.setAttribute('data-side', side);
+    hud.setAttribute('data-knee', kside);
     $('poseAngle').textContent = ang != null ? Math.round(ang) + '°' : '–';
     var armEl = $('poseArm');
     armEl.textContent = side ? armName(side) : (POSE.arm === 'right' ? '오른팔' : (POSE.arm === 'left' ? '왼팔' : '양팔 자동'));
     armEl.classList.toggle('on', !!side);
+    $('kneeAngle').textContent = kang != null ? Math.round(kang) + '°' : '–';
+    var kEl = $('kneeArm');
+    kEl.textContent = kside ? kneeName(kside) : '무릎';
+    kEl.classList.toggle('on', !!kside);
     $('poseMin').textContent = (sd && sd.poseMin != null) ? Math.round(sd.poseMin) + '°' : '–';
     $('poseMax').textContent = (sd && sd.poseMax != null) ? Math.round(sd.poseMax) + '°' : '–';
+    $('kneeMin').textContent = (sd && sd.kneeMin != null) ? Math.round(sd.kneeMin) + '°' : '–';
+    $('kneeMax').textContent = (sd && sd.kneeMax != null) ? Math.round(sd.kneeMax) + '°' : '–';
     var tg = $('poseToggle');
     tg.setAttribute('aria-pressed', POSE.enabled ? 'true' : 'false');
     tg.textContent = POSE.enabled ? '자동 각도 ON' : '자동 각도 OFF';
@@ -1653,27 +2152,303 @@ input[type="checkbox"].box:checked::after{
     for (var i = 0; i < chips.length; i++) {
       chips[i].classList.toggle('active', chips[i].getAttribute('data-arm') === POSE.arm);
     }
+    var pi = $('playerInfo');
+    if (pi) {
+      if (!sd || !sd.loaded) pi.textContent = '영상을 불러오면 선수를 인식해요';
+      else if (!POSE.enabled) pi.textContent = '자동 각도 OFF';
+      else if (POSE.status === 'ready') {
+        var n = sd.poses ? sd.poses.length : 0;
+        var idx = posePlayerIndex(sd);
+        if (n > 0 && idx >= 0) pi.textContent = '선수 ' + n + '명 인식 · ' + (idx + 1) + '번 선택' + (sd.userSelected ? '' : ' (자동)');
+        else if (n > 0) pi.textContent = '선수 ' + n + '명 인식 · 선택 선수를 놓쳤어요';
+        else pi.textContent = '선수를 찾는 중…';
+      } else if (POSE.status === 'loading') pi.textContent = '선수 모델 불러오는 중…';
+      else if (POSE.status === 'error') pi.textContent = '자동 인식 사용 불가';
+      else pi.textContent = '선수 인식 대기';
+    }
+    var pa = $('playerAuto');
+    if (pa) pa.hidden = !(sd && sd.loaded && sd.poses && sd.poses.length > 0);
     var info = poseStatusInfo();
     var st = $('poseStatus');
     st.textContent = info.text;
     st.classList.toggle('warn', !!info.warn);
   }
 
+  function launchShapeAngle(sd) {
+    if (!sd || !sd.shapes) return null;
+    var aspect = (sd.video && sd.video.videoWidth && sd.video.videoHeight) ? (sd.video.videoWidth / sd.video.videoHeight) : 1;
+    for (var i = sd.shapes.length - 1; i >= 0; i--) {
+      var sh = sd.shapes[i];
+      if (!sh || sh.type !== 'launch' || !sh.pts || sh.pts.length < 2) continue;
+      var a = sh.pts[0], b = sh.pts[1];
+      var dx = (b[0] - a[0]) * aspect;
+      var dyUp = a[1] - b[1];
+      var deg = Math.atan2(dyUp, Math.abs(dx)) * 180 / Math.PI;
+      if (isFinite(deg)) return deg;
+    }
+    return null;
+  }
+
+  function ballStatusInfo() {
+    var sd = S[state.active];
+    if (!BALL.enabled) return { text: '공 자동 추적이 꺼져 있어요. 켜면 농구공을 찾아 상승 궤적의 발사각을 재요. 직접 찍기는 아래 버튼으로 언제든 쓸 수 있어요.', warn: false };
+    if (BALL.status === 'loading') return { text: '공 추적 모델을 불러오는 중이에요… 처음엔 몇 초 더 걸려요.', warn: false };
+    if (BALL.status === 'error') return { text: '이 화면에선 공 자동 추적 모델을 불러올 수 없어요. [공 각도 직접 찍기]로 두 점을 찍어 발사각을 재면 돼요.', warn: true };
+    if (!sd || !sd.loaded) return { text: '영상을 불러오면 농구공을 자동으로 찾아 상승 궤적의 지면 대비 발사각을 재요.', warn: false };
+    if (sd.ballAngle != null) {
+      var dirTxt = sd.ballDir === 'up' ? '상승 중' : (sd.ballDir === 'down' ? '하강 중' : '궤적 기록됨');
+      return { text: '농구공을 찾았어요 · ' + dirTxt + ' · 최근 궤적 ' + sd.ballTrail.length + '점 (상승 중 최대 각도 기준).', warn: false };
+    }
+    if (sd.ball) return { text: '농구공을 찾았어요. 상승 궤적이 잡히면 지면 대비 발사각을 계산해요.', warn: false };
+    if (sd.ballTrail.length) return { text: '공 궤적을 모으는 중이에요. 공이 손을 떠나 올라가면 발사각을 계산해요.', warn: false };
+    return { text: '농구공이 아직 안 보여요. 빠른 슛은 모션 블러로 놓칠 수 있으니 [공 각도 직접 찍기]로 두 점을 찍어 재세요.', warn: false };
+  }
+
+  function updateBallHud() {
+    if (!$('ballHud')) return;
+    var sd = S[state.active];
+    var on = BALL.enabled && sd && sd.loaded;
+    var ang = on ? sd.ballAngle : null;
+    var hud = $('ballHud');
+    hud.classList.toggle('off', !BALL.enabled);
+    var dir = (ang != null && sd) ? (sd.ballDir || '') : '';
+    hud.setAttribute('data-dir', dir === 'up' || dir === 'down' ? dir : '');
+    $('ballAngle').textContent = ang != null ? Math.round(ang) + '°' : '–';
+    var dirEl = $('ballDir');
+    dirEl.textContent = dir === 'up' ? '상승 중' : (dir === 'down' ? '하강 중' : (ang != null ? '발사각 기록' : '대기'));
+    dirEl.classList.toggle('on', dir === 'up');
+    var man = sd && sd.loaded ? launchShapeAngle(sd) : null;
+    $('ballManual').textContent = man != null ? Math.round(man) + '°' : '–';
+    $('ballState').textContent = !sd || !sd.loaded ? '–' : (!BALL.enabled ? 'OFF' : (sd.ball ? '공 ' + Math.round(sd.ball.score * 100) + '%' : (BALL.status === 'ready' ? '없음' : (BALL.status === 'loading' ? '로딩' : (BALL.status === 'error' ? '오류' : '대기')))));
+    var tg = $('ballToggle');
+    tg.setAttribute('aria-pressed', BALL.enabled ? 'true' : 'false');
+    tg.textContent = BALL.enabled ? '공 추적 ON' : '공 추적 OFF';
+    var mb = $('ballMeasureBtn');
+    mb.classList.toggle('primary', state.tool === 'launch');
+    mb.textContent = state.tool === 'launch' ? '찍는 중… (2점)' : '공 각도 직접 찍기';
+    var info = ballStatusInfo();
+    var st = $('ballStatus');
+    st.textContent = info.text;
+    st.classList.toggle('warn', !!info.warn);
+  }
+
+  function recordAutoSample(sd, chosen, aspect) {
+    var v = sd.video;
+    var t = v.currentTime || 0;
+    var arr = sd.autoSamples;
+    if (arr.length && Math.abs(arr[arr.length - 1].t - t) < 0.001) return;
+    var bd = null;
+    if (sd.ball && Math.abs(sd.ball.t - t) <= 0.14) {
+      bd = Math.hypot((sd.ball.x - chosen.c.x) * aspect, sd.ball.y - chosen.c.y);
+    }
+    arr.push({ t: Math.round(t * 1000) / 1000, ang: chosen.angle, ballDist: bd });
+    if (arr.length > 6000) arr.splice(0, 1500);
+  }
+
+  function computeAutoTiming(sd) {
+    var raw = sd.autoSamples;
+    if (!raw || raw.length < 3) return null;
+    var sorted = raw.slice().sort(function (a, b) { return a.t - b.t; });
+    var arr = [];
+    for (var i = 0; i < sorted.length; i++) {
+      var s = sorted[i];
+      if (s.ang == null || !isFinite(s.ang)) continue;
+      if (arr.length && Math.abs(arr[arr.length - 1].t - s.t) < 0.002) { arr[arr.length - 1] = s; continue; }
+      arr.push(s);
+    }
+    if (arr.length < 3) return null;
+    var cycles = [];
+    var cursor = 0;
+    while (cursor < arr.length - 2) {
+      var m = -1;
+      for (var k = Math.max(1, cursor + 1); k < arr.length - 1; k++) {
+        var v = arr[k].ang;
+        if (v <= arr[k - 1].ang && v <= arr[k + 1].ang) {
+          var ok = true;
+          for (var w = Math.max(0, k - 2); w <= Math.min(arr.length - 1, k + 2); w++) {
+            if (arr[w].ang < v - 0.5) { ok = false; break; }
+          }
+          if (ok) { m = k; break; }
+        }
+      }
+      if (m < 0) break;
+      var p = m;
+      for (var j = m + 1; j < arr.length && arr[j].t - arr[m].t <= 1.8; j++) {
+        if (arr[j].ang > arr[p].ang) p = j;
+        else if (arr[p].ang - arr[j].ang > 10 && arr[p].ang - arr[m].ang >= 12) break;
+      }
+      if (p > m && arr[p].ang - arr[m].ang >= 12 && arr[p].t - arr[m].t >= 0.05) {
+        var catchT = arr[m].t, relT = arr[p].t, src = 'elbow';
+        var nearCatch = null, lastNear = null;
+        for (var q = 0; q < arr.length; q++) {
+          var bd = arr[q].ballDist;
+          if (bd == null) continue;
+          if (arr[q].t >= arr[m].t - 0.5 && arr[q].t <= arr[m].t + 0.35 && bd <= 0.17) {
+            if (nearCatch == null) nearCatch = arr[q].t;
+          }
+          if (arr[q].t >= arr[m].t - 0.05 && arr[q].t <= relT + 0.4 && bd <= 0.2) {
+            lastNear = arr[q].t;
+          }
+        }
+        if (nearCatch != null && nearCatch < relT) { catchT = nearCatch; src = 'ball+elbow'; }
+        if (lastNear != null && lastNear > catchT + 0.05 && lastNear <= relT + 0.15) { relT = lastNear; src = 'ball+elbow'; }
+        cycles.push({
+          catchT: catchT, relT: relT, dur: relT - catchT,
+          minAng: arr[m].ang, maxAng: arr[p].ang, src: src
+        });
+        cursor = p + 1;
+      } else {
+        cursor = m + 1;
+      }
+    }
+    if (!cycles.length) return null;
+    var cur = sd.video ? (sd.video.currentTime || 0) : 0;
+    var best = null, bestD = Infinity;
+    for (var c = 0; c < cycles.length; c++) {
+      var cy = cycles[c];
+      var d;
+      if (cur >= cy.catchT - 0.25 && cur <= cy.relT + 0.5) d = 0;
+      else d = Math.min(Math.abs(cur - cy.catchT), Math.abs(cur - cy.relT));
+      if (d < bestD) { bestD = d; best = cy; }
+    }
+    return best;
+  }
+
+  function updateTimingHud() {
+    if (!$('timingHud')) return;
+    var sd = S[state.active];
+    var loaded = !!(sd && sd.loaded);
+    var val = $('timingValue'), unit = $('timingUnit'), sub = $('timingSub'), times = $('timingTimes'), autoEl = $('timingAuto');
+    var c = loaded ? sd.timing.catch : null;
+    var r = loaded ? sd.timing.release : null;
+    var auto = loaded ? computeAutoTiming(sd) : null;
+    var manualOk = c != null && r != null && r >= c;
+    var manualBad = c != null && r != null && r < c;
+    times.textContent = '잡음 ' + (c != null ? fmt(c) : '–') + ' · 던짐 ' + (r != null ? fmt(r) : '–');
+    val.classList.toggle('auto', !manualOk && !manualBad && !!auto);
+    val.classList.remove('bad');
+    autoEl.classList.remove('warn');
+    if (!loaded) {
+      val.textContent = '–'; unit.textContent = '';
+      sub.textContent = state.active + ' 영상 · 영상 불러오기 전';
+      autoEl.textContent = '영상에서 공을 잡은 순간과 던진 순간에 버튼을 누르면 걸린 시간을 재요. 버튼 값이 없으면 팔꿈치 접힘→폄 구간을 자동 참고로 보여줘요.';
+      return;
+    }
+    if (manualOk) {
+      val.textContent = (r - c).toFixed(2); unit.textContent = '초';
+      sub.textContent = state.active + ' 영상 · 직접 측정';
+      if (auto) {
+        autoEl.textContent = '자동 참고: ' + auto.dur.toFixed(2) + '초 (' + fmt(auto.catchT) + ' → ' + fmt(auto.relT) + ' · ' + (auto.src === 'ball+elbow' ? '공 손목 근접+팔꿈치' : '팔꿈치 ' + Math.round(auto.minAng) + '°→' + Math.round(auto.maxAng) + '°') + ')';
+      } else {
+        autoEl.textContent = '자동 참고 구간은 아직 없어요. 영상을 재생하며 팔꿈치가 접혔다 펴지는 구간이 잡히면 여기에도 표시돼요.';
+      }
+    } else if (manualBad) {
+      val.textContent = '–'; unit.textContent = '';
+      sub.textContent = state.active + ' 영상 · 순서를 다시 확인해 주세요';
+      autoEl.textContent = '던짐(' + fmt(r) + ')이 잡음(' + fmt(c) + ')보다 앞서요. 버튼을 다시 찍어 주세요.';
+      autoEl.classList.add('warn');
+    } else if (auto) {
+      val.textContent = auto.dur.toFixed(2); unit.textContent = '초';
+      sub.textContent = state.active + ' 영상 · 자동 참고 (' + (auto.src === 'ball+elbow' ? '공 손목 근접+팔꿈치' : '팔꿈치 접힘→폄') + ')';
+      autoEl.textContent = '버튼을 찍으면 직접 측정이 우선해요. 자동 참고 구간 ' + fmt(auto.catchT) + ' → ' + fmt(auto.relT) + ' (팔꿈치 ' + Math.round(auto.minAng) + '°→' + Math.round(auto.maxAng) + '°).';
+    } else {
+      val.textContent = '–'; unit.textContent = '';
+      if (c == null && r == null) {
+        sub.textContent = state.active + ' 영상 · 직접 측정 대기';
+        autoEl.textContent = '영상에서 공을 잡은 순간과 던진 순간에 버튼을 누르면 걸린 시간을 재요. 버튼 값이 없으면 팔꿈치 접힘→폄 구간을 자동 참고로 보여줘요.';
+      } else if (c != null) {
+        sub.textContent = state.active + ' 영상 · 공 잡음 기록됨';
+        autoEl.textContent = '공 잡음 ' + fmt(c) + ' 찍음 · 이제 던진 순간에 [던짐 (Release)]을 누르세요.';
+      } else {
+        sub.textContent = state.active + ' 영상 · 던짐 기록됨';
+        autoEl.textContent = '던짐 ' + fmt(r) + ' 찍음 · 공을 잡은 순간에 [공 잡음 (Catch)]을 누르세요.';
+      }
+    }
+  }
+
+  function markTiming(which) {
+    var sd = S[state.active];
+    if (!sd.loaded) { toast('먼저 영상을 불러와 주세요.'); return; }
+    var t = Math.round((sd.video.currentTime || 0) * 1000) / 1000;
+    sd.timing[which] = t;
+    var c = sd.timing.catch, r = sd.timing.release;
+    updateTimingHud();
+    flashEl($('timingValue'));
+    if (c != null && r != null && r < c) toast('던짐 시점이 잡음보다 앞서요. 순서를 다시 찍어 주세요.');
+  }
+
   function applyPoseResult(sd, res) {
-    var lms = res && res.landmarks && res.landmarks[0];
+    var aspect = (sd.video.videoWidth || 1) / (sd.video.videoHeight || 1);
+    var src = (res && res.landmarks) || [];
+    var list = [];
+    for (var i = 0; i < src.length; i++) {
+      var sp = summarizePose(src[i], aspect);
+      if (sp) list.push(sp);
+    }
+    list.sort(function (a, b) { return a.center.x - b.center.x; });
+
+    // drop near-duplicate poses of the same person (keep the more complete one)
+    var uniq = [];
+    for (var u = 0; u < list.length; u++) {
+      var pu = list[u];
+      var isDup = false;
+      for (var v2 = 0; v2 < uniq.length; v2++) {
+        var pv = uniq[v2];
+        var dupD = Math.hypot((pu.hip.x - pv.hip.x) * aspect, pu.hip.y - pv.hip.y);
+        var noseD = Math.hypot((pu.lms[0].x - pv.lms[0].x) * aspect, pu.lms[0].y - pv.lms[0].y);
+        if (dupD < 0.085 && noseD < 0.085) {
+          isDup = true;
+          if (pu.area > pv.area) uniq[v2] = pu;
+          break;
+        }
+      }
+      if (!isDup) uniq.push(pu);
+    }
+    list = uniq.sort(function (a, b) { return a.center.x - b.center.x; });
+
+    var prevHip = sd.selectedHip;
+    var selected = null;
+    if (list.length) {
+      if (prevHip) {
+        var bestD = Infinity, bestI = -1;
+        for (var q = 0; q < list.length; q++) {
+          var dq = Math.hypot((list[q].hip.x - prevHip.x) * aspect, list[q].hip.y - prevHip.y);
+          if (dq < bestD) { bestD = dq; bestI = q; }
+        }
+        var maxD = sd.userSelected ? 0.5 : 0.32;
+        if (bestI >= 0 && bestD <= maxD) selected = list[bestI];
+      }
+      if (!selected && !sd.userSelected) {
+        var bestScore = -1, bestS = -1;
+        for (var s2 = 0; s2 < list.length; s2++) {
+          var pp = list[s2];
+          var cd = Math.hypot((pp.center.x - 0.5) * aspect, pp.center.y - 0.5);
+          var score = (pp.area + 0.015) / (0.2 + cd);
+          if (score > bestScore) { bestScore = score; bestS = s2; }
+        }
+        selected = bestS >= 0 ? list[bestS] : null;
+      }
+    }
+
+    sd.poses = list;
+    sd.selectedPose = selected;
+    if (selected) {
+      var moved = prevHip ? Math.hypot((selected.hip.x - prevHip.x) * aspect, selected.hip.y - prevHip.y) : 0;
+      if (!prevHip || moved > 0.28) resetPlayerStats(sd);
+      sd.selectedHip = { x: selected.hip.x, y: selected.hip.y };
+    }
+
+    var lms = selected ? selected.lms : null;
     var chosen = null;
-    if (lms && lms.length >= 17) {
-      var aspect = (sd.video.videoWidth || 1) / (sd.video.videoHeight || 1);
-      var R = armCandidate(lms, 12, 14, 16, 'right', aspect);
-      var L = armCandidate(lms, 11, 13, 15, 'left', aspect);
+    if (lms) {
+      var R = limbCandidate(lms, 12, 14, 16, 'right', aspect);
+      var L = limbCandidate(lms, 11, 13, 15, 'left', aspect);
       if (POSE.arm === 'right') chosen = R;
       else if (POSE.arm === 'left') chosen = L;
       else if (R && L) {
-        if (Math.abs(R.w.y - L.w.y) < 0.03) chosen = R.vis >= L.vis ? R : L;
-        else chosen = R.w.y < L.w.y ? R : L;
-      } else {
-        chosen = R || L;
-      }
+        if (Math.abs(R.c.y - L.c.y) < 0.03) chosen = R.vis >= L.vis ? R : L;
+        else chosen = R.c.y < L.c.y ? R : L;
+      } else chosen = R || L;
     }
     if (!chosen) {
       sd.posePts = null;
@@ -1681,17 +2456,48 @@ input[type="checkbox"].box:checked::after{
       sd.poseAngle = null;
     } else {
       sd.posePts = [
-        { x: chosen.s.x, y: chosen.s.y },
-        { x: chosen.e.x, y: chosen.e.y },
-        { x: chosen.w.x, y: chosen.w.y }
+        { x: chosen.a.x, y: chosen.a.y },
+        { x: chosen.b.x, y: chosen.b.y },
+        { x: chosen.c.x, y: chosen.c.y }
       ];
       sd.poseSide = chosen.side;
       sd.poseAngle = chosen.angle;
       if (sd.poseMin == null || chosen.angle < sd.poseMin) sd.poseMin = chosen.angle;
       if (sd.poseMax == null || chosen.angle > sd.poseMax) sd.poseMax = chosen.angle;
     }
+    var knee = null;
+    if (lms) {
+      var KR = limbCandidate(lms, 24, 26, 28, 'right', aspect);
+      var KL = limbCandidate(lms, 23, 25, 27, 'left', aspect);
+      var prefer = chosen ? chosen.side : (POSE.arm === 'left' ? 'left' : (POSE.arm === 'right' ? 'right' : null));
+      if (prefer === 'right') knee = KR || KL;
+      else if (prefer === 'left') knee = KL || KR;
+      else if (KR && KL) knee = KR.vis >= KL.vis ? KR : KL;
+      else knee = KR || KL;
+    }
+    if (!knee) {
+      sd.kneePts = null;
+      sd.kneeSide = null;
+      sd.kneeAngle = null;
+    } else {
+      sd.kneePts = [
+        { x: knee.a.x, y: knee.a.y },
+        { x: knee.b.x, y: knee.b.y },
+        { x: knee.c.x, y: knee.c.y }
+      ];
+      sd.kneeSide = knee.side;
+      sd.kneeAngle = knee.angle;
+      if (sd.kneeMin == null || knee.angle < sd.kneeMin) sd.kneeMin = knee.angle;
+      if (sd.kneeMax == null || knee.angle > sd.kneeMax) sd.kneeMax = knee.angle;
+    }
+    if (chosen && selected) recordAutoSample(sd, chosen, aspect);
     redraw(sd);
     updatePoseHud();
+    var tnow = (window.performance && performance.now) ? performance.now() : Date.now();
+    if (!sd.timingAt || tnow - sd.timingAt > 250) {
+      sd.timingAt = tnow;
+      updateTimingHud();
+    }
   }
 
   function poseDetect(sd, force) {
@@ -1717,13 +2523,143 @@ input[type="checkbox"].box:checked::after{
     return true;
   }
 
+  /* ── 공 추적 (ObjectDetector · sports ball) ── */
+  function ballCandidateBonus(sd, cx, cy, aspect) {
+    var bonus = 0;
+    var tr = sd.ballTrail;
+    if (tr && tr.length) {
+      var last = tr[tr.length - 1];
+      var dLast = Math.hypot((cx - last.x) * aspect, cy - last.y);
+      if (dLast < 0.3) bonus += 0.5 * (1 - dLast / 0.3);
+    }
+    if (sd.selectedPose && sd.selectedPose.lms) {
+      var lms = sd.selectedPose.lms;
+      var hands = [15, 16, 17, 18, 19, 20, 21, 22];
+      var dmin = Infinity;
+      for (var i = 0; i < hands.length; i++) {
+        var p = lms[hands[i]];
+        if (!p || lmVis(p) < 0.3) continue;
+        var d = Math.hypot((cx - p.x) * aspect, cy - p.y);
+        if (d < dmin) dmin = d;
+      }
+      if (dmin < 0.28) bonus += 0.45 * (1 - dmin / 0.28);
+    } else if (sd.selectedPose) {
+      var cc = sd.selectedPose.center;
+      var d2 = Math.hypot((cx - cc.x) * aspect, cy - cc.y);
+      if (d2 < 0.35) bonus += 0.3 * (1 - d2 / 0.35);
+    }
+    return bonus;
+  }
+
+  function updateBallAngle(sd) {
+    var tr = sd.ballTrail;
+    if (!tr || tr.length < 2) { sd.ballDir = sd.ballDir || null; return; }
+    var aspect = (sd.video.videoWidth || 1) / (sd.video.videoHeight || 1);
+    var cur = tr[tr.length - 1];
+    var ref = null;
+    for (var i = tr.length - 2; i >= 0; i--) {
+      var dt = cur.t - tr[i].t;
+      if (dt > 0.3) break;
+      if (dt >= 0.06) { ref = tr[i]; break; }
+    }
+    if (!ref) {
+      ref = tr[tr.length - 2];
+    }
+    var dt2 = cur.t - ref.t;
+    if (dt2 < 0.012) return;
+    var dx = (cur.x - ref.x) * aspect;
+    var dyUp = ref.y - cur.y;
+    var dist = Math.hypot(dx, dyUp);
+    var ang = Math.atan2(dyUp, Math.abs(dx)) * 180 / Math.PI;
+    if (dyUp > 0.0035 && dist > 0.01) {
+      if (sd.ballDir !== 'up') sd.ballAscMax = null;
+      sd.ballDir = 'up';
+      if (sd.ballAscMax == null || ang > sd.ballAscMax) sd.ballAscMax = ang;
+      sd.ballAngle = sd.ballAscMax;
+    } else if (dyUp < -0.0035 && dist > 0.01) {
+      sd.ballDir = 'down';
+    } else if (sd.ballDir !== 'up') {
+      sd.ballDir = 'flat';
+    }
+  }
+
+  function applyBallResult(sd, res) {
+    var t = sd.video.currentTime || 0;
+    var tr = sd.ballTrail;
+    if (tr.length && (t + 0.05 < tr[tr.length - 1].t || t - tr[tr.length - 1].t > 0.7)) {
+      sd.ballTrail = tr = [];
+      sd.ballAscMax = null;
+      sd.ballDir = null;
+    }
+    var dets = (res && res.detections) || [];
+    var vw = sd.video.videoWidth || 0, vh = sd.video.videoHeight || 0;
+    var aspect = vw && vh ? vw / vh : 1;
+    var best = null;
+    for (var i = 0; i < dets.length; i++) {
+      var d = dets[i];
+      var b = d && d.boundingBox;
+      if (!b) continue;
+      var cats = d.categories || [];
+      var score = cats.length ? (cats[0].score || 0) : 0;
+      var cname = cats.length ? (cats[0].categoryName || '') : '';
+      if (cname && cname !== 'sports ball') continue;
+      var dCx = (b.originX + b.width / 2) / (vw || 1);
+      var dCy = (b.originY + b.height / 2) / (vh || 1);
+      var total = score + ballCandidateBonus(sd, dCx, dCy, aspect);
+      if (!best || total > best.total) best = { b: b, score: score, cx: dCx, cy: dCy, total: total };
+    }
+    if (best && vw > 0 && vh > 0) {
+      var rx = (best.b.width / 2) / vw;
+      var ry = (best.b.height / 2) / vh;
+      sd.ball = { x: best.cx, y: best.cy, r: Math.max(rx, ry), score: best.score, t: t };
+      if (!tr.length || Math.abs(tr[tr.length - 1].t - t) > 0.001) {
+        tr.push({ x: best.cx, y: best.cy, t: t });
+      }
+      while (tr.length && (t - tr[0].t > 2.0 || tr.length > 40)) tr.shift();
+      updateBallAngle(sd);
+    } else {
+      sd.ball = null;
+      while (tr.length && t - tr[0].t > 2.0) tr.shift();
+    }
+    redraw(sd);
+    updateBallHud();
+  }
+
+  function ballDetect(sd, force) {
+    if (!BALL.enabled || BALL.status !== 'ready' || !BALL.detector) return true;
+    var v = sd && sd.video;
+    if (!sd || !sd.loaded || !v || !(v.videoWidth > 0) || !(v.videoHeight > 0) || v.readyState < 2 || v.seeking) return false;
+    var now = (window.performance && performance.now) ? performance.now() : Date.now();
+    if (!force) {
+      if (Math.abs(v.currentTime - sd.ballLastTime) < 0.0005) return true;
+      if (sd.ballLastDetectAt && now - sd.ballLastDetectAt < 70) return true;
+    }
+    if (now <= BALL.lastTs) now = BALL.lastTs + 1;
+    BALL.lastTs = now;
+    sd.ballLastDetectAt = now;
+    sd.ballLastTime = v.currentTime;
+    var res = null;
+    try {
+      res = BALL.detector.detectForVideo(v, now);
+    } catch (err) {
+      return true;
+    }
+    applyBallResult(sd, res);
+    return true;
+  }
+
   function runPoseFrame() {
-    if (!POSE.enabled || POSE.status !== 'ready') return;
     ['A', 'B'].forEach(function (k) {
       var sd = S[k];
       if (!sd.loaded) return;
-      var force = !!sd.poseForce;
-      if (poseDetect(sd, force)) sd.poseForce = false;
+      if (POSE.enabled && POSE.status === 'ready') {
+        var force = !!sd.poseForce;
+        if (poseDetect(sd, force)) sd.poseForce = false;
+      }
+      if (BALL.enabled && BALL.status === 'ready') {
+        var bforce = !!sd.ballForce;
+        if (ballDetect(sd, bforce)) sd.ballForce = false;
+      }
     });
   }
 
@@ -1734,17 +2670,33 @@ input[type="checkbox"].box:checked::after{
     } catch (e) { return false; }
   }
 
+  function loadVisionMod() {
+    if (!VISION.modPromise) {
+      VISION.modPromise = import(POSE_CDN).catch(function (err) { VISION.modPromise = null; throw err; });
+    }
+    return VISION.modPromise;
+  }
+
+  function loadVisionFileset() {
+    if (!VISION.filesetPromise) {
+      VISION.filesetPromise = loadVisionMod().then(function (mod) {
+        if (!mod.FilesetResolver) throw new Error('FilesetResolver missing');
+        return mod.FilesetResolver.forVisionTasks(POSE_CDN + '/wasm');
+      }).catch(function (err) { VISION.filesetPromise = null; throw err; });
+    }
+    return VISION.filesetPromise;
+  }
+
   function ensurePoseModel() {
     if (POSE.landmarker || POSE.loadPromise) return POSE.loadPromise;
     POSE.status = 'loading';
     updatePoseHud();
     POSE.loadPromise = (async function () {
       try {
-        var mod = await import(POSE_CDN);
-        var FilesetResolver = mod.FilesetResolver;
+        var mod = await loadVisionMod();
         var PoseLandmarker = mod.PoseLandmarker;
-        if (!FilesetResolver || !PoseLandmarker) throw new Error('PoseLandmarker module missing');
-        var fileset = await FilesetResolver.forVisionTasks(POSE_CDN + '/wasm');
+        if (!PoseLandmarker) throw new Error('PoseLandmarker module missing');
+        var fileset = await loadVisionFileset();
         var lm = null;
         var lastErr = null;
         var delegate = hasWebGL2() ? 'GPU' : 'CPU';
@@ -1752,10 +2704,10 @@ input[type="checkbox"].box:checked::after{
           var opts = {
             baseOptions: { modelAssetPath: POSE_MODEL_URLS[u], delegate: delegate },
             runningMode: 'VIDEO',
-            numPoses: 1,
-            minPoseDetectionConfidence: 0.5,
-            minPosePresenceConfidence: 0.5,
-            minTrackingConfidence: 0.5
+            numPoses: 5,
+            minPoseDetectionConfidence: 0.45,
+            minPosePresenceConfidence: 0.45,
+            minTrackingConfidence: 0.45
           };
           try {
             lm = await PoseLandmarker.createFromOptions(fileset, opts);
@@ -1789,15 +2741,74 @@ input[type="checkbox"].box:checked::after{
     return POSE.loadPromise;
   }
 
+  function ensureBallModel() {
+    if (BALL.detector || BALL.loadPromise) return BALL.loadPromise;
+    BALL.status = 'loading';
+    updateBallHud();
+    BALL.loadPromise = (async function () {
+      try {
+        var mod = await loadVisionMod();
+        var ObjectDetector = mod.ObjectDetector;
+        if (!ObjectDetector) throw new Error('ObjectDetector module missing');
+        var fileset = await loadVisionFileset();
+        var det = null;
+        var lastErr = null;
+        var delegate = hasWebGL2() ? 'GPU' : 'CPU';
+        for (var u = 0; u < BALL_MODEL_URLS.length && !det; u++) {
+          var opts = {
+            baseOptions: { modelAssetPath: BALL_MODEL_URLS[u], delegate: delegate },
+            runningMode: 'VIDEO',
+            scoreThreshold: 0.25,
+            categoryAllowlist: ['sports ball'],
+            maxResults: 3
+          };
+          try {
+            det = await ObjectDetector.createFromOptions(fileset, opts);
+          } catch (err1) {
+            lastErr = err1;
+            if (delegate === 'GPU') {
+              try {
+                opts.baseOptions.delegate = 'CPU';
+                det = await ObjectDetector.createFromOptions(fileset, opts);
+              } catch (err2) { lastErr = err2; }
+            }
+          }
+        }
+        if (!det) throw lastErr || new Error('ObjectDetector create failed');
+        BALL.detector = det;
+        BALL.status = 'ready';
+        ['A', 'B'].forEach(function (k) {
+          S[k].ballLastTime = -1;
+          S[k].ballForce = true;
+        });
+        requestTick();
+      } catch (err) {
+        BALL.detector = null;
+        BALL.status = 'error';
+        BALL.loadPromise = null;
+      }
+      updateBallHud();
+    })();
+    setTimeout(function () {
+      if (BALL.status === 'loading') { BALL.status = 'error'; updateBallHud(); }
+    }, 75000);
+    return BALL.loadPromise;
+  }
+
   function resetPoseRecord() {
     var sd = S[state.active];
     if (!sd || !sd.loaded) { toast('먼저 영상을 불러와 주세요.'); return; }
-    if (sd.poseMin == null && sd.poseMax == null && sd.poseAngle == null && !sd.posePts) { toast('초기화할 각도 기록이 없어요.'); return; }
+    if (sd.poseMin == null && sd.poseMax == null && sd.kneeMin == null && sd.kneeMax == null && sd.poseAngle == null && sd.kneeAngle == null && !sd.posePts && !sd.kneePts) { toast('초기화할 각도 기록이 없어요.'); return; }
     sd.posePts = null;
     sd.poseSide = null;
     sd.poseAngle = null;
     sd.poseMin = null;
     sd.poseMax = null;
+    sd.kneePts = null;
+    sd.kneeSide = null;
+    sd.kneeAngle = null;
+    sd.kneeMin = null;
+    sd.kneeMax = null;
     sd.poseLastTime = (sd.video && isFinite(sd.video.currentTime)) ? sd.video.currentTime : -1;
     sd.poseForce = false;
     redraw(sd);
@@ -1857,6 +2868,7 @@ input[type="checkbox"].box:checked::after{
     sd.hover = null;
     resetPoseStats(sd);
     if (POSE.enabled) ensurePoseModel();
+    if (BALL.enabled) ensureBallModel();
     sd.panel.classList.remove('loaded');
     sd.title.textContent = sd.name;
     if (sd.emptyTitle) sd.emptyTitle.textContent = '영상을 불러오는 중이에요…';
@@ -1939,6 +2951,7 @@ input[type="checkbox"].box:checked::after{
     pushHistory(sd);
     sd.shapes.splice(idx, 1);
     redraw(sd);
+    updateBallHud();
   }
 
   function bindCanvas(sd) {
@@ -1958,6 +2971,16 @@ input[type="checkbox"].box:checked::after{
           pushHistory(sd);
           sd.shapes.push({ type: 'angle', pts: sd.pending.slice(0, 3), color: state.color });
           sd.pending = [];
+        }
+        redraw(sd);
+      } else if (state.tool === 'launch') {
+        sd.pending.push(pt);
+        sd.hover = null;
+        if (sd.pending.length >= 2) {
+          pushHistory(sd);
+          sd.shapes.push({ type: 'launch', pts: sd.pending.slice(0, 2), color: state.color });
+          sd.pending = [];
+          updateBallHud();
         }
         redraw(sd);
       } else if (state.tool === 'line') {
@@ -1985,7 +3008,7 @@ input[type="checkbox"].box:checked::after{
           if (Math.hypot(pt[0] - last[0], pt[1] - last[1]) > 0.004) sd.drag.pts.push(pt);
         }
         redraw(sd);
-      } else if (state.tool === 'angle' && sd.pending.length > 0) {
+      } else if ((state.tool === 'angle' || state.tool === 'launch') && sd.pending.length > 0) {
         sd.hover = pt;
         redraw(sd);
       }
@@ -2017,7 +3040,7 @@ input[type="checkbox"].box:checked::after{
       if (sd.drag) { sd.drag = null; redraw(sd); }
     });
     c.addEventListener('pointerleave', function () {
-      if (!sd.drag && state.tool === 'angle' && sd.hover) { sd.hover = null; redraw(sd); }
+      if (!sd.drag && (state.tool === 'angle' || state.tool === 'launch') && sd.hover) { sd.hover = null; redraw(sd); }
     });
   }
 
@@ -2027,7 +3050,8 @@ input[type="checkbox"].box:checked::after{
       var sd = S[k];
       sd.canvas.style.pointerEvents = tool === 'move' ? 'none' : 'auto';
       sd.canvas.style.cursor = tool === 'erase' ? 'not-allowed' : (tool === 'move' ? 'default' : 'crosshair');
-      if (tool !== 'angle') { sd.pending = []; sd.hover = null; }
+      sd.pending = [];
+      sd.hover = null;
       sd.drag = null;
       redraw(sd);
     });
@@ -2036,11 +3060,12 @@ input[type="checkbox"].box:checked::after{
       btns[i].classList.toggle('active', btns[i].getAttribute('data-tool') === tool);
     }
     $('toolHint').textContent = TOOL_HINTS[tool] || '';
+    updateBallHud();
   }
 
   function undo() {
     var sd = S[state.active];
-    if (state.tool === 'angle' && sd.pending.length > 0) {
+    if ((state.tool === 'angle' || state.tool === 'launch') && sd.pending.length > 0) {
       sd.pending.pop();
       sd.hover = null;
       redraw(sd);
@@ -2052,6 +3077,7 @@ input[type="checkbox"].box:checked::after{
     sd.drag = null;
     sd.hover = null;
     redraw(sd);
+    updateBallHud();
   }
 
   function clearActive() {
@@ -2064,7 +3090,43 @@ input[type="checkbox"].box:checked::after{
     sd.drag = null;
     sd.hover = null;
     redraw(sd);
+    updateBallHud();
     toast(state.active + ' 영상의 선을 모두 지웠어요. 실행취소로 되돌릴 수 있어요.');
+  }
+
+  function hitPoseAt(sd, clientX, clientY) {
+    if (!sd.poses || !sd.poses.length) return -1;
+    var r = sd.stage.getBoundingClientRect();
+    var cr = contentRect(sd);
+    if (!cr.w || !cr.h) return -1;
+    var nx = (clientX - r.left - cr.x) / cr.w;
+    var ny = (clientY - r.top - cr.y) / cr.h;
+    if (nx < 0 || nx > 1 || ny < 0 || ny > 1) return -1;
+    var best = -1, bestArea = Infinity;
+    var pad = 0.025;
+    for (var i = 0; i < sd.poses.length; i++) {
+      var b = sd.poses[i].bbox;
+      if (nx >= b.x0 - pad && nx <= b.x1 + pad && ny >= b.y0 - pad && ny <= b.y1 + pad) {
+        var area = (b.x1 - b.x0) * (b.y1 - b.y0);
+        if (area < bestArea) { bestArea = area; best = i; }
+      }
+    }
+    return best;
+  }
+
+  function selectPoseByTap(sd, pose, idx) {
+    if (!pose) return;
+    sd.userSelected = true;
+    sd.selectedHip = { x: pose.hip.x, y: pose.hip.y };
+    sd.selectedPose = pose;
+    resetPlayerStats(sd);
+    sd.poseForce = true;
+    sd.poseLastTime = -1;
+    requestTick();
+    redraw(sd);
+    updatePoseHud();
+    updateTimingHud();
+    toast('선수 ' + (idx + 1) + ' 선택 · 이 선수를 따라가요.');
   }
 
   /* ────────────── 영상 이벤트 ────────────── */
@@ -2093,6 +3155,8 @@ input[type="checkbox"].box:checked::after{
       updateAll();
       sd.poseLastTime = -1;
       sd.poseForce = true;
+      sd.ballLastTime = -1;
+      sd.ballForce = true;
       requestTick();
       setTimeout(refreshSpeedHint, 60);
     }
@@ -2111,6 +3175,7 @@ input[type="checkbox"].box:checked::after{
       updatePlayUI();
       updateTimes();
       sd.poseForce = true;
+      sd.ballForce = true;
       requestTick();
     });
     v.addEventListener('ended', function () { onEnded(k); });
@@ -2118,6 +3183,8 @@ input[type="checkbox"].box:checked::after{
     v.addEventListener('seeked', function () {
       updateTimes();
       sd.poseForce = true;
+      sd.ballForce = true;
+      sd.ballLastTime = -1;
       requestTick();
     });
     v.addEventListener('error', function () {
@@ -2135,10 +3202,17 @@ input[type="checkbox"].box:checked::after{
       updateAll();
     });
 
-    sd.stage.addEventListener('click', function () {
+    sd.stage.addEventListener('click', function (ev) {
       if (state.tool !== 'move') return;
       if (!sd.loaded) return;
       setActive(k);
+      if (POSE.enabled && sd.poses && sd.poses.length) {
+        var hit = hitPoseAt(sd, ev.clientX, ev.clientY);
+        if (hit >= 0 && sd.poses[hit] !== sd.selectedPose) {
+          selectPoseByTap(sd, sd.poses[hit], hit);
+          return;
+        }
+      }
       toggleSide(k);
     });
 
@@ -2161,6 +3235,8 @@ input[type="checkbox"].box:checked::after{
       if (!isFinite(t)) return;
       try { v.currentTime = t; } catch (e) {}
       sd.poseForce = true;
+      sd.ballForce = true;
+      sd.ballLastTime = -1;
       requestTick();
       var dd = isFinite(v.duration) ? v.duration : 0;
       sd.time.textContent = fmt(t);
@@ -2498,6 +3574,56 @@ input[type="checkbox"].box:checked::after{
     });
 
     $('poseReset').addEventListener('click', resetPoseRecord);
+
+    $('playerAuto').addEventListener('click', function () {
+      var sd = S[state.active];
+      if (!sd.loaded) { toast('먼저 영상을 불러와 주세요.'); return; }
+      sd.userSelected = false;
+      sd.selectedHip = null;
+      sd.selectedPose = null;
+      resetPlayerStats(sd);
+      sd.poseForce = true;
+      sd.poseLastTime = -1;
+      requestTick();
+      redraw(sd);
+      updatePoseHud();
+      updateTimingHud();
+      toast('가운데·가장 크게 잡힌 선수를 자동으로 따라가요.');
+    });
+
+    $('ballToggle').addEventListener('click', function () {
+      BALL.enabled = !BALL.enabled;
+      if (BALL.enabled) {
+        if (S.A.file || S.B.file) ensureBallModel();
+        ['A', 'B'].forEach(function (k) { S[k].ballLastTime = -1; S[k].ballForce = true; });
+        requestTick();
+      }
+      ['A', 'B'].forEach(function (k) { redraw(S[k]); });
+      updateBallHud();
+    });
+
+    $('ballMeasureBtn').addEventListener('click', function () {
+      var sd = S[state.active];
+      if (!sd.loaded) { toast('먼저 영상을 불러와 주세요.'); return; }
+      if (state.tool === 'launch') {
+        setTool('move');
+      } else {
+        setTool('launch');
+        toast('영상에서 공이 떠나는 지점 → 궤적 위 한 점을 차례로 탭하세요.');
+      }
+      updateBallHud();
+    });
+
+    $('catchBtn').addEventListener('click', function () { markTiming('catch'); });
+    $('releaseBtn').addEventListener('click', function () { markTiming('release'); });
+    $('timingReset').addEventListener('click', function () {
+      var sd = S[state.active];
+      if (!sd.loaded) { toast('먼저 영상을 불러와 주세요.'); return; }
+      if (sd.timing.catch == null && sd.timing.release == null) { toast('초기화할 기록이 없어요.'); return; }
+      sd.timing = { catch: null, release: null };
+      updateTimingHud();
+      toast('캐치·릴리즈 기록을 초기화했어요.');
+    });
 
     $('addBm').addEventListener('click', addBookmark);
 
