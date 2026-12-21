@@ -979,6 +979,67 @@ input[type="checkbox"].box:checked::after{
   .sum-card.match .sum-name{font-size:17px;}
 }
 
+/* 📊 분석 결과 리포트 카드 */
+.report-card{display:flex;flex-direction:column;gap:10px;}
+.report-head{margin-bottom:0;}
+.report-title{font-size:16.5px;letter-spacing:-.01em;}
+.report-body{display:flex;flex-direction:column;gap:10px;min-width:0;}
+.report-card .summary-bar{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:0;}
+.report-card .sum-card{min-height:98px;padding:11px 12px 12px;gap:3px;}
+.report-card .sum-label-row{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;flex-wrap:wrap;}
+.report-card .sum-label{font-size:12px;font-weight:800;color:var(--quiet);white-space:nowrap;}
+.report-card .sum-hint{font-style:normal;font-size:11px;font-weight:700;color:var(--faint);white-space:nowrap;}
+.report-card .sum-badge{font-size:10.5px;font-weight:800;line-height:1;padding:4px 6px;border-radius:999px;background:rgba(34,211,238,.16);color:var(--cyan);white-space:nowrap;}
+.report-card .sum-badge.manual{background:rgba(163,230,53,.16);color:var(--lime);}
+.report-card .sum-main{gap:1px;}
+.report-card .sum-val{font-size:38px;}
+.report-card .sum-val.alt{font-size:38px;}
+.report-card .sum-card.elbow .sum-val{font-size:34px;}
+.report-card .sum-card.elbow .sum-val.alt{font-size:34px;}
+.report-card .sum-unit{font-size:16px;}
+.report-card .sum-join{font-family:"Barlow Condensed",Pretendard,sans-serif;font-size:20px;font-weight:800;color:var(--quiet);line-height:1;margin:0 2px;align-self:center;}
+.report-card .sum-card.elbow .sum-val{color:var(--lime);}
+.report-card .sum-card.release .sum-val{color:var(--cyan);}
+.report-card .sum-card.launch .sum-val{color:var(--orange);}
+.report-card .sum-card.gaze .sum-val{color:var(--lime);}
+.report-card .sum-card.width .sum-val{color:var(--cyan);}
+.report-card .sum-card.rhythm .sum-val{color:var(--lime);}
+.report-card .sum-sub{white-space:normal;overflow:visible;text-overflow:clip;font-size:11.5px;line-height:1.4;}
+.report-card .sum-state{font-weight:800;color:var(--text);}
+.report-card .sum-card[data-state="ok"] .sum-state{color:var(--lime);}
+.report-card .sum-card[data-state="fast"] .sum-state{color:var(--cyan);}
+.report-card .sum-card[data-state="slow"] .sum-state{color:var(--orange-bright);}
+.report-card .sum-card[data-state="off"] .sum-state{color:var(--orange-bright);}
+
+/* 내 슈팅 순서 · 드리블 진행 순서 타임라인 */
+.seq-block{background:var(--fill);border-radius:16px;padding:10px 12px 11px;min-width:0;}
+.seq-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;}
+.seq-title{font-size:12.5px;font-weight:800;color:var(--text);letter-spacing:.01em;}
+.seq-note{font-size:11px;font-weight:700;color:var(--quiet);}
+.seq-flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px 4px;min-width:0;}
+.seq-unit{display:flex;align-items:center;gap:4px;min-width:0;}
+.seq-chip{
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;
+  min-height:48px;padding:5px 9px 6px;border-radius:12px;
+  background:var(--card);border:1.5px solid var(--line);
+  text-align:left;min-width:0;
+  transition:transform .12s ease,border-color .15s ease,background .15s ease;
+}
+.seq-chip:active{transform:scale(.97);background:var(--fill-2);}
+.seq-chip.active{border-color:var(--orange);background:rgba(249,115,22,.14);}
+.seq-chip-top{display:flex;align-items:center;gap:4px;white-space:nowrap;}
+.seq-num{font-family:"Barlow Condensed",Pretendard,sans-serif;font-size:14px;font-weight:800;color:var(--orange-bright);line-height:1;}
+.seq-name{font-size:12.5px;font-weight:800;letter-spacing:-.01em;line-height:1.2;color:var(--text);}
+.seq-time{font-size:10.5px;font-weight:700;color:var(--quiet);line-height:1.2;}
+.seq-chip.pending .seq-name,.seq-chip.pending .seq-num{color:var(--faint);}
+.seq-chip.pending .seq-time{color:var(--faint);}
+.seq-link{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;flex:none;min-width:16px;}
+.seq-arrow{font-size:13px;font-weight:800;color:var(--quiet);line-height:1;}
+.seq-delta{font-size:9.5px;font-weight:700;color:var(--faint);line-height:1.1;white-space:nowrap;}
+
+/* 닮은 스타일 배지 (리포트 카드 하단) */
+.report-match{margin-top:0;min-height:74px;width:100%;}
+
 /* 심플 컨트롤 한 줄 */
 .transport-row{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;}
 .transport-row .step{flex:1 1 0;min-width:0;min-height:48px;font-size:15px;padding:0 4px;}
@@ -1183,50 +1244,6 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
           </div>
         </div>
 
-        <!-- ── 핵심 3카드 요약 바 ── -->
-        <div class="summary-bar" id="summaryBar" aria-label="핵심 요약">
-          <div class="sum-card elbow" id="sumElbow">
-            <span class="sum-label">팔꿈치 각도</span>
-            <span class="sum-main"><span class="sum-val" id="sumElbowNow">–</span><span class="sum-unit" id="sumElbowUnit" hidden>°</span></span>
-            <span class="sum-sub" id="sumElbowRange">접힘 – → 폄 –</span>
-          </div>
-          <div class="sum-card knee" id="sumKnee">
-            <span class="sum-label">무릎 각도</span>
-            <span class="sum-main"><span class="sum-val" id="sumKneeNow">–</span><span class="sum-unit" id="sumKneeUnit" hidden>°</span></span>
-            <span class="sum-sub" id="sumKneeMinSub">가장 굽힘 –</span>
-          </div>
-          <button type="button" class="sum-card match" id="sumMatch" aria-label="닮은 NBA 슛폼 1위 — 탭하면 TOP 3 상세 열기">
-            <span class="sum-label">닮은 NBA 슛폼 1위</span>
-            <span class="sum-main">
-              <span class="sum-name" id="sumMatchName">–</span>
-              <span class="sum-arrow" aria-hidden="true">TOP 3 ▸</span>
-            </span>
-            <span class="sum-sub"><span class="sum-pct" id="sumMatchPct">–</span> <span id="sumMatchSub">영상을 재생하면 찾아줘요</span></span>
-          </button>
-        </div>
-
-        <!-- ── 드리블 핵심 3카드 요약 바 (드리블 모드에서만) ── -->
-        <div class="summary-bar" id="sumDribBar" aria-label="드리블 핵심 요약" hidden>
-          <div class="sum-card knee" id="sumDribPosture">
-            <span class="sum-label">자세 낮춤 · 무릎</span>
-            <span class="sum-main"><span class="sum-val" id="sumDribKneeNow">–</span><span class="sum-unit" id="sumDribKneeUnit" hidden>°</span></span>
-            <span class="sum-sub" id="sumDribKneeSub">최소 – · 영상을 재생하면 재요</span>
-          </div>
-          <div class="sum-card elbow" id="sumDribGaze">
-            <span class="sum-label">시선 &amp; 상체 안정</span>
-            <span class="sum-main"><span class="sum-val" id="sumDribGazeNow">–</span><span class="sum-unit" id="sumDribGazeUnit" hidden>%</span></span>
-            <span class="sum-sub" id="sumDribGazeSub">전방 응시 – · 좌우 폭 –</span>
-          </div>
-          <button type="button" class="sum-card match" id="sumDribStyle" aria-label="닮은 드리블 스타일 1위 — 탭하면 TOP 3 상세 열기">
-            <span class="sum-label">닮은 드리블 스타일</span>
-            <span class="sum-main">
-              <span class="sum-name" id="sumDribName">–</span>
-              <span class="sum-arrow" aria-hidden="true">TOP 3 ▸</span>
-            </span>
-            <span class="sum-sub"><span class="sum-pct" id="sumDribPct">–</span> <span id="sumDribSub">영상을 재생하면 찾아줘요</span></span>
-          </button>
-        </div>
-
         <!-- ── 심플 컨트롤: 재생 · 배속 · ±1프레임 ── -->
         <div class="transport simple">
           <div class="transport-top">
@@ -1245,6 +1262,100 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
             </div>
           </div>
           <p class="hint" id="speedHint" hidden></p>
+        </div>
+      </section>
+
+      <!-- ── 📊 분석 결과 리포트 카드 ── -->
+      <section class="card report-card" id="reportCard" aria-label="분석 결과 리포트">
+        <div class="card-title-row report-head">
+          <h2 class="report-title" id="reportTitle">📊 분석 결과</h2>
+          <span class="count" id="reportSub">영상을 재생하면 자동으로 채워요</span>
+        </div>
+
+        <!-- 슛 분석 결과 -->
+        <div class="report-body" id="reportShot">
+          <div class="summary-bar report-grid" id="summaryBar" aria-label="슛 핵심 수치 4개">
+            <div class="sum-card knee" id="sumKnee" data-state="">
+              <span class="sum-label-row"><span class="sum-label">무릎 각도</span><span class="sum-hint">가장 굽힘</span></span>
+              <span class="sum-main"><span class="sum-val" id="sumKneeNow">–</span><span class="sum-unit" id="sumKneeUnit" hidden>°</span></span>
+              <span class="sum-sub" id="sumKneeMinSub">가장 굽힘 –</span>
+            </div>
+            <div class="sum-card elbow" id="sumElbow">
+              <span class="sum-label-row"><span class="sum-label">팔꿈치 각도</span><span class="sum-hint">셋포인트 → 릴리즈</span></span>
+              <span class="sum-main"><span class="sum-val" id="sumElbowNow">–</span><span class="sum-unit" id="sumElbowUnit" hidden>°</span><span class="sum-join" id="sumElbowJoin" hidden aria-hidden="true">→</span><span class="sum-val alt" id="sumElbowMax">–</span><span class="sum-unit" id="sumElbowMaxUnit" hidden>°</span></span>
+              <span class="sum-sub" id="sumElbowRange">접힘 – → 폄 –</span>
+            </div>
+            <div class="sum-card release" id="sumRelease" data-state="">
+              <span class="sum-label-row"><span class="sum-label">릴리즈 시간</span><span class="sum-badge" id="sumReleaseBadge" hidden>자동 참고</span></span>
+              <span class="sum-main"><span class="sum-val" id="sumReleaseNow">–</span><span class="sum-unit" id="sumReleaseUnit" hidden>초</span></span>
+              <span class="sum-sub" id="sumReleaseSub">영상을 재생하면 재요</span>
+            </div>
+            <div class="sum-card launch" id="sumLaunch" data-state="">
+              <span class="sum-label-row"><span class="sum-label">볼 각도</span><span class="sum-hint">발사각</span></span>
+              <span class="sum-main"><span class="sum-val" id="sumLaunchNow">–</span><span class="sum-unit" id="sumLaunchUnit" hidden>°</span></span>
+              <span class="sum-sub" id="sumLaunchSub">공이 잡히면 자동 · 직접 찍기 가능</span>
+            </div>
+          </div>
+
+          <div class="seq-block" id="sumSeqBlock" aria-label="내 슈팅 쏘는 순서">
+            <div class="seq-head">
+              <span class="seq-title">내 슈팅 쏘는 순서</span>
+              <span class="seq-note" id="sumSeqNote">영상을 불러오고 재생하면 순서가 채워져요</span>
+            </div>
+            <div class="seq-flow" id="sumSeq" role="group" aria-label="슈팅 순서 타임라인"></div>
+          </div>
+
+          <button type="button" class="sum-card match report-match" id="sumMatch" aria-label="닮은 NBA 슛폼 1위 — 탭하면 TOP 3 상세 열기">
+            <span class="sum-label">닮은 NBA 슛폼 1위</span>
+            <span class="sum-main">
+              <span class="sum-name" id="sumMatchName">–</span>
+              <span class="sum-arrow" aria-hidden="true">TOP 3 ▸</span>
+            </span>
+            <span class="sum-sub"><span class="sum-pct" id="sumMatchPct">–</span> <span id="sumMatchSub">영상을 재생하면 찾아줘요</span></span>
+          </button>
+        </div>
+
+        <!-- 드리블 분석 결과 -->
+        <div class="report-body" id="reportDrib" hidden>
+          <div class="summary-bar report-grid" id="sumDribBar" aria-label="드리블 핵심 수치 4개" hidden>
+            <div class="sum-card knee" id="sumDribPosture">
+              <span class="sum-label-row"><span class="sum-label">자세 낮춤</span><span class="sum-hint">무릎 각도</span></span>
+              <span class="sum-main"><span class="sum-val" id="sumDribKneeNow">–</span><span class="sum-unit" id="sumDribKneeUnit" hidden>°</span></span>
+              <span class="sum-sub" id="sumDribKneeSub">최소 – · 영상을 재생하면 재요</span>
+            </div>
+            <div class="sum-card gaze" id="sumDribGaze">
+              <span class="sum-label-row"><span class="sum-label">시선</span><span class="sum-hint">전방 응시</span></span>
+              <span class="sum-main"><span class="sum-val" id="sumDribGazeNow">–</span><span class="sum-unit" id="sumDribGazeUnit" hidden>%</span></span>
+              <span class="sum-sub" id="sumDribGazeSub">전방 응시 – · 영상을 재생하면 재요</span>
+            </div>
+            <div class="sum-card width" id="sumDribWidth">
+              <span class="sum-label-row"><span class="sum-label">체인지 폭</span><span class="sum-hint">좌우</span></span>
+              <span class="sum-main"><span class="sum-val" id="sumDribWidthNow">–</span></span>
+              <span class="sum-sub" id="sumDribWidthSub">몸통 높이 대비 – · 영상을 재생하면 재요</span>
+            </div>
+            <div class="sum-card rhythm" id="sumDribRhythm">
+              <span class="sum-label-row"><span class="sum-label">리듬</span><span class="sum-hint">바운스/초</span></span>
+              <span class="sum-main"><span class="sum-val" id="sumDribRhythmNow">–</span><span class="sum-unit" id="sumDribRhythmUnit" hidden>회/초</span></span>
+              <span class="sum-sub" id="sumDribRhythmSub">바운스 – · 영상을 재생하면 재요</span>
+            </div>
+          </div>
+
+          <div class="seq-block" id="sumDribSeqBlock" aria-label="드리블 진행 순서">
+            <div class="seq-head">
+              <span class="seq-title">드리블 진행 순서</span>
+              <span class="seq-note" id="sumDribSeqNote">영상을 불러오고 재생하면 순서가 채워져요</span>
+            </div>
+            <div class="seq-flow" id="sumDribSeq" role="group" aria-label="드리블 순서 타임라인"></div>
+          </div>
+
+          <button type="button" class="sum-card match report-match" id="sumDribStyle" aria-label="닮은 드리블 스타일 1위 — 탭하면 TOP 3 상세 열기">
+            <span class="sum-label">닮은 드리블 스타일 1위</span>
+            <span class="sum-main">
+              <span class="sum-name" id="sumDribName">–</span>
+              <span class="sum-arrow" aria-hidden="true">TOP 3 ▸</span>
+            </span>
+            <span class="sum-sub"><span class="sum-pct" id="sumDribPct">–</span> <span id="sumDribSub">영상을 재생하면 찾아줘요</span></span>
+          </button>
         </div>
       </section>
 
@@ -3585,29 +3696,112 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     $('matchTop3').innerHTML = topHTML;
   }
 
-  /* ────────────── 상단 요약 바 (핵심 3카드) ────────────── */
-  function updateSummaryAngles(sd, on) {
-    var ang = on ? sd.poseAngle : null;
-    var kang = on ? sd.kneeAngle : null;
-    var en = $('sumElbowNow');
-    if (!en) return;
-    en.textContent = ang != null ? Math.round(ang) : '–';
-    var eu = $('sumElbowUnit');
-    if (eu) eu.hidden = ang == null;
+  /* ────────────── 📊 분석 결과 리포트 (슛 4수치 + 순서 타임라인) ────────────── */
+  function shotReportCtx(sd, out) {
+    if (out && out.ctx) return out.ctx;
+    var loaded = !!(sd && sd.loaded);
+    var eff = state.styleMode === 'auto' ? ((sd && sd.styleLock && sd.styleLock.style) ? sd.styleLock.style : 'two') : state.styleMode;
+    if (eff !== 'one' && eff !== 'two') eff = 'two';
+    var def = STYLE_DEF[eff];
+    var auto = null;
+    if (loaded) { try { auto = sd.autoTimingLock || computeAutoTiming(sd); } catch (e) { auto = null; } }
+    var man = loaded ? launchShapeAngle(sd) : null;
+    var la = man != null ? man : (loaded && sd.ballAngle != null ? sd.ballAngle : null);
+    return {
+      effective: eff, rk: def.knee, rem: def.elbowMin, rmx: def.elbowMax, rrt: def.releaseTime, rla: def.launchAngle,
+      relVal: loaded ? shotRelValue(sd, auto) : null, relAuto: shotRelIsAuto(sd),
+      la: la, man: man, ballAngle: loaded ? sd.ballAngle : null,
+      catchT: null, relT: null, top: [], srcTxt: eff === 'one' ? '원모션 기준' : '투모션 기준'
+    };
+  }
+
+  /* 슛 핵심 4수치: 무릎 · 팔꿈치 · 릴리즈 시간 · 볼 각도 */
+  function updateShotReport(sd, out) {
+    if (!$('sumElbowNow') || state.mode === 'dribble') return;
+    var loaded = !!(sd && sd.loaded);
+    var ctx = shotReportCtx(sd, out);
+
+    /* 1) 무릎 각도 — 가장 굽힌 각도 (거의 편 180°까지 표시, 30° 미만 튐값만 제외) */
+    var k = (loaded && sd.kneeMin != null && isFinite(sd.kneeMin) && sd.kneeMin >= 30 && sd.kneeMin <= 180) ? sd.kneeMin : null;
+    var kn = $('sumKneeNow'), ku = $('sumKneeUnit'), ksb = $('sumKneeMinSub'), kCell = $('sumKnee');
+    if (kn) kn.textContent = k != null ? Math.round(k) : '–';
+    if (ku) ku.hidden = k == null;
+    if (ksb) {
+      if (k != null) {
+        var kg = rangeGap(ctx.rk, k);
+        var kw = kg.dir === 0 ? '이상 범위 안' : (kg.dir > 0 ? '조금 더 굽혀요' : '조금만 덜 굽혀요');
+        ksb.innerHTML = '가장 굽힘 ' + Math.round(k) + '° · <b class="sum-state">' + kw + '</b>';
+        if (kCell) kCell.setAttribute('data-state', kg.dir === 0 ? 'ok' : 'off');
+      } else {
+        ksb.textContent = loaded ? '무릎 각도 측정 중… (재생해 주세요)' : '가장 굽힘 –';
+        if (kCell) kCell.setAttribute('data-state', '');
+      }
+    }
+
+    /* 2) 팔꿈치 각도 — 접힘 셋포인트 → 릴리즈 폄 */
+    var mn = (loaded && plausibleMetric('elbowMin', sd.poseMin)) ? sd.poseMin : null;
+    var mx = (loaded && plausibleMetric('elbowMax', sd.poseMax)) ? sd.poseMax : null;
+    var en = $('sumElbowNow'); if (en) en.textContent = mn != null ? Math.round(mn) : '–';
+    var eu = $('sumElbowUnit'); if (eu) eu.hidden = mn == null;
+    var ex = $('sumElbowMax'); if (ex) ex.textContent = mx != null ? Math.round(mx) : '–';
+    var eum = $('sumElbowMaxUnit'); if (eum) eum.hidden = mx == null;
+    var ej = $('sumElbowJoin'); if (ej) ej.hidden = (mn == null && mx == null);
     var er = $('sumElbowRange');
-    if (er) {
-      var mn = (sd && sd.poseMin != null) ? Math.round(sd.poseMin) + '°' : '–';
-      var mx = (sd && sd.poseMax != null) ? Math.round(sd.poseMax) + '°' : '–';
-      er.textContent = '접힘 ' + mn + ' → 폄 ' + mx;
+    if (er) er.textContent = '접힘 ' + (mn != null ? Math.round(mn) + '°' : '–') + ' → 폄 ' + (mx != null ? Math.round(mx) + '°' : '–');
+
+    /* 3) 릴리즈 시간 — 직접 측정 / 자동 참고 배지 + 빠름·보통·느림 */
+    var relVal = (loaded && ctx.relVal != null && isFinite(ctx.relVal) && plausibleMetric('releaseTime', ctx.relVal)) ? ctx.relVal : null;
+    var relAuto = !!ctx.relAuto;
+    var rn = $('sumReleaseNow'), ru = $('sumReleaseUnit'), rb = $('sumReleaseBadge'), rs = $('sumReleaseSub'), rCell = $('sumRelease');
+    if (rn) rn.textContent = relVal != null ? relVal.toFixed(2) : '–';
+    if (ru) ru.hidden = relVal == null;
+    if (rb) {
+      rb.hidden = relVal == null;
+      rb.textContent = relAuto ? '자동 참고' : '직접 측정';
+      rb.classList.toggle('manual', !relAuto);
     }
-    var kn = $('sumKneeNow');
-    if (kn) {
-      kn.textContent = kang != null ? Math.round(kang) : '–';
-      var ku = $('sumKneeUnit');
-      if (ku) ku.hidden = kang == null;
-      var ks = $('sumKneeMinSub');
-      if (ks) ks.textContent = '가장 굽힘 ' + ((sd && sd.kneeMin != null) ? Math.round(sd.kneeMin) + '°' : '–');
+    if (rs) {
+      if (relVal != null) {
+        var rg = ctx.rrt || [0.44, 0.60];
+        var lo = rg[0], hi = rg[1];
+        var stTxt, stCls, stWhy;
+        if (relVal < lo - 0.005) { stTxt = '빠름'; stCls = 'fast'; stWhy = '기준보다 ' + (lo - relVal).toFixed(2) + '초 빠름'; }
+        else if (relVal > hi + 0.005) { stTxt = '느림'; stCls = 'slow'; stWhy = '기준보다 ' + (relVal - hi).toFixed(2) + '초 느림'; }
+        else { stTxt = '보통'; stCls = 'ok'; stWhy = (ctx.effective === 'one' ? '원모션' : '투모션') + ' 기준 범위 안'; }
+        rs.innerHTML = '<b class="sum-state">' + stTxt + '</b> · ' + stWhy;
+        if (rCell) rCell.setAttribute('data-state', stCls);
+      } else {
+        rs.textContent = loaded ? '릴리즈 구간 측정 중… (재생해 주세요)' : '영상을 재생하면 재요';
+        if (rCell) rCell.setAttribute('data-state', '');
+      }
     }
+
+    /* 4) 볼 각도 (발사각) — 자동 궤적 / 직접 찍기 */
+    var la = (loaded && ctx.la != null && isFinite(ctx.la) && plausibleMetric('launchAngle', ctx.la)) ? ctx.la : null;
+    var ln = $('sumLaunchNow'), lu = $('sumLaunchUnit'), ls = $('sumLaunchSub'), lCell = $('sumLaunch');
+    if (ln) ln.textContent = la != null ? Math.round(la) : '–';
+    if (lu) lu.hidden = la == null;
+    if (ls) {
+      if (la != null) {
+        var lsrc = (ctx.man != null && Math.abs(la - ctx.man) < 0.001) ? '직접 찍기' : '자동 궤적';
+        var lr = ctx.rla || [45, 52];
+        var lg = rangeGap(lr, la);
+        var lw = lg.dir === 0 ? '좋은 아치' : (lg.dir > 0 ? '조금 높아요' : '조금 낮아요');
+        ls.innerHTML = lsrc + ' · <b class="sum-state">' + lw + '</b>';
+        if (lCell) lCell.setAttribute('data-state', lg.dir === 0 ? 'ok' : 'off');
+      } else {
+        ls.textContent = !loaded ? '공이 잡히면 자동 · 직접 찍기 가능' : (!BALL.enabled ? '공 추적 OFF · 직접 찍기 가능' : '공 추적 대기 · 직접 찍기 가능');
+        if (lCell) lCell.setAttribute('data-state', '');
+      }
+    }
+  }
+
+  /* 예전 이름 유지 (디버그/외부 호출 호환) */
+  function updateSummaryAngles(sd, on) {
+    if (!$('sumElbowNow') || state.mode === 'dribble') return;
+    var out = null;
+    try { out = buildShotSteps(sd); } catch (e) { out = null; }
+    updateShotReport(sd, out);
   }
 
   function updateSummaryMatch(top, loaded) {
@@ -3884,22 +4078,56 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     return '전방 응시 추정 ' + Math.round(v) + '%로 ' + pr.name + ' 기준 안이지만 중심에서 조금 벗어나요.';
   }
 
+  /* 드리블 핵심 4수치: 자세 낮춤(무릎) · 시선(전방 응시) · 체인지 폭 · 리듬(바운스/초) */
   function updateDribSummary(sd, loaded, dm, top) {
     if (!$('sumDribKneeNow')) return;
     var on = loaded && dm;
+    /* 1) 자세 낮춤 — 가장 낮은 무릎 각도 */
     var kn = $('sumDribKneeNow'), ku = $('sumDribKneeUnit'), ks = $('sumDribKneeSub');
-    if (on && dm.kneeNow != null) { kn.textContent = Math.round(dm.kneeNow); ku.hidden = false; }
-    else { kn.textContent = '–'; ku.hidden = true; }
-    if (on && dm.kneeMin != null) ks.textContent = '최소 ' + Math.round(dm.kneeMin) + '° · 낮춤 ' + dm.posturePct + '%';
-    else ks.textContent = loaded ? '측정 중… (드리블 영상을 재생해 주세요)' : '최소 – · 영상을 재생하면 재요';
-    var gn = $('sumDribGazeNow'), gu = $('sumDribGazeUnit'), gs = $('sumDribGazeSub');
-    if (on && dm.gazePct != null) { gn.textContent = dm.gazePct; gu.hidden = false; }
-    else { gn.textContent = '–'; gu.hidden = true; }
-    if (on && dm.gazePct != null) {
-      gs.textContent = '전방 응시' + (dm.changeWidth != null ? ' · 체인지 폭 ' + dm.changeWidth.toFixed(2) : '');
+    if (on && dm.kneeMin != null) {
+      kn.textContent = Math.round(dm.kneeMin);
+      if (ku) ku.hidden = false;
+      if (ks) ks.innerHTML = '최소 ' + Math.round(dm.kneeMin) + '° · 낮춤 ' + dm.posturePct + '% · <b class="sum-state">' + (dm.postureTxt || '') + '</b>';
     } else {
-      gs.textContent = '전방 응시 – · 좌우 폭 –';
+      kn.textContent = '–';
+      if (ku) ku.hidden = true;
+      if (ks) ks.textContent = loaded ? '무릎 각도 측정 중… (드리블 영상을 재생해 주세요)' : '최소 – · 영상을 재생하면 재요';
     }
+    /* 2) 시선 — 전방 응시 추정 비율 */
+    var gn = $('sumDribGazeNow'), gu = $('sumDribGazeUnit'), gs = $('sumDribGazeSub');
+    if (on && dm.gazePct != null) {
+      gn.textContent = dm.gazePct;
+      if (gu) gu.hidden = false;
+      var gTxt = dm.gazePct >= 70 ? '시선이 앞을 잘 향해요' : (dm.gazePct >= 45 ? '가끔 공을 봐요' : '공을 자주 봐요');
+      if (gs) gs.innerHTML = '전방 응시 · <b class="sum-state">' + gTxt + '</b>';
+    } else {
+      gn.textContent = '–';
+      if (gu) gu.hidden = true;
+      if (gs) gs.textContent = loaded ? '시선 측정 중… (드리블 영상을 재생해 주세요)' : '전방 응시 – · 영상을 재생하면 재요';
+    }
+    /* 3) 체인지 폭 — 좌우 폭(몸통 높이 대비) */
+    var wn = $('sumDribWidthNow'), ws = $('sumDribWidthSub');
+    if (on && dm.changeWidth != null) {
+      wn.textContent = dm.changeWidth.toFixed(2);
+      var wTxt = dm.changeWidth >= 0.40 ? '넓게 흔들어요' : (dm.changeWidth >= 0.25 ? '적당한 폭이에요' : '조금 더 크게 움직여요');
+      if (ws) ws.innerHTML = '몸통 높이 대비' + (dm.crossings ? ' · 크로스오버 ' + dm.crossings + '회' : '') + ' · <b class="sum-state">' + wTxt + '</b>';
+    } else {
+      wn.textContent = '–';
+      if (ws) ws.textContent = loaded ? '좌우 체인지 폭 측정 중… (드리블 영상을 재생해 주세요)' : '몸통 높이 대비 – · 영상을 재생하면 재요';
+    }
+    /* 4) 리듬 — 초당 바운스 횟수 */
+    var bn = $('sumDribRhythmNow'), bu = $('sumDribRhythmUnit'), bs = $('sumDribRhythmSub');
+    if (on && dm.bounceRate != null) {
+      bn.textContent = dm.bounceRate.toFixed(1);
+      if (bu) bu.hidden = false;
+      var rTxt = dm.bounceRate >= 1.5 ? '빠른 리듬' : (dm.bounceRate >= 0.9 ? '보통 리듬' : '느린 리듬');
+      if (bs) bs.innerHTML = '바운스 ' + dm.bounces + '회 · <b class="sum-state">' + rTxt + '</b>';
+    } else {
+      bn.textContent = '–';
+      if (bu) bu.hidden = true;
+      if (bs) bs.textContent = loaded ? (dm && dm.span >= 0.5 ? '바운스가 잡히면 채워져요' : '리듬 측정 중… (드리블 영상을 재생해 주세요)') : '바운스 – · 영상을 재생하면 재요';
+    }
+    /* 닮은 드리블 스타일 1위 배지 */
     var nm = $('sumDribName'), pc = $('sumDribPct'), sb = $('sumDribSub');
     if (top && top.length) {
       nm.textContent = top[0].profile.name;
@@ -4159,9 +4387,9 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     var relVal = loaded ? shotRelValue(sd, auto) : null;
     var relAuto = shotRelIsAuto(sd);
     var cat = vals.releaseHeightCat || (sd && sd.releaseHeightScore != null ? heightCatFromScore(sd.releaseHeightScore) : null);
-    var la = null;
+    var man = null, la = null;
     if (loaded) {
-      var man = launchShapeAngle(sd);
+      man = launchShapeAngle(sd);
       la = man != null ? man : (sd.ballAngle != null ? sd.ballAngle : null);
     }
     var steps = [];
@@ -4287,7 +4515,15 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     var anyFilled = false;
     for (var z = 0; z < steps.length; z++) { steps[z].no = z + 1; if (steps[z].filled) anyFilled = true; }
     var meta = !loaded ? '따라 하기 가이드' : (anyFilled ? '내 영상 기준 피드백' : '영상 재생 중 자동으로 채워져요');
-    return { style: effective, detected: detected, title: title, badge: badge, steps: steps, meta: meta, top: top };
+    return {
+      style: effective, detected: detected, title: title, badge: badge, steps: steps, meta: meta, top: top,
+      ctx: {
+        effective: effective, rk: rk, rem: rem, rmx: rmx, rrt: rrt, rla: rla,
+        relVal: relVal, relAuto: relAuto, la: la, man: man,
+        ballAngle: (sd && sd.ballAngle != null) ? sd.ballAngle : null,
+        catchT: catchT, relT: relT, top: top, srcTxt: srcTxt
+      }
+    };
   }
 
   function buildDribbleSteps(sd) {
@@ -4389,11 +4625,96 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     }
   }
 
+  /* ────────────── 순서 타임라인 (실제 포착된 키프레임 순서) ────────────── */
+  var SEQ_NUMS = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧'];
+
+  function shotStepShort(name) {
+    if (/셋 볼/.test(name)) return '셋 볼';
+    if (/무릎 굽히기|하체 로드/.test(name)) return '무릎 로드';
+    if (/원모션 연결/.test(name)) return '원모션 연결';
+    if (/셋포인트/.test(name)) return '셋포인트';
+    if (/릴리즈/.test(name)) return '릴리즈';
+    return name;
+  }
+
+  function dribStepShort(name) {
+    if (/어택 스탠스/.test(name)) return '어택 스탠스';
+    if (/시선/.test(name)) return '시선·헤지';
+    if (/핸드 체인지/.test(name)) return '핸드 체인지';
+    if (/퍼스트 스텝/.test(name)) return '퍼스트 스텝';
+    return name;
+  }
+
+  function markSeqActive(n) {
+    var all = document.querySelectorAll('#sumSeq .seq-chip, #sumDribSeq .seq-chip');
+    for (var i = 0; i < all.length; i++) {
+      var on = n >= 1 && !all[i].disabled && parseInt(all[i].getAttribute('data-step'), 10) === n;
+      all[i].classList.toggle('active', on);
+    }
+  }
+
+  function renderReportTimeline(out, loaded) {
+    var isDrib = state.mode === 'dribble';
+    var flow = $(isDrib ? 'sumDribSeq' : 'sumSeq');
+    var note = $(isDrib ? 'sumDribSeqNote' : 'sumSeqNote');
+    if (!flow) return;
+    var steps = (out && out.steps) || [];
+    var items = [];
+    for (var i = 0; i < steps.length; i++) {
+      var st = steps[i];
+      items.push({ st: st, idx: i, t: (st.t != null && isFinite(st.t)) ? st.t : null });
+    }
+    /* 실제 포착된 타임스탬프 순서대로 정렬, 아직 시간이 없는 단계는 뒤에 원래 순서대로 */
+    items.sort(function (a, b) {
+      if (a.t == null && b.t == null) return a.idx - b.idx;
+      if (a.t == null) return 1;
+      if (b.t == null) return -1;
+      return (a.t - b.t) || (a.idx - b.idx);
+    });
+    var anyT = false;
+    for (var a0 = 0; a0 < items.length; a0++) if (items[a0].t != null) { anyT = true; break; }
+    var html = '';
+    for (var j = 0; j < items.length; j++) {
+      var it = items[j], step = it.st;
+      var nm = isDrib ? dribStepShort(step.name) : shotStepShort(step.name);
+      var no = SEQ_NUMS[j] || String(j + 1);
+      var has = it.t != null;
+      var next = items[j + 1];
+      var delta = (has && next && next.t != null && next.t >= it.t) ? (next.t - it.t) : null;
+      html += '<span class="seq-unit">' +
+        '<button type="button" class="seq-chip' + (has ? '' : ' pending') + '" data-step="' + (it.idx + 1) + '"' +
+        (has ? '' : ' disabled aria-disabled="true"') +
+        ' aria-label="' + no + ' ' + escHtml(nm) + (has ? ' · ' + fmt(it.t) + ' 장면으로 이동' : ' · 아직 포착 전') + '">' +
+        '<span class="seq-chip-top"><span class="seq-num">' + no + '</span><span class="seq-name">' + escHtml(nm) + '</span></span>' +
+        '<span class="seq-time mono">' + (has ? fmt(it.t) : '–') + '</span>' +
+        '</button>';
+      if (next) {
+        html += '<span class="seq-link" aria-hidden="true"><span class="seq-arrow">→</span>' +
+          (delta != null ? '<span class="seq-delta mono">+' + delta.toFixed(2) + 's</span>' : '') + '</span>';
+      }
+      html += '</span>';
+    }
+    flow.innerHTML = html;
+    if (note) note.textContent = anyT ? '칩을 누르면 그 장면으로 이동해요'
+      : (loaded ? '영상을 재생하면 실제 포착된 장면이 여기에 표시돼요' : '영상을 불러오고 재생하면 순서가 채워져요');
+    markSeqActive(STEPS.active);
+  }
+
+  function updateReportHeader(loaded) {
+    var sub = $('reportSub');
+    if (!sub) return;
+    var mode = state.mode;
+    if (loaded) sub.textContent = state.active + ' 영상 · ' + (mode === 'dribble' ? '드리블 자동 측정' : '슛 자동 측정');
+    else sub.textContent = mode === 'dribble' ? '드리블 영상을 재생하면 자동으로 채워요' : '영상을 재생하면 자동으로 채워요';
+  }
+
   function updateStepsHud() {
     if (!$('stepList')) return;
     var sd = S[state.active];
     var loaded = !!(sd && sd.loaded);
     var out = state.mode === 'dribble' ? buildDribbleSteps(sd) : buildShotSteps(sd);
+    if (state.mode !== 'dribble') updateShotReport(sd, out);
+    updateReportHeader(loaded);
     var sig = JSON.stringify({
       m: state.mode, sm: state.styleMode, k: state.active, ld: loaded, st: out.style,
       ti: out.title, bd: out.badge, meta: out.meta,
@@ -4403,6 +4724,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     STEPS.lastSig = sig;
     if (STEPS.active > out.steps.length) STEPS.active = 0;
     renderSteps(out);
+    renderReportTimeline(out, loaded);
     if ($('stepsTitle')) $('stepsTitle').textContent = out.title;
     if ($('stepsMeta')) $('stepsMeta').textContent = out.meta;
     if ($('stepsCard')) $('stepsCard').setAttribute('aria-label', out.title);
@@ -4441,6 +4763,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
       items[i].classList.toggle('active', parseInt(items[i].getAttribute('data-step'), 10) === n);
     }
     STEPS.active = n;
+    markSeqActive(n);
     requestTick();
     updateTimes();
     updatePlayUI();
@@ -4463,6 +4786,10 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
         bs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
       }
     }
+    if ($('reportTitle')) $('reportTitle').textContent = mode === 'dribble' ? '📊 드리블 분석 결과' : '📊 분석 결과';
+    if ($('reportCard')) $('reportCard').setAttribute('aria-label', mode === 'dribble' ? '드리블 분석 결과 리포트' : '분석 결과 리포트');
+    if ($('reportShot')) $('reportShot').hidden = mode !== 'shot';
+    if ($('reportDrib')) $('reportDrib').hidden = mode !== 'dribble';
     if ($('summaryBar')) $('summaryBar').hidden = mode !== 'shot';
     if ($('sumDribBar')) $('sumDribBar').hidden = mode !== 'dribble';
     if ($('dribHud')) $('dribHud').hidden = mode !== 'dribble';
@@ -4600,7 +4927,6 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     var st = $('poseStatus');
     st.textContent = info.text;
     st.classList.toggle('warn', !!info.warn);
-    updateSummaryAngles(sd, on);
     updateMatchHud();
     updateDribbleHud();
     updateStepsHud();
@@ -6016,6 +6342,16 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
       var n = parseInt(b.getAttribute('data-step'), 10);
       if (n >= 1 && n <= 4) jumpToStep(n);
     });
+
+    /* 📊 분석 결과 순서 타임라인 칩 → 해당 장면으로 이동 후 일시정지 */
+    var onSeqClick = function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest('.seq-chip') : null;
+      if (!b || b.disabled) return;
+      var n = parseInt(b.getAttribute('data-step'), 10);
+      if (n >= 1) jumpToStep(n);
+    };
+    if ($('sumSeq')) $('sumSeq').addEventListener('click', onSeqClick);
+    if ($('sumDribSeq')) $('sumDribSeq').addEventListener('click', onSeqClick);
 
     $('modeSingle').addEventListener('click', function () { setCompare(false); });
     $('modeCompare').addEventListener('click', function () { setCompare(true); });
