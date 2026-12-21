@@ -5608,7 +5608,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
 
     function markVideoReady() {
       if (sd.loadTimer) { clearTimeout(sd.loadTimer); sd.loadTimer = null; }
-      if (sd.loaded) { fitStage(sd); updateAll(); return; }
+      if (sd.loaded) { fitStage(sd); updateAll(); if (sd.poseForce || sd.ballForce) requestTick(); return; }
       sd.loaded = true;
       sd.panel.classList.add('loaded');
       sd.title.textContent = sd.name || (k === 'A' ? '내 영상' : '비교 영상');
