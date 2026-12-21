@@ -1073,6 +1073,19 @@ input[type="checkbox"].box:checked::after{
 .adv-body .pose-hud,.adv-body .ball-hud,.adv-body .timing-hud,.adv-body .match-hud{margin-top:0;}
 .adv-body .card-title-row{margin-bottom:0;}
 .adv-body .row{margin-top:0;}
+.adv-body .drib-hud{margin-top:0;}
+
+/* ────────────── 분석 모드 전환 · 스타일 토글 · 드리블 HUD ────────────── */
+.mode-switch{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+.analyze-seg{background:var(--fill);max-width:100%;}
+.analyze-seg .seg-btn{padding:0 13px;font-size:13.5px;}
+.style-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+.style-seg .seg-btn{min-height:38px;padding:0 12px;font-size:12.5px;}
+.style-badge{font-size:11.5px;font-weight:700;color:var(--quiet);line-height:1.4;background:var(--fill);border-radius:12px;padding:5px 10px;min-width:0;}
+body[data-mode="dribble"] .style-row{display:none;}
+body[data-mode="dribble"] .match-hud:not(.drib-hud),
+body[data-mode="dribble"] .timing-hud{display:none;}
+body:not([data-mode="dribble"]) .drib-hud{display:none;}
 </style>
 </head>
 <body>
@@ -1086,7 +1099,7 @@ input[type="checkbox"].box:checked::after{
       </svg>
       <div>
         <h1>농구 폼 분석기</h1>
-        <p class="sub">영상을 올리고 재생하면 4단계 슛폼과 공·손목 흐름을 자동으로 보여줘요.</p>
+        <p class="sub" id="pageSub">영상을 올리고 재생하면 슛 스타일별 단계와 공·손목 흐름을 자동으로 보여줘요.</p>
       </div>
     </div>
     <span class="privacy">영상은 기기 안에서만 재생</span>
@@ -1097,6 +1110,12 @@ input[type="checkbox"].box:checked::after{
 
       <!-- ── 영상 + 재생 컨트롤 ── -->
       <section class="card" aria-label="영상과 재생 컨트롤">
+        <div class="mode-switch">
+          <div class="seg analyze-seg" id="analyzeMode" role="group" aria-label="분석 모드">
+            <button type="button" class="seg-btn active" data-mode="shot" aria-pressed="true">🏀 슛 분석</button>
+            <button type="button" class="seg-btn" data-mode="dribble" aria-pressed="false">⚡ 드리블 분석</button>
+          </div>
+        </div>
         <div class="panels" id="panels">
 
           <div class="panel active" id="panelA" data-side="A">
@@ -1186,6 +1205,28 @@ input[type="checkbox"].box:checked::after{
           </button>
         </div>
 
+        <!-- ── 드리블 핵심 3카드 요약 바 (드리블 모드에서만) ── -->
+        <div class="summary-bar" id="sumDribBar" aria-label="드리블 핵심 요약" hidden>
+          <div class="sum-card knee" id="sumDribPosture">
+            <span class="sum-label">자세 낮춤 · 무릎</span>
+            <span class="sum-main"><span class="sum-val" id="sumDribKneeNow">–</span><span class="sum-unit" id="sumDribKneeUnit" hidden>°</span></span>
+            <span class="sum-sub" id="sumDribKneeSub">최소 – · 영상을 재생하면 재요</span>
+          </div>
+          <div class="sum-card elbow" id="sumDribGaze">
+            <span class="sum-label">시선 &amp; 상체 안정</span>
+            <span class="sum-main"><span class="sum-val" id="sumDribGazeNow">–</span><span class="sum-unit" id="sumDribGazeUnit" hidden>%</span></span>
+            <span class="sum-sub" id="sumDribGazeSub">전방 응시 – · 좌우 폭 –</span>
+          </div>
+          <button type="button" class="sum-card match" id="sumDribStyle" aria-label="닮은 드리블 스타일 1위 — 탭하면 TOP 3 상세 열기">
+            <span class="sum-label">닮은 드리블 스타일</span>
+            <span class="sum-main">
+              <span class="sum-name" id="sumDribName">–</span>
+              <span class="sum-arrow" aria-hidden="true">TOP 3 ▸</span>
+            </span>
+            <span class="sum-sub"><span class="sum-pct" id="sumDribPct">–</span> <span id="sumDribSub">영상을 재생하면 찾아줘요</span></span>
+          </button>
+        </div>
+
         <!-- ── 심플 컨트롤: 재생 · 배속 · ±1프레임 ── -->
         <div class="transport simple">
           <div class="transport-top">
@@ -1207,59 +1248,22 @@ input[type="checkbox"].box:checked::after{
         </div>
       </section>
 
-      <!-- ── 4단계 슛폼 정리 ── -->
-      <section class="card steps-card" id="stepsCard" aria-label="4단계 슛폼 정리">
+      <!-- ── 스타일별 슛 단계 / 드리블 흐름 정리 ── -->
+      <section class="card steps-card" id="stepsCard" aria-label="슛 단계 정리">
         <div class="card-title-row">
-          <h2>4단계 슛폼 정리</h2>
+          <h2 id="stepsTitle">4단계 슛폼 정리</h2>
           <span class="count" id="stepsMeta">따라 하기 가이드</span>
         </div>
-        <ol class="step-list" id="stepList">
-          <li class="step-item" data-step="1">
-            <div class="step-head">
-              <span class="step-no">1</span>
-              <div class="step-title"><span class="step-name">셋 볼 &amp; 시선</span><span class="step-en">Catch &amp; Set</span></div>
-            </div>
-            <p class="step-do"><b>따라 하기</b>공을 잡는 순간 시선을 림에 고정하고, 손목을 꺾어 공을 가슴~이마 앞에 준비해요.</p>
-            <div class="step-foot">
-              <p class="step-fb dim" id="stepFb1">영상을 불러오면 공 잡는 장면을 찾아 알려줘요.</p>
-              <button type="button" class="step-jump" id="stepJump1" data-step="1" disabled>이 장면 보기</button>
-            </div>
-          </li>
-          <li class="step-item" data-step="2">
-            <div class="step-head">
-              <span class="step-no">2</span>
-              <div class="step-title"><span class="step-name">무릎·엉덩이 굽히기</span><span class="step-en">Load</span></div>
-            </div>
-            <p class="step-do"><b>따라 하기</b>엉덩이를 뒤로 빼며 무릎을 굽혀 하체에 힘을 모아요. (이상적 무릎 각도 115~135°)</p>
-            <div class="step-foot">
-              <p class="step-fb dim" id="stepFb2">영상을 불러오면 가장 굽힌 무릎 각도를 알려줘요.</p>
-              <button type="button" class="step-jump" id="stepJump2" data-step="2" disabled>이 장면 보기</button>
-            </div>
-          </li>
-          <li class="step-item" data-step="3">
-            <div class="step-head">
-              <span class="step-no">3</span>
-              <div class="step-title"><span class="step-name">셋포인트 올리기</span><span class="step-en">Set Point</span></div>
-            </div>
-            <p class="step-do"><b>따라 하기</b>공을 이마~머리 위로 올리고 팔꿈치를 접어 슛 각을 잡아요. (셋포인트 팔꿈치 82~100°)</p>
-            <div class="step-foot">
-              <p class="step-fb dim" id="stepFb3">영상을 불러오면 셋포인트 팔꿈치 각도와 타점을 알려줘요.</p>
-              <button type="button" class="step-jump" id="stepJump3" data-step="3" disabled>이 장면 보기</button>
-            </div>
-          </li>
-          <li class="step-item" data-step="4">
-            <div class="step-head">
-              <span class="step-no">4</span>
-              <div class="step-title"><span class="step-name">릴리즈 &amp; 팔로우스루</span><span class="step-en">Release</span></div>
-            </div>
-            <p class="step-do"><b>따라 하기</b>팔을 쭉 펴고 손목을 스냅해 손끝이 림을 향하게 마무리해요. (릴리즈 팔꿈치 165° 이상)</p>
-            <div class="step-foot">
-              <p class="step-fb dim" id="stepFb4">영상을 불러오면 릴리즈 팔꿈치 각도와 발사각을 알려줘요.</p>
-              <button type="button" class="step-jump" id="stepJump4" data-step="4" disabled>이 장면 보기</button>
-            </div>
-          </li>
-        </ol>
-        <p class="hint" id="stepsHint">영상을 재생하면 각 단계에 내 수치가 채워지고, [이 장면 보기]로 그 순간에 멈춰 볼 수 있어요.</p>
+        <div class="style-row" id="styleRow">
+          <div class="seg style-seg" id="styleSeg" role="group" aria-label="슛 스타일 기준">
+            <button type="button" class="seg-btn active" data-style="auto">자동 판별</button>
+            <button type="button" class="seg-btn" data-style="one">원모션</button>
+            <button type="button" class="seg-btn" data-style="two">투모션</button>
+          </div>
+          <span class="style-badge" id="styleBadge">영상을 재생하면 원모션·투모션을 자동으로 판별해요</span>
+        </div>
+        <ol class="step-list" id="stepList"></ol>
+        <p class="hint" id="stepsHint">영상을 재생하면 판별된 스타일(원모션·투모션)에 맞춰 단계가 바뀌고, 각 단계에 내 수치가 채워져요. [이 장면 보기]로 그 순간에 멈춰 볼 수 있어요.</p>
       </section>
 
       <!-- ── 고급 도구 (기본 접힘) ── -->
@@ -1436,6 +1440,47 @@ input[type="checkbox"].box:checked::after{
           </div>
         </div>
 
+        <!-- ── 드리블 스타일 · 지표 HUD (드리블 모드에서만) ── -->
+        <div class="match-hud drib-hud" id="dribHud" hidden>
+          <div class="match-top">
+            <div>
+              <span class="timing-title">드리블 분석 · 닮은 가드 스타일</span>
+              <span class="timing-sub" id="dribSub">A 영상 · 영상 불러오기 전</span>
+            </div>
+          </div>
+          <div class="match-vals" id="dribVals"></div>
+          <div class="match-meta" id="dribMeta">반영된 지표 0/4개</div>
+          <p class="hint" id="dribHint" hidden></p>
+          <div class="match-empty" id="dribEmpty">드리블 영상을 재생하면 자세 높이(무릎)·좌우 체인지 폭·리듬(바운스/초)·시선으로 가드 6명의 드리블 스타일과 비교해요.</div>
+          <div class="match-body" id="dribBody" hidden>
+            <div class="match-hero">
+              <span class="match-rank" id="dribRank">1위</span>
+              <div class="match-who">
+                <div class="match-name" id="dribName">–</div>
+                <span class="match-name-en" id="dribNameEn"></span>
+                <span class="match-tag" id="dribTag"></span>
+              </div>
+              <div class="match-pct-wrap">
+                <div class="match-pct-line"><span class="match-pct" id="dribPct">–</span><span class="match-pct-sign">%</span></div>
+                <span class="match-pct-label">유사율</span>
+              </div>
+            </div>
+            <p class="match-summary" id="dribSummary"></p>
+            <div class="match-sec">
+              <div class="match-sec-title same">닮은 점</div>
+              <ul class="match-list" id="dribSame"></ul>
+            </div>
+            <div class="match-sec">
+              <div class="match-sec-title diff">차이점 · 팁</div>
+              <ul class="match-list diff" id="dribDiff"></ul>
+            </div>
+            <div class="match-sec">
+              <div class="match-sec-title">TOP 3 <span class="quiet">탭하면 그 스타일과 비교해요</span></div>
+              <div class="match-top3" id="dribTop3" role="group" aria-label="닮은 드리블 스타일 TOP 3"></div>
+            </div>
+          </div>
+        </div>
+
           <div class="adv-block" aria-label="수동 그리기와 각도 측정">
             <div class="card-title-row">
               <h2>수동 그리기 · 3점 각도 측정</h2>
@@ -1567,105 +1612,105 @@ input[type="checkbox"].box:checked::after{
     releaseTime: 공 잡음→릴리즈 소요 시간 · launchAngle: 공 발사각 */
   var NBA_PLAYERS = [
     {
-      id: 'curry', name: '스테판 커리', en: 'Stephen Curry',
+      id: 'curry', name: '스테판 커리', en: 'Stephen Curry', motion: 'one',
       elbowMin: [86, 96], elbowMax: [164, 176], kneeMin: [116, 130],
       releaseHeight: 'forehead', releaseTime: [0.30, 0.45], launchAngle: [48, 56],
       styleTag: '초고속 원모션 · 고아치',
       summary: '셋포인트를 짧게 접고 손끝으로 빠르게 채는 원모션. 공이 이마 앞에서 떠나며 아치가 높아요.'
     },
     {
-      id: 'thompson', name: '클레이 탐슨', en: 'Klay Thompson',
+      id: 'thompson', name: '클레이 탐슨', en: 'Klay Thompson', motion: 'two',
       elbowMin: [88, 98], elbowMax: [170, 178], kneeMin: [120, 134],
       releaseHeight: 'high', releaseTime: [0.42, 0.55], launchAngle: [46, 53],
       styleTag: '교과서 투모션 · 높은 타점',
       summary: '무릎에서 올라오는 힘을 그대로 실어 머리 위에서 일정하게 놓는 정석 투모션.'
     },
     {
-      id: 'booker', name: '데빈 부커', en: 'Devin Booker',
+      id: 'booker', name: '데빈 부커', en: 'Devin Booker', motion: 'two',
       elbowMin: [88, 98], elbowMax: [168, 176], kneeMin: [122, 136],
       releaseHeight: 'forehead', releaseTime: [0.42, 0.54], launchAngle: [45, 52],
       styleTag: '부드러운 투모션 · 안정적인 아치',
       summary: '팔꿈치 각을 오래 유지하며 이마 위에서 부드럽게 마무리하는 미드레인지 슈터형.'
     },
     {
-      id: 'durant', name: '케빈 듀란트', en: 'Kevin Durant',
+      id: 'durant', name: '케빈 듀란트', en: 'Kevin Durant', motion: 'two',
       elbowMin: [92, 104], elbowMax: [172, 180], kneeMin: [128, 142],
       releaseHeight: 'high', releaseTime: [0.45, 0.58], launchAngle: [46, 54],
       styleTag: '초장신 · 머리 위 최고 타점',
       summary: '긴 팔을 이용해 머리 위 높은 타점에서 거의 내려다보듯 놓아 봉쇄가 어려운 폼.'
     },
     {
-      id: 'doncic', name: '루카 돈치치', en: 'Luka Dončić',
+      id: 'doncic', name: '루카 돈치치', en: 'Luka Dončić', motion: 'two',
       elbowMin: [90, 102], elbowMax: [166, 176], kneeMin: [124, 140],
       releaseHeight: 'forehead', releaseTime: [0.55, 0.72], launchAngle: [44, 51],
       styleTag: '스텝백 · 느린 리듬의 높은 타점',
       summary: '느린 리듬으로 힘을 모았다가 이마 위 높은 타점에서 스텝백 슛을 올려요.'
     },
     {
-      id: 'bryant', name: '코비 브라이언트', en: 'Kobe Bryant',
+      id: 'bryant', name: '코비 브라이언트', en: 'Kobe Bryant', motion: 'two',
       elbowMin: [86, 96], elbowMax: [170, 178], kneeMin: [118, 132],
       releaseHeight: 'high', releaseTime: [0.48, 0.62], launchAngle: [45, 52],
       styleTag: '점프 정점 릴리즈 · 투모션',
       summary: '점프 정점에서 몸을 살짝 뒤로 젖히며 머리 위에서 놓는 투모션 점프샷.'
     },
     {
-      id: 'jordan', name: '마이클 조던', en: 'Michael Jordan',
+      id: 'jordan', name: '마이클 조던', en: 'Michael Jordan', motion: 'two',
       elbowMin: [88, 98], elbowMax: [168, 178], kneeMin: [116, 130],
       releaseHeight: 'high', releaseTime: [0.52, 0.68], launchAngle: [44, 51],
       styleTag: '공중에서 기다리는 점프샷',
       summary: '공중에서 잠시 기다렸다가 최고점에서 머리 위로 놓는 부드러운 투모션.'
     },
     {
-      id: 'james', name: '르브론 제임스', en: 'LeBron James',
+      id: 'james', name: '르브론 제임스', en: 'LeBron James', motion: 'two',
       elbowMin: [92, 104], elbowMax: [160, 172], kneeMin: [124, 140],
       releaseHeight: 'forehead', releaseTime: [0.48, 0.62], launchAngle: [41, 48],
       styleTag: '파워 점프샷 · 완만한 아치',
       summary: '큰 체격으로 높이 점프해 이마 앞에서 단단하게 놓는 파워형, 아치는 완만해요.'
     },
     {
-      id: 'harden', name: '제임스 하든', en: 'James Harden',
+      id: 'harden', name: '제임스 하든', en: 'James Harden', motion: 'two',
       elbowMin: [84, 94], elbowMax: [162, 172], kneeMin: [122, 136],
       releaseHeight: 'forehead', releaseTime: [0.40, 0.52], launchAngle: [44, 51],
       styleTag: '스텝백 · 이마 앞 빠른 투척',
       summary: '스텝백 뒤 이마 앞에서 빠르게 채는 투척형. 팔꿈치를 깊게 접어 두지 않아요.'
     },
     {
-      id: 'lillard', name: '데미안 릴라드', en: 'Damian Lillard',
+      id: 'lillard', name: '데미안 릴라드', en: 'Damian Lillard', motion: 'one',
       elbowMin: [86, 96], elbowMax: [166, 176], kneeMin: [120, 134],
       releaseHeight: 'forehead', releaseTime: [0.36, 0.46], launchAngle: [49, 55],
       styleTag: '깊은 3점 · 원모션 고아치',
       summary: '깊은 거리에서도 이마 앞에서 재빨리 놓아 높은 아치를 만드는 원모션형.'
     },
     {
-      id: 'young', name: '트레이 영', en: 'Trae Young',
+      id: 'young', name: '트레이 영', en: 'Trae Young', motion: 'one',
       elbowMin: [82, 92], elbowMax: [158, 170], kneeMin: [124, 138],
       releaseHeight: 'low', releaseTime: [0.34, 0.44], launchAngle: [50, 56],
       styleTag: '초원거리 · 플로터형 원모션',
       summary: '셋포인트를 낮게 잡고 턱·눈높이에서 플로터처럼 빠르게 놓아요.'
     },
     {
-      id: 'leonard', name: '카와이 레너드', en: 'Kawhi Leonard',
+      id: 'leonard', name: '카와이 레너드', en: 'Kawhi Leonard', motion: 'two',
       elbowMin: [90, 100], elbowMax: [166, 176], kneeMin: [126, 140],
       releaseHeight: 'forehead', releaseTime: [0.46, 0.58], launchAngle: [46, 53],
       styleTag: '기계적 투모션 · 큰 손끝 감각',
       summary: '큰 손으로 공을 감싸 이마 앞에서 일정한 리듬으로 놓는 기계적인 투모션.'
     },
     {
-      id: 'allen', name: '레이 앨런', en: 'Ray Allen',
+      id: 'allen', name: '레이 앨런', en: 'Ray Allen', motion: 'two',
       elbowMin: [88, 98], elbowMax: [173, 180], kneeMin: [120, 134],
       releaseHeight: 'high', releaseTime: [0.44, 0.56], launchAngle: [46, 53],
       styleTag: '교과서 정석 · 완성형 팔로우스루',
       summary: '팔꿈치를 끝까지 펴고 손목을 완전히 꺾는, 교과서로 불리는 팔로우스루.'
     },
     {
-      id: 'haliburton', name: '타이리스 할리버튼', en: 'Tyrese Haliburton',
+      id: 'haliburton', name: '타이리스 할리버튼', en: 'Tyrese Haliburton', motion: 'two',
       elbowMin: [80, 92], elbowMax: [164, 174], kneeMin: [118, 132],
       releaseHeight: 'forehead', releaseTime: [0.38, 0.48], launchAngle: [46, 53],
       styleTag: '독특한 셋포인트 · 빠른 투모션',
       summary: '어깨 옆에서 시작하는 독특한 셋포인트에서 빠른 투모션으로 이어져요.'
     },
     {
-      id: 'edwards', name: '앤서니 에드워즈', en: 'Anthony Edwards',
+      id: 'edwards', name: '앤서니 에드워즈', en: 'Anthony Edwards', motion: 'two',
       elbowMin: [88, 98], elbowMax: [166, 176], kneeMin: [112, 126],
       releaseHeight: 'high', releaseTime: [0.44, 0.56], launchAngle: [45, 52],
       styleTag: '폭발적 점프 · 파워 투모션',
@@ -1691,6 +1736,66 @@ input[type="checkbox"].box:checked::after{
   ];
 
   var MATCH = { pinId: null, lastSig: '', top: [], vals: null };
+
+  /* ────────────── 닮은 드리블 스타일 데이터 (대표 가드 6명) ──────────────
+     수치 범위는 실제 가드 드리블 성향을 설명할 때 쓰는 비교용 추정 프로필이다.
+     kneeMin: 어택 스탠스 무릎 최소 각도(°·낮을수록 낮은 자세)
+     changeWidth: 좌우 체인지 폭(몸통 높이 대비) · bounceRate: 초당 바운스 횟수
+     gaze: 전방 응시 추정 비율(%) */
+  var DRIBBLE_PROFILES = [
+    {
+      id: 'kyrie', name: '카이리 어빙', en: 'Kyrie Irving',
+      kneeMin: [95, 118], changeWidth: [0.40, 0.68], bounceRate: [1.5, 2.4], gaze: [55, 85],
+      tag: '초저자세 · 현란한 핸드 체인지',
+      summary: '무릎을 깊게 굽힌 초저자세에서 큰 좌우 체인지로 수비를 흔드는 스타일.'
+    },
+    {
+      id: 'iverson', name: '앨런 아이버슨', en: 'Allen Iverson',
+      kneeMin: [96, 120], changeWidth: [0.45, 0.72], bounceRate: [1.2, 2.0], gaze: [45, 78],
+      tag: '큰 크로스오버 · 저자세 돌파',
+      summary: '몸을 낮게 깔고 크게 크로스오버한 뒤 빠르게 치고 나가는 돌파형.'
+    },
+    {
+      id: 'morant', name: '자 모란트', en: 'Ja Morant',
+      kneeMin: [102, 126], changeWidth: [0.32, 0.55], bounceRate: [1.2, 2.0], gaze: [50, 80],
+      tag: '폭발적 퍼스트 스텝 · 직선 돌파',
+      summary: '직선적으로 빠르게 밀고 나가는 퍼스트 스텝이 강점인 스타일.'
+    },
+    {
+      id: 'harden', name: '제임스 하든', en: 'James Harden',
+      kneeMin: [106, 130], changeWidth: [0.28, 0.50], bounceRate: [0.8, 1.4], gaze: [45, 78],
+      tag: '느린 리듬 · 스텝백 창출',
+      summary: '느린 리듬의 헤지테이션과 인앤아웃으로 타이밍을 뺏는 스타일.'
+    },
+    {
+      id: 'curry', name: '스테판 커리', en: 'Stephen Curry',
+      kneeMin: [110, 134], changeWidth: [0.24, 0.44], bounceRate: [1.4, 2.2], gaze: [65, 95],
+      tag: '리듬 힙스터 · 높은 시선',
+      summary: '머리를 든 채 리듬 있게 공을 다루며 언제든 슛으로 이어지는 스타일.'
+    },
+    {
+      id: 'paul', name: '크리스 폴', en: 'Chris Paul',
+      kneeMin: [112, 138], changeWidth: [0.20, 0.38], bounceRate: [1.0, 1.8], gaze: [70, 96],
+      tag: '안정적 헤지테이션 · 시선 확보',
+      summary: '시선을 앞에 두고 안정적으로 헤지테이션하며 수비를 읽는 스타일.'
+    }
+  ];
+
+  var DRIBBLE_METRICS = [
+    { key: 'kneeMin', label: '자세 낮춤(무릎)', short: '무릎', w: 0.28, full: 30, unit: '°' },
+    { key: 'changeWidth', label: '좌우 체인지 폭', short: '좌우 폭', w: 0.26, full: 0.35, unit: '배' },
+    { key: 'bounceRate', label: '리듬(바운스/초)', short: '리듬', w: 0.20, full: 1.1, unit: '회/초' },
+    { key: 'gaze', label: '시선 전방', short: '시선', w: 0.26, full: 45, unit: '%' }
+  ];
+
+  var DRIB = { pinId: null, lastSig: '', top: [], vals: null, dm: null };
+
+  /* 슛 스타일 기본 기준 (1위 매칭 선수가 없거나 판별된 스타일과 다를 때) */
+  var STYLE_DEF = {
+    one: { knee: [116, 132], elbowMin: [82, 96], elbowMax: [164, 176], releaseTime: [0.30, 0.46], launchAngle: [46, 54] },
+    two: { knee: [120, 138], elbowMin: [86, 100], elbowMax: [168, 178], releaseTime: [0.44, 0.60], launchAngle: [45, 52] }
+  };
+  var STYLE_LABEL = { one: '원모션 흐름형', two: '투모션 정점형' };
 
 
   function $(id) { return document.getElementById(id); }
@@ -1718,9 +1823,10 @@ input[type="checkbox"].box:checked::after{
     speed: 1,
     sync: true,
     loop: { a: null, b: null, on: false },
-    chkTab: 'shot'
+    chkTab: 'shot',
+    mode: 'shot',        /* 'shot' | 'dribble' */
+    styleMode: 'auto'    /* 'auto' | 'one' | 'two' */
   };
-  try { if (sessionStorage.getItem(SS_TAB) === 'dribble') state.chkTab = 'dribble'; } catch (e) {}
 
   var S = {};
 
@@ -1752,6 +1858,9 @@ input[type="checkbox"].box:checked::after{
   var STEP_ELBOW_LO = 82, STEP_ELBOW_HI = 100;
   var STEP_ELBOW_MAX_OK = 160;
   var STEPS = { lastSig: '', active: 0 };
+  var TRAIL_WINDOW_DRIB = 2.2;
+  var TRAIL_MAX_DRIB = 70;
+  var TRAIL_GAP_DRIB = 0.9;
 
   var VISION = { modPromise: null, filesetPromise: null };
 
@@ -1818,7 +1927,11 @@ input[type="checkbox"].box:checked::after{
       trail: [],
       poseMinAt: null,
       poseMaxAt: null,
-      kneeMinAt: null
+      kneeMinAt: null,
+      styleLock: null,
+      dribSamples: [],
+      dribTrailL: [],
+      dribTrailR: []
     };
     sd.ctx = sd.canvas.getContext('2d');
     initPoseSmooth(sd);
@@ -1901,6 +2014,18 @@ input[type="checkbox"].box:checked::after{
     }
   }
 
+  function lockShotStyle(sd) {
+    if (!sd || !sd.loaded) return;
+    try {
+      var vals = collectShotMetrics(sd);
+      var cnt = 0;
+      MATCH_METRICS.forEach(function (m) { if (vals[m.key] != null) cnt++; });
+      var top = cnt >= 2 ? rankMatches(vals).slice(0, 3) : [];
+      var det = detectShotStyle(sd, vals, top);
+      if (cnt >= 2 || sd.kneeMin != null) sd.styleLock = det;
+    } catch (e) {}
+  }
+
   function onEnded(k) {
     var v = S[k].video;
     var L = state.loop;
@@ -1909,6 +2034,11 @@ input[type="checkbox"].box:checked::after{
       try { v.currentTime = L.a; } catch (e) {}
       resetTrail(S[k]);
       playSide(k);
+    } else {
+      /* 끝까지 재생한 영상은 분석값을 기준으로 스타일을 고정한다 */
+      lockShotStyle(S[k]);
+      STEPS.lastSig = '';
+      updateStepsHud();
     }
     updatePlayUI();
   }
@@ -2287,7 +2417,12 @@ input[type="checkbox"].box:checked::after{
     if (!sd.loaded) return;
     var cr = contentRect(sd);
     if (POSE.enabled && sd.poses && sd.poses.length) drawPoseOverlay(ctx, sd, cr);
-    drawTrail(ctx, sd, cr);
+    if (state.mode === 'dribble') {
+      if (POSE.enabled && sd.poses && sd.poses.length) drawDribbleOverlay(ctx, sd, cr);
+      drawDribbleTrails(ctx, sd, cr);
+    } else {
+      drawTrail(ctx, sd, cr);
+    }
     if (BALL.enabled && sd.ballTrail && sd.ballTrail.length) drawBallOverlay(ctx, sd, cr);
     for (var i = 0; i < sd.shapes.length; i++) drawShape(ctx, sd.shapes[i], cr, null);
     if (sd.drag) drawShape(ctx, sd.drag, cr, null);
@@ -2480,6 +2615,10 @@ input[type="checkbox"].box:checked::after{
     sd.poseMaxAt = null;
     sd.kneeMinAt = null;
     sd.trail = [];
+    sd.dribTrailL = [];
+    sd.dribTrailR = [];
+    sd.dribSamples = [];
+    sd.styleLock = null;
     clearReleaseHeight(sd);
     initPoseSmooth(sd);
     sd.autoSamples = [];
@@ -2534,7 +2673,10 @@ input[type="checkbox"].box:checked::after{
      추적 중인 선수의 슈팅 손목(또는 같은 프레임에서 인식된 공) 좌표를 타임스탬프와 함께 기록하고,
      최근 약 1.8초(또는 45프레임)의 점들을 부드러운 베지어 곡선으로 그린다. */
   function resetTrail(sd) {
-    if (sd) sd.trail = [];
+    if (!sd) return;
+    sd.trail = [];
+    sd.dribTrailL = [];
+    sd.dribTrailR = [];
   }
 
   function pruneTrail(tr, t) {
@@ -2740,6 +2882,136 @@ input[type="checkbox"].box:checked::after{
     if (sd.posePts && sd.posePts.length === 3) {
       drawAngle(ctx, sd.posePts.map(function (p) { return poseScreenPt(p, cr); }), col, cr);
     }
+  }
+
+  /* ── 드리블 모드 오버레이: 어깨·골반 수평선 · 무게중심 낮춤 표시 · 양손목 궤적 ── */
+  function drawHLine(ctx, x0, x1, y, col, tag) {
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.setLineDash([8, 6]);
+    ctx.beginPath();
+    ctx.moveTo(x0 + 6, y);
+    ctx.lineTo(x1 - 6, y);
+    ctx.strokeStyle = 'rgba(0,0,0,.55)';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+    ctx.setLineDash([]);
+    if (tag) {
+      ctx.font = '800 12px "Barlow Condensed", Pretendard, sans-serif';
+      var tw = Math.max(30, ctx.measureText(tag).width + 14);
+      roundRectPath(ctx, x0 + 6, y - 10, tw, 20, 8);
+      ctx.fillStyle = 'rgba(10,13,18,.84)';
+      ctx.fill();
+      ctx.fillStyle = col;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(tag, x0 + 6 + tw / 2, y + 1);
+    }
+    ctx.restore();
+  }
+
+  function drawDribbleOverlay(ctx, sd, cr) {
+    var sel = sd.selectedPose;
+    if (!sel || !sel.lms) return;
+    var lms = sel.lms;
+    var shL = lms[11], shR = lms[12], hpL = lms[23], hpR = lms[24];
+    var sy = null, hy = null, hx = null;
+    if (shL && shR && lmVis(shL) >= 0.4 && lmVis(shR) >= 0.4) sy = (shL.y + shR.y) / 2;
+    if (hpL && hpR && lmVis(hpL) >= 0.4 && lmVis(hpR) >= 0.4) {
+      hy = (hpL.y + hpR.y) / 2;
+      hx = (hpL.x + hpR.x) / 2;
+    }
+    ctx.save();
+    if (sy != null) drawHLine(ctx, cr.x, cr.x + cr.w, cr.y + sy * cr.h, 'rgba(34,211,238,.9)', '어깨');
+    if (hy != null) drawHLine(ctx, cr.x, cr.x + cr.w, cr.y + hy * cr.h, 'rgba(251,146,60,.95)', '골반');
+    if (hy != null && hx != null) {
+      var px = cr.x + clamp(hx, 0.08, 0.92) * cr.w;
+      var py = cr.y + hy * cr.h;
+      // 무게중심 낮춤 게이지 (골반 중심에서 아래로)
+      var pct = (sd.kneeMin != null && isFinite(sd.kneeMin)) ? clamp(Math.round((170 - sd.kneeMin) / 60 * 100), 0, 100) : null;
+      ctx.beginPath();
+      ctx.arc(px, py, 7.5, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(10,13,18,.82)';
+      ctx.fill();
+      ctx.strokeStyle = '#FB923C';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(px, py, 3, 0, Math.PI * 2);
+      ctx.fillStyle = '#FB923C';
+      ctx.fill();
+      if (pct != null) {
+        var txt = '무게중심 낮춤 ' + pct + '%';
+        ctx.font = '800 12px "Barlow Condensed", Pretendard, sans-serif';
+        var tw = ctx.measureText(txt).width + 14;
+        var lx = clamp(px + 14, cr.x + 8, cr.x + cr.w - tw - 8);
+        var ly = clamp(py + 20, cr.y + 14, cr.y + cr.h - 14);
+        roundRectPath(ctx, lx, ly - 10, tw, 20, 8);
+        ctx.fillStyle = 'rgba(10,13,18,.84)';
+        ctx.fill();
+        ctx.fillStyle = '#FB923C';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(txt, lx + tw / 2, ly + 1);
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawWristTrail(ctx, tr, cr, col, rgb) {
+    if (!tr || !tr.length) return;
+    var pts = [];
+    for (var i = 0; i < tr.length; i++) pts.push({ x: cr.x + tr[i].x * cr.w, y: cr.y + tr[i].y * cr.h });
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (pts.length === 1) {
+      ctx.beginPath();
+      ctx.arc(pts[0].x, pts[0].y, 5, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(' + rgb + ',.95)';
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+    traceSmoothPath(ctx, pts);
+    ctx.strokeStyle = 'rgba(0,0,0,.62)';
+    ctx.lineWidth = 8;
+    ctx.stroke();
+    traceSmoothPath(ctx, pts);
+    ctx.shadowColor = 'rgba(' + rgb + ',.9)';
+    ctx.shadowBlur = 12;
+    ctx.strokeStyle = 'rgba(' + rgb + ',.55)';
+    ctx.lineWidth = 5.5;
+    ctx.stroke();
+    traceSmoothPath(ctx, pts);
+    var a = pts[0], b = pts[pts.length - 1];
+    var grad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+    grad.addColorStop(0, 'rgba(' + rgb + ',.14)');
+    grad.addColorStop(0.55, 'rgba(' + rgb + ',.86)');
+    grad.addColorStop(1, col);
+    ctx.shadowBlur = 5;
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 3.4;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, 6, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(2,12,8,.8)';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, 3.6, 0, Math.PI * 2);
+    ctx.fillStyle = '#F3F5F8';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawDribbleTrails(ctx, sd, cr) {
+    if (!TRAIL.enabled) return;
+    drawWristTrail(ctx, sd.dribTrailL, cr, '#67E8F9', '34,211,238');
+    drawWristTrail(ctx, sd.dribTrailR, cr, '#BEF264', '163,230,53');
   }
 
   function drawLaunchAngle(ctx, p1, p2, col, cr) {
@@ -3347,148 +3619,803 @@ input[type="checkbox"].box:checked::after{
     }
   }
 
-  /* ────────────── 4단계 슛폼 정리 ────────────── */
-  function stepTimes(sd, auto) {
-    var out = [null, null, null, null];
+  /* ────────────── 드리블 분석: 지표 계산 · 스타일 매칭 HUD ────────────── */
+  function okTimeVal(sd, v) {
+    if (v == null || !isFinite(v) || v < 0) return false;
+    var d = (sd && sd.video && isFinite(sd.video.duration)) ? sd.video.duration : 0;
+    return d <= 0 || v <= d + 0.001;
+  }
+
+  function pruneDribTrail(arr, t) {
+    while (arr.length && (arr.length > TRAIL_MAX_DRIB || t - arr[0].t > TRAIL_WINDOW_DRIB)) arr.shift();
+  }
+
+  function pushDribTrail(arr, x, y, t) {
+    if (!arr || !isFinite(x) || !isFinite(y) || !isFinite(t)) return;
+    if (x < -0.05 || x > 1.05 || y < -0.05 || y > 1.05) return;
+    if (arr.length) {
+      var last = arr[arr.length - 1];
+      if (t < last.t - 0.002 || t - last.t > TRAIL_GAP_DRIB) arr.length = 0;
+      else if (Math.abs(t - last.t) < 0.0015) { last.x = x; last.y = y; last.t = t; pruneDribTrail(arr, t); return; }
+    }
+    arr.push({ x: x, y: y, t: t });
+    pruneDribTrail(arr, t);
+  }
+
+  /* 자세 프레임마다 드리블 분석용 샘플(어깨·골반·머리·양 손목·무릎)과 양손목 궤적을 기록 */
+  function recordDribbleFrame(sd, t, sel, kneeVal) {
+    if (!sd || !sel || !sel.lms) return;
+    var lms = sel.lms;
+    var shL = lms[11], shR = lms[12], hpL = lms[23], hpR = lms[24], nose = lms[0];
+    if (!shL || !shR || !hpL || !hpR || !nose) return;
+    if (lmVis(shL) < 0.4 || lmVis(shR) < 0.4 || lmVis(hpL) < 0.4 || lmVis(hpR) < 0.4) return;
+    var shY = (shL.y + shR.y) / 2, shX = (shL.x + shR.x) / 2;
+    var hpY = (hpL.y + hpR.y) / 2, hpX = (hpL.x + hpR.x) / 2;
+    var torso = hpY - shY;
+    if (!(torso > 0.03)) return;   /* 골반이 어깨 위로 잡히는 튐 프레임은 버린다 */
+    var anL = lms[27], anR = lms[28];
+    var anY = (anL && anR && lmVis(anL) >= 0.4 && lmVis(anR) >= 0.4) ? (anL.y + anR.y) / 2 : null;
+    var bodyH = anY != null ? (anY - nose.y) : (sel.bbox.y1 - sel.bbox.y0);
+    if (!(bodyH > 0.05)) bodyH = Math.max(0.05, sel.bbox.y1 - sel.bbox.y0);
+    var wL = lms[15], wR = lms[16];
+    var wl = (wL && lmVis(wL) >= 0.4) ? { x: wL.x, y: wL.y } : null;
+    var wr = (wR && lmVis(wR) >= 0.4) ? { x: wR.x, y: wR.y } : null;
+    var noseOk = lmVis(nose) >= 0.4;
+    var ball = (sd.ball && Math.abs(sd.ball.t - t) <= 0.12) ? { x: sd.ball.x, y: sd.ball.y } : null;
+    var kv = (kneeVal != null && isFinite(kneeVal)) ? kneeVal : null;
+    var smp = {
+      t: Math.round(t * 1000) / 1000, knee: kv,
+      sh: { x: shX, y: shY }, hp: { x: hpX, y: hpY },
+      nose: noseOk ? { x: nose.x, y: nose.y } : null,
+      wl: wl, wr: wr, bodyH: bodyH, torso: torso, ball: ball
+    };
+    var arr = sd.dribSamples || (sd.dribSamples = []);
+    if (arr.length && t < arr[arr.length - 1].t - 0.02) {
+      /* 뒤로 탐색한 프레임: 기존 분석 샘플은 유지하고 새 샘플만 건너뛴다 */
+    } else if (arr.length && Math.abs(arr[arr.length - 1].t - t) < 0.0015) {
+      arr[arr.length - 1] = smp;
+    } else {
+      arr.push(smp);
+    }
+    if (arr.length > 3000) arr.splice(0, 1000);
+    if (wl) pushDribTrail(sd.dribTrailL || (sd.dribTrailL = []), wl.x, wl.y, t);
+    if (wr) pushDribTrail(sd.dribTrailR || (sd.dribTrailR = []), wr.x, wr.y, t);
+  }
+
+  function computeDribbleMetrics(sd) {
+    var out = {
+      n: 0, span: 0,
+      kneeNow: null, kneeMin: null, kneeMinAt: null, posturePct: null, postureTxt: '',
+      gazePct: null, gazeAt: null,
+      changeWidth: null, crossings: 0, changeAt: null, changeKind: null,
+      bounceRate: null, bounces: 0, lowBounceAt: null,
+      firstStepAt: null, firstStepSpeed: null,
+      vals: {}, top: []
+    };
     if (!sd || !sd.loaded) return out;
-    if (auto === undefined) { try { auto = computeAutoTiming(sd); } catch (e) { auto = null; } }
-    var c = sd.timing.catch, r = sd.timing.release;
-    var d = isFinite(sd.video.duration) ? sd.video.duration : 0;
-    function okT(v) { return v != null && isFinite(v) && v >= 0 && (d <= 0 || v <= d); }
-    // 1. 셋 볼 & 시선: 공 잡은 시점 → 최소 무릎 직전 → 자동 캐치 → 최소 팔꿈치 시점
-    if (okT(c)) out[0] = c;
-    else if (auto && okT(auto.catchT) && (!okT(sd.kneeMinAt) || auto.catchT <= sd.kneeMinAt)) out[0] = auto.catchT;
-    else if (okT(sd.kneeMinAt)) out[0] = Math.max(0, sd.kneeMinAt - 0.35);
-    else if (auto && okT(auto.catchT)) out[0] = auto.catchT;
-    else if (okT(sd.poseMinAt)) out[0] = sd.poseMinAt;
-    // 2. 무릎·엉덩이 굽히기: 가장 굽힌 순간
-    if (okT(sd.kneeMinAt)) out[1] = sd.kneeMinAt;
-    // 3. 셋포인트: 팔꿈치가 가장 접힌 순간
-    if (okT(sd.poseMinAt)) out[2] = sd.poseMinAt;
-    // 4. 릴리즈: 팔꿈치가 가장 펴진 순간 → 수동 릴리즈 → 자동 릴리즈
-    if (okT(sd.poseMaxAt)) out[3] = sd.poseMaxAt;
-    else if (okT(r) && (c == null || r >= c)) out[3] = r;
-    else if (auto && okT(auto.relT)) out[3] = auto.relT;
+    var arr = (sd.dribSamples || []).slice().sort(function (a, b) { return a.t - b.t; });
+    out.n = arr.length;
+    if (arr.length >= 2) out.span = Math.round((arr[arr.length - 1].t - arr[0].t) * 1000) / 1000;
+    out.kneeNow = (sd.kneeAngle != null && isFinite(sd.kneeAngle)) ? sd.kneeAngle : null;
+    if (out.kneeNow == null) {
+      for (var qn = arr.length - 1; qn >= 0; qn--) {
+        if (arr[qn].knee != null) { out.kneeNow = arr[qn].knee; break; }
+      }
+    }
+    if (plausibleMetric('kneeMin', sd.kneeMin)) {
+      out.kneeMin = sd.kneeMin;
+      out.kneeMinAt = okTimeVal(sd, sd.kneeMinAt) ? sd.kneeMinAt : null;
+      out.posturePct = clamp(Math.round((170 - out.kneeMin) / 60 * 100), 0, 100);
+      out.postureTxt = out.kneeMin <= 118 ? '낮게 잘 깔림' : (out.kneeMin <= 135 ? '좋은 어택 스탠스' : '조금 더 굽혀요');
+    }
+    if (arr.length < 3) return out;
+
+    var i, s;
+    /* 1) 시선(전방 응시) 추정: 코가 어깨선 위로 얼마나 올라와 있는지(몸통 길이 대비) */
+    var gSum = 0, gN = 0, bestGaze = null;
+    for (i = 0; i < arr.length; i++) {
+      s = arr[i];
+      if (!s.nose || !s.sh || !s.hp) continue;
+      var torso = s.hp.y - s.sh.y;
+      if (!(torso > 0.03)) continue;
+      var headUp = (s.sh.y - s.nose.y) / torso;
+      var g = clamp((headUp - 0.12) / (0.40 - 0.12), 0, 1);
+      gSum += g; gN++;
+      var kn = (s.knee != null) ? clamp((s.knee - 100) / 70, 0, 1) : 0.5;
+      var q = g - 0.25 * kn;   /* 앞을 보면서 자세가 낮은 순간을 고른다 */
+      if (!bestGaze || q > bestGaze.q) bestGaze = { q: q, t: s.t };
+    }
+    if (gN) {
+      out.gazePct = clamp(Math.round(100 * gSum / gN), 0, 100);
+      out.gazeAt = (bestGaze && okTimeVal(sd, bestGaze.t)) ? bestGaze.t : null;
+    }
+
+    /* 2) 좌우 체인지 폭(몸통 높이 대비) · 크로스오버(양 손목 위치가 좌우로 뒤바뀌는 순간) */
+    var xs = [], bhs = [], acts = [];
+    for (i = 0; i < arr.length; i++) {
+      s = arr[i];
+      if (s.wl) xs.push(s.wl.x);
+      if (s.wr) xs.push(s.wr.x);
+      if (s.ball) xs.push(s.ball.x);
+      if (s.bodyH > 0.05) bhs.push(s.bodyH);
+      var act = null;
+      if (s.wl && s.wr) act = (s.wl.y >= s.wr.y) ? s.wl : s.wr;   /* 더 낮은 손이 드리블하는 손 */
+      else act = s.wl || s.wr || null;
+      acts.push(act);
+    }
+    bhs.sort(function (a, b) { return a - b; });
+    var bh = bhs.length ? bhs[Math.floor(bhs.length / 2)] : 0;
+    if (xs.length >= 2 && bh > 0.05) {
+      out.changeWidth = Math.round(((Math.max.apply(null, xs) - Math.min.apply(null, xs)) / bh) * 100) / 100;
+    }
+    var ds = [];
+    for (i = 0; i < arr.length; i++) {
+      if (arr[i].wl && arr[i].wr) ds.push({ i: i, t: arr[i].t, d: arr[i].wr.x - arr[i].wl.x });
+    }
+    var bestCross = null, crossings = 0;
+    for (i = 1; i < ds.length; i++) {
+      if (ds[i].i - ds[i - 1].i > 3) continue;   /* 손목이 잠깐 끊긴 구간은 건너뜀 */
+      var da = ds[i - 1].d, db = ds[i].d;
+      if ((da < 0 && db > 0) || (da > 0 && db < 0)) {
+        crossings++;
+        var sw = 0;
+        for (var u = Math.max(0, i - 2); u <= Math.min(ds.length - 1, i + 2); u++) {
+          for (var v2 = u + 1; v2 <= Math.min(ds.length - 1, i + 2); v2++) sw = Math.max(sw, Math.abs(ds[v2].d - ds[u].d));
+        }
+        var ct = (ds[i - 1].t + ds[i].t) / 2;
+        if (!bestCross || sw > bestCross.sw) bestCross = { sw: sw, t: ct };
+      }
+    }
+    out.crossings = crossings;
+
+    /* 3) 리듬(바운스/초) · 가장 낮게 튕긴 순간: 드리블하는 손의 세로 움직임 피크 */
+    var peaks = 0, lowY = -Infinity, lowT = null;
+    for (i = 1; i < arr.length - 1; i++) {
+      var p0 = acts[i - 1], p1 = acts[i], p2 = acts[i + 1];
+      if (!p0 || !p1 || !p2) continue;
+      if (arr[i + 1].t - arr[i - 1].t > 1.2) continue;
+      var amp = p1.y - Math.min(p0.y, p2.y);
+      if (p1.y >= p0.y && p1.y > p2.y && amp >= 0.008) peaks++;
+      if (p1.y > lowY) { lowY = p1.y; lowT = arr[i].t; }
+    }
+    out.bounces = peaks;
+    if (out.span >= 0.5 && peaks > 0) out.bounceRate = Math.round((peaks / out.span) * 10) / 10;
+    out.lowBounceAt = (lowT != null && okTimeVal(sd, lowT)) ? lowT : null;
+
+    /* 4) 퍼스트 스텝: 골반(무게중심)의 가로 이동 속도가 가장 빠른 순간 */
+    var bestV = -1, bestFT = null;
+    for (i = 1; i < arr.length; i++) {
+      var j = -1;
+      for (var q2 = i - 1; q2 >= 0; q2--) {
+        if (arr[i].t - arr[q2].t >= 0.12) { j = q2; break; }
+      }
+      if (j < 0) continue;
+      var dt = arr[i].t - arr[j].t;
+      if (dt <= 0.02 || dt > 0.8) continue;
+      var sp = Math.abs(arr[i].hp.x - arr[j].hp.x) / (bh > 0.05 ? bh : 0.6) / dt;
+      if (sp > bestV) { bestV = sp; bestFT = arr[i].t; }
+    }
+    if (bestFT != null && okTimeVal(sd, bestFT)) {
+      out.firstStepSpeed = Math.round(bestV * 100) / 100;
+      out.firstStepAt = bestFT;
+    }
+
+    /* 핸드 체인지 시점: 좌우가 가장 크게 교차한 순간, 없으면 가장 낮게 튕긴 순간 */
+    if (bestCross && okTimeVal(sd, bestCross.t)) { out.changeAt = bestCross.t; out.changeKind = 'cross'; }
+    else if (out.lowBounceAt != null) { out.changeAt = out.lowBounceAt; out.changeKind = 'bounce'; }
+
+    if (out.kneeMin != null) out.vals.kneeMin = out.kneeMin;
+    if (out.changeWidth != null) out.vals.changeWidth = out.changeWidth;
+    if (out.bounceRate != null) out.vals.bounceRate = out.bounceRate;
+    if (out.gazePct != null) out.vals.gaze = out.gazePct;
+    var availN = 0;
+    DRIBBLE_METRICS.forEach(function (m) { if (out.vals[m.key] != null) availN++; });
+    if (availN >= 2) out.top = rankDribbleProfiles(out.vals);
     return out;
   }
 
-  function buildStepFeedback(sd, times, auto) {
-    var fb = [
-      '영상을 불러오면 공 잡는 장면을 찾아 알려줘요.',
-      '영상을 불러오면 가장 굽힌 무릎 각도를 알려줘요.',
-      '영상을 불러오면 셋포인트 팔꿈치 각도와 타점을 알려줘요.',
-      '영상을 불러오면 릴리즈 팔꿈치 각도와 발사각을 알려줘요.'
-    ];
-    var filled = [false, false, false, false];
-    if (!sd || !sd.loaded) return { fb: fb, filled: filled };
-    if (auto === undefined) { try { auto = computeAutoTiming(sd); } catch (e) { auto = null; } }
-    // 1. 셋 볼 & 시선
-    var c = sd.timing.catch;
-    if (c != null) {
-      fb[0] = '공 잡음 ' + fmt(c) + '. 잡는 순간 시선을 림에 고정했는지 확인해 보세요.';
-      filled[0] = true;
-    } else if (auto && auto.catchT != null && (sd.kneeMinAt == null || auto.catchT <= sd.kneeMinAt)) {
-      fb[0] = fmt(auto.catchT) + ' 무렵 팔꿈치가 접히며 셋 볼이 시작돼요. 시선은 림에 고정!';
-      filled[0] = true;
-    } else if (times[0] != null) {
-      fb[0] = fmt(times[0]) + ' 무렵, 무릎을 굽히기 전 셋 볼 자세예요. 시선은 림에 고정!';
-      filled[0] = true;
-    } else if (auto && auto.catchT != null) {
-      fb[0] = fmt(auto.catchT) + ' 무렵 팔꿈치가 접히며 셋 볼이 시작돼요. 시선은 림에 고정!';
-      filled[0] = true;
+  function rankDribbleProfiles(vals) {
+    var avail = [], wsum = 0;
+    DRIBBLE_METRICS.forEach(function (m) {
+      if (vals[m.key] != null) { avail.push(m); wsum += m.w; }
+    });
+    if (!avail.length || !wsum) return [];
+    var list = DRIBBLE_PROFILES.map(function (pr) {
+      var wf = 0, err = {};
+      avail.forEach(function (m) {
+        var f = rangeError(vals[m.key], pr[m.key], m.full);
+        err[m.key] = f;
+        wf += m.w * f;
+      });
+      var raw = wf / wsum;
+      var sim = clamp(Math.round(100 - 60 * raw), 45, 99);
+      return { profile: pr, sim: sim, raw: Math.round(raw * 10000) / 10000, err: err };
+    });
+    list.sort(function (a, b) { return (a.raw - b.raw) || (b.sim - a.sim) || a.profile.name.localeCompare(b.profile.name); });
+    return list;
+  }
+
+  function dribChipHTML(m, vals) {
+    var v = vals[m.key];
+    var on = v != null;
+    var txt = '–';
+    if (on) {
+      if (m.key === 'kneeMin') txt = Math.round(v) + '°';
+      else if (m.key === 'changeWidth') txt = v.toFixed(2);
+      else if (m.key === 'bounceRate') txt = v.toFixed(1) + '/초';
+      else txt = Math.round(v) + '%';
+    }
+    return '<div class="match-val' + (on ? '' : ' off') + '"><span class="match-val-label">' + m.label + '</span><span class="match-val-num">' + txt + '</span></div>';
+  }
+
+  function dribSameLine(pr, m, vals) {
+    var v = vals[m.key];
+    if (m.key === 'kneeMin') return '자세 낮춤 무릎 ' + Math.round(v) + '° — ' + pr.name + ' 기준 ' + rangeStr(pr.kneeMin, '°') + '와 비슷해요';
+    if (m.key === 'changeWidth') return '좌우 체인지 폭 ' + v.toFixed(2) + ' — ' + pr.name + ' 기준 ' + pr.changeWidth[0].toFixed(2) + '~' + pr.changeWidth[1].toFixed(2) + '와 비슷해요';
+    if (m.key === 'bounceRate') return '리듬 ' + v.toFixed(1) + '회/초 — ' + pr.name + ' 기준 ' + pr.bounceRate[0].toFixed(1) + '~' + pr.bounceRate[1].toFixed(1) + '회/초와 비슷해요';
+    return '전방 응시 추정 ' + Math.round(v) + '% — ' + pr.name + ' 기준 ' + rangeStr(pr.gaze, '%') + '와 비슷해요';
+  }
+
+  function dribDiffLine(pr, m, vals) {
+    var v = vals[m.key], rg = pr[m.key], g = rangeGap(rg, v), c = centerOf(rg), d = g.d;
+    if (m.key === 'kneeMin') {
+      if (g.dir > 0) return '무릎 ' + Math.round(v) + '°로 ' + pr.name + ' 기준 ' + rangeStr(rg, '°') + '보다 ' + Math.round(d) + '° 덜 굽혀져 있어요. 엉덩이를 더 뒤로 빼고 무게중심을 낮춰 보세요.';
+      if (g.dir < 0) return '무릎 ' + Math.round(v) + '°로 ' + pr.name + ' 기준 ' + rangeStr(rg, '°') + '보다 ' + Math.round(d) + '° 더 깊게 앉아요. 조금만 덜 굽혀도 충분해요.';
+      return '무릎 ' + Math.round(v) + '°로 ' + pr.name + ' 기준 ' + rangeStr(rg, '°') + ' 안이지만 중심 ' + Math.round(c) + '°에서 ' + Math.round(d) + '° 벗어나요.';
+    }
+    if (m.key === 'changeWidth') {
+      if (g.dir < 0) return '좌우 체인지 폭 ' + v.toFixed(2) + '로 ' + pr.name + ' 기준 ' + rg[0].toFixed(2) + '~' + rg[1].toFixed(2) + '보다 좁아요. 손을 좌우로 더 크게 움직여 보세요.';
+      if (g.dir > 0) return '좌우 체인지 폭 ' + v.toFixed(2) + '로 ' + pr.name + ' 기준 ' + rg[0].toFixed(2) + '~' + rg[1].toFixed(2) + '보다 넓어요. 공을 몸 가까이에 두고 폭을 조금 줄여 보세요.';
+      return '좌우 체인지 폭 ' + v.toFixed(2) + '로 ' + pr.name + ' 기준 안이지만 중심에서 조금 벗어나요.';
+    }
+    if (m.key === 'bounceRate') {
+      if (g.dir < 0) return '리듬 ' + v.toFixed(1) + '회/초로 ' + pr.name + ' 기준 ' + rg[0].toFixed(1) + '~' + rg[1].toFixed(1) + '회/초보다 느려요. 공을 더 빠르게 튕겨 보세요.';
+      if (g.dir > 0) return '리듬 ' + v.toFixed(1) + '회/초로 ' + pr.name + ' 기준 ' + rg[0].toFixed(1) + '~' + rg[1].toFixed(1) + '회/초보다 빨라요. 공을 조금 더 오래 잡아 리듬에 여유를 줘 보세요.';
+      return '리듬 ' + v.toFixed(1) + '회/초로 ' + pr.name + ' 기준 안이지만 중심에서 조금 벗어나요.';
+    }
+    if (g.dir < 0) return '전방 응시 추정 ' + Math.round(v) + '%로 ' + pr.name + ' 기준 ' + rangeStr(rg, '%') + '보다 낮아요. 공을 보지 말고 턱을 들고 앞을 보세요.';
+    if (g.dir > 0) return '전방 응시 추정 ' + Math.round(v) + '%로 ' + pr.name + ' 기준 ' + rangeStr(rg, '%') + '보다 높아요. 시선은 앞에 두되 공 리듬에 집중해 보세요.';
+    return '전방 응시 추정 ' + Math.round(v) + '%로 ' + pr.name + ' 기준 안이지만 중심에서 조금 벗어나요.';
+  }
+
+  function updateDribSummary(sd, loaded, dm, top) {
+    if (!$('sumDribKneeNow')) return;
+    var on = loaded && dm;
+    var kn = $('sumDribKneeNow'), ku = $('sumDribKneeUnit'), ks = $('sumDribKneeSub');
+    if (on && dm.kneeNow != null) { kn.textContent = Math.round(dm.kneeNow); ku.hidden = false; }
+    else { kn.textContent = '–'; ku.hidden = true; }
+    if (on && dm.kneeMin != null) ks.textContent = '최소 ' + Math.round(dm.kneeMin) + '° · 낮춤 ' + dm.posturePct + '%';
+    else ks.textContent = loaded ? '측정 중… (드리블 영상을 재생해 주세요)' : '최소 – · 영상을 재생하면 재요';
+    var gn = $('sumDribGazeNow'), gu = $('sumDribGazeUnit'), gs = $('sumDribGazeSub');
+    if (on && dm.gazePct != null) { gn.textContent = dm.gazePct; gu.hidden = false; }
+    else { gn.textContent = '–'; gu.hidden = true; }
+    if (on && dm.gazePct != null) {
+      gs.textContent = '전방 응시' + (dm.changeWidth != null ? ' · 체인지 폭 ' + dm.changeWidth.toFixed(2) : '');
     } else {
-      fb[0] = '아직 셋 볼 장면을 못 찾았어요. 영상을 재생해 보세요.';
+      gs.textContent = '전방 응시 – · 좌우 폭 –';
     }
-    // 2. 무릎·엉덩이 굽히기 (이상적 115~135°)
-    if (sd.kneeMin != null) {
-      var k = Math.round(sd.kneeMin);
-      if (k > STEP_KNEE_HI) fb[1] = '무릎을 ' + k + '°까지만 굽혔어요. 조금 더 굽혀 힘을 모아보세요 (이상적 115~135°).';
-      else if (k < STEP_KNEE_LO) fb[1] = '무릎을 ' + k + '°까지 깊게 굽혔어요. 115~135° 정도로 조금만 덜 굽혀도 충분해요.';
-      else fb[1] = '무릎을 ' + k + '°까지 잘 굽혔어요. 이상적 범위(115~135°) 안이라 하체 힘을 잘 모았어요.';
-      filled[1] = true;
-    } else fb[1] = '아직 무릎 각도를 못 쟀어요. 영상을 재생해 보세요.';
-    // 3. 셋포인트 올리기 (이상적 팔꿈치 82~100° + 타점)
-    if (sd.poseMin != null) {
-      var e = Math.round(sd.poseMin);
-      var t3;
-      if (e > 104) t3 = '팔꿈치를 ' + e + '°로 접어 셋포인트를 잡았어요. 조금 더 접어 공을 이마 위로 올려 보세요.';
-      else if (e < STEP_ELBOW_LO) t3 = '팔꿈치를 ' + e + '°로 깊게 접었어요. 공을 이마 앞에 가볍게 두는 느낌으로 조금 풀어 보세요.';
-      else t3 = '팔꿈치를 ' + e + '°로 접어 셋포인트를 잘 잡았어요 (이상적 82~100°).';
-      if (sd.releaseHeightScore != null) {
-        var cat = heightCatFromScore(sd.releaseHeightScore);
-        if (cat === 'high') t3 += ' 타점은 머리 위예요.';
-        else if (cat === 'forehead') t3 += ' 타점은 이마 앞이에요.';
-        else t3 += ' 타점이 턱·눈높이로 낮아요. 공을 이마 위로 좀 더 높여 보세요.';
+    var nm = $('sumDribName'), pc = $('sumDribPct'), sb = $('sumDribSub');
+    if (top && top.length) {
+      nm.textContent = top[0].profile.name;
+      pc.textContent = top[0].sim + '%';
+      sb.textContent = '유사 · 탭해서 TOP 3 보기';
+    } else {
+      nm.textContent = '–';
+      pc.textContent = '–';
+      sb.textContent = loaded ? '측정 중… (드리블 영상을 재생해 주세요)' : '영상을 재생하면 찾아줘요';
+    }
+  }
+
+  function updateDribbleHud(force) {
+    if (!$('dribHud')) return;
+    var sd = S[state.active];
+    var loaded = !!(sd && sd.loaded);
+    var dm = loaded ? computeDribbleMetrics(sd) : computeDribbleMetrics(null);
+    var vals = dm.vals || {};
+    var avail = [], missing = [];
+    DRIBBLE_METRICS.forEach(function (m) {
+      if (vals[m.key] != null) avail.push(m); else missing.push(m);
+    });
+    var count = avail.length, total = DRIBBLE_METRICS.length;
+    var top = dm.top ? dm.top.slice(0, 3) : [];
+    updateDribSummary(sd, loaded, dm, top);
+    var hasPin = false;
+    for (var i = 0; i < top.length; i++) if (top[i].profile.id === DRIB.pinId) hasPin = true;
+    if (!hasPin) DRIB.pinId = null;
+    var sig = JSON.stringify({
+      k: state.active, ld: loaded, pin: DRIB.pinId, m: state.mode,
+      v: DRIBBLE_METRICS.map(function (m) { return vals[m.key] == null ? null : Math.round(vals[m.key] * 100) / 100; }),
+      top: top.map(function (t) { return t.profile.id + ':' + t.sim; })
+    });
+    if (!force && sig === DRIB.lastSig) return;
+    DRIB.lastSig = sig;
+    DRIB.top = top;
+    DRIB.vals = vals;
+    DRIB.dm = dm;
+    var valsHTML = '';
+    DRIBBLE_METRICS.forEach(function (m) { valsHTML += dribChipHTML(m, vals); });
+    $('dribVals').innerHTML = valsHTML;
+    var meta = '반영된 지표 ' + count + '/' + total + '개';
+    if (count) meta += ' (' + avail.map(function (m) { return m.label; }).join('·') + ')';
+    $('dribMeta').textContent = meta;
+    var hintEl = $('dribHint');
+    if (loaded && count < total) {
+      hintEl.textContent = missing.map(function (m) { return m.label; }).join('·') + '을 재면 더 정확해져요';
+      hintEl.hidden = false;
+    } else {
+      hintEl.hidden = true;
+    }
+    $('dribSub').textContent = state.active + ' 영상 · ' + (!loaded ? '영상 불러오기 전' : (top.length ? '실시간 자동 갱신' : '측정 대기'));
+    var body = $('dribBody'), empty = $('dribEmpty');
+    if (!top.length) {
+      body.hidden = true;
+      empty.hidden = false;
+      if (!loaded) empty.textContent = '드리블 영상을 재생하면 자세 높이(무릎)·좌우 체인지 폭·리듬(바운스/초)·시선으로 가드 6명의 드리블 스타일과 비교해요.';
+      else empty.textContent = '아직 측정된 드리블 지표가 ' + count + '/' + total + '개예요. 영상을 재생해 여러 동작이 잡히면 가장 닮은 드리블 스타일을 찾아줘요.';
+      return;
+    }
+    body.hidden = false;
+    empty.hidden = true;
+    var selIdx = 0, sel = top[0];
+    if (DRIB.pinId) {
+      for (var s = 0; s < top.length; s++) {
+        if (top[s].profile.id === DRIB.pinId) { sel = top[s]; selIdx = s; break; }
       }
-      fb[2] = t3;
-      filled[2] = true;
-    } else fb[2] = '아직 셋포인트 팔꿈치 각도를 못 쟀어요. 영상을 재생해 보세요.';
-    // 4. 릴리즈 & 팔로우스루 (팔꿈치 폄 + 릴리즈 시간 + 발사각)
-    var parts = [];
-    if (sd.poseMax != null) {
-      var m = Math.round(sd.poseMax);
-      if (m < STEP_ELBOW_MAX_OK) parts.push('팔꿈치를 ' + m + '°까지 폈어요. 팔을 끝까지 더 펴 팔로우스루를 마무리해요.');
-      else parts.push('팔꿈치를 ' + m + '°까지 쫙 폈어요. 팔로우스루가 깔끔해요.');
     }
-    var rel = null;
-    if (sd.timing.catch != null && sd.timing.release != null && sd.timing.release >= sd.timing.catch) rel = sd.timing.release - sd.timing.catch;
-    else if (auto) rel = auto.dur;
-    if (rel != null && isFinite(rel)) {
-      var rv = rel.toFixed(2) + '초';
-      if (rel > 0.6) parts.push('릴리즈는 ' + rv + '로 느린 편이에요. 조금 더 빠르게 올려 보세요.');
-      else if (rel < 0.3) parts.push('릴리즈는 ' + rv + '로 빠르게 채는 원모션이에요.');
-      else parts.push('릴리즈는 ' + rv + '로 안정적이에요.');
+    var pr = sel.profile;
+    $('dribRank').textContent = (selIdx + 1) + '위';
+    $('dribName').textContent = pr.name;
+    $('dribNameEn').textContent = pr.en;
+    $('dribTag').textContent = pr.tag;
+    $('dribPct').textContent = sel.sim;
+    $('dribSummary').textContent = pr.summary;
+    var errs = avail.map(function (m) { return { m: m, f: sel.err[m.key] }; });
+    var same = errs.filter(function (e) { return e.f <= 0.3; }).sort(function (a, b) { return a.f - b.f; });
+    var diffs = errs.filter(function (e) { return e.f > 0.3; }).sort(function (a, b) { return b.f - a.f; });
+    if (!same.length) same = errs.slice().sort(function (a, b) { return a.f - b.f; }).slice(0, 1);
+    if (!diffs.length) diffs = errs.slice().sort(function (a, b) { return b.f - a.f; }).slice(0, 1);
+    same = same.slice(0, 2);
+    diffs = diffs.slice(0, 2);
+    var sameHTML = '';
+    same.forEach(function (e) { sameHTML += '<li>' + dribSameLine(pr, e.m, vals) + '</li>'; });
+    $('dribSame').innerHTML = sameHTML;
+    var diffHTML = '';
+    diffs.forEach(function (e) { diffHTML += '<li>' + dribDiffLine(pr, e.m, vals) + '</li>'; });
+    $('dribDiff').innerHTML = diffHTML;
+    var topHTML = '';
+    top.forEach(function (t, idx) {
+      var act = t.profile.id === sel.profile.id;
+      topHTML += '<button type="button" class="match-rank-btn' + (act ? ' active' : '') + '" data-id="' + t.profile.id + '" data-rank="' + (idx + 1) + '" aria-pressed="' + (act ? 'true' : 'false') + '">' +
+        '<span class="mr-no">' + (idx + 1) + '</span>' +
+        '<span class="mr-main"><span class="mr-name">' + t.profile.name + '</span><span class="mr-bar"><i style="width:' + t.sim + '%"></i></span></span>' +
+        '<span class="mr-pct">' + t.sim + '%</span>' +
+        '</button>';
+    });
+    $('dribTop3').innerHTML = topHTML;
+  }
+
+  /* ────────────── 슛 스타일 자동 판별 (원모션 / 투모션) ────────────── */
+  function shotReleaseTime(sd, auto) {
+    if (!sd) return null;
+    if (okTimeVal(sd, sd.poseMaxAt)) return sd.poseMaxAt;
+    var c = sd.timing ? sd.timing.catch : null, r = sd.timing ? sd.timing.release : null;
+    if (r != null && (c == null || r >= c) && okTimeVal(sd, r)) return r;
+    if (auto && okTimeVal(sd, auto.relT)) return auto.relT;
+    return null;
+  }
+
+  function detectShotStyle(sd, vals, top) {
+    var out = { style: 'two', score: 0, gap: null, cat: null, relTime: null, reasons: [] };
+    if (!sd || !sd.loaded) return out;
+    if (!vals) { try { vals = collectShotMetrics(sd); } catch (e) { vals = { src: {} }; } }
+    var auto = null; try { auto = computeAutoTiming(sd); } catch (e) { auto = null; }
+    var score = 0;
+    var cat = vals.releaseHeightCat || (sd.releaseHeightScore != null ? heightCatFromScore(sd.releaseHeightScore) : null);
+    out.cat = cat || null;
+    if (cat === 'high') { score += 2.0; out.reasons.push('타점 머리 위'); }
+    else if (cat === 'forehead') { score -= 1.0; out.reasons.push('타점 이마 앞'); }
+    else if (cat === 'low') { score -= 2.0; out.reasons.push('타점 턱·눈높이'); }
+    var relT = shotReleaseTime(sd, auto);
+    out.relTime = relT;
+    if (relT != null && sd.kneeMinAt != null && relT >= sd.kneeMinAt) {
+      var gap = relT - sd.kneeMinAt;
+      out.gap = Math.round(gap * 100) / 100;
+      if (gap <= 0.24) { score -= 1.6; out.reasons.push('무릎→릴리즈 ' + gap.toFixed(2) + '초(짧음)'); }
+      else if (gap <= 0.38) { score -= 0.6; out.reasons.push('무릎→릴리즈 ' + gap.toFixed(2) + '초'); }
+      else if (gap >= 0.50) { score += 1.4; out.reasons.push('무릎→릴리즈 ' + gap.toFixed(2) + '초(여유)'); }
+      else if (gap >= 0.42) { score += 0.6; out.reasons.push('무릎→릴리즈 ' + gap.toFixed(2) + '초'); }
+      else out.reasons.push('무릎→릴리즈 ' + gap.toFixed(2) + '초(중간)');
     }
-    var man = launchShapeAngle(sd);
-    var la = man != null ? man : (sd.ballAngle != null ? sd.ballAngle : null);
-    if (la != null) {
-      var lv = Math.round(la);
-      if (la < 44) parts.push('발사각 ' + lv + '°로 아치가 낮아요. 조금 더 높여 보세요.');
-      else if (la > 58) parts.push('발사각 ' + lv + '°로 아치가 높아요. 조금 더 곧게 던져도 좋아요.');
-      else parts.push('발사각 ' + lv + '°로 좋은 아치예요.');
+    var rt = vals.releaseTime;
+    if (rt != null) {
+      if (rt <= 0.42) { score -= 1.0; out.reasons.push('릴리즈 ' + rt.toFixed(2) + '초(빠름)'); }
+      else if (rt >= 0.55) { score += 1.0; out.reasons.push('릴리즈 ' + rt.toFixed(2) + '초(여유)'); }
     }
-    if (parts.length) { fb[3] = parts.join(' '); filled[3] = true; }
-    else fb[3] = '아직 릴리즈 장면을 못 찾았어요. 영상을 재생해 보세요.';
-    return { fb: fb, filled: filled };
+    var pl = (top && top.length) ? top[0].player : null;
+    if (pl) {
+      if (pl.motion === 'one') { score -= 1.2; out.reasons.push('1위 ' + pl.name + ' 원모션'); }
+      else { score += 1.2; out.reasons.push('1위 ' + pl.name + ' 투모션'); }
+    }
+    out.score = Math.round(score * 100) / 100;
+    out.style = score < 0 ? 'one' : 'two';
+    return out;
+  }
+
+  function pickStyleRange(pl, effective, key) {
+    if (pl && pl.motion === effective && pl[key]) return pl[key];
+    return STYLE_DEF[effective][key];
+  }
+
+  function shotCatchTime(sd, auto) {
+    if (!sd || !sd.loaded) return null;
+    var c = sd.timing ? sd.timing.catch : null;
+    if (okTimeVal(sd, c)) return c;
+    if (auto && okTimeVal(sd, auto.catchT) && (!okTimeVal(sd, sd.kneeMinAt) || auto.catchT <= sd.kneeMinAt)) return auto.catchT;
+    if (okTimeVal(sd, sd.kneeMinAt)) return Math.max(0, sd.kneeMinAt - 0.35);
+    if (auto && okTimeVal(sd, auto.catchT)) return auto.catchT;
+    if (okTimeVal(sd, sd.poseMinAt)) return sd.poseMinAt;
+    return null;
+  }
+
+  function shotRelValue(sd, auto) {
+    var c = sd.timing ? sd.timing.catch : null, r = sd.timing ? sd.timing.release : null;
+    if (c != null && r != null && r >= c) return r - c;
+    if (auto && auto.dur != null && isFinite(auto.dur)) return auto.dur;
+    return null;
+  }
+
+  function shotRelIsAuto(sd) {
+    var c = sd.timing ? sd.timing.catch : null, r = sd.timing ? sd.timing.release : null;
+    return !(c != null && r != null && r >= c);
+  }
+
+  /* ── 피드백 문장 (기준 범위는 1위 매칭 선수 또는 판별 스타일의 범위) ── */
+  function kneeLine(k, rg, srcTxt) {
+    var g = rangeGap(rg, k), c = Math.round(centerOf(rg)), d = Math.round(g.d), kv = Math.round(k);
+    if (g.dir > 0) return '무릎을 ' + kv + '°까지만 굽혔어요 — ' + srcTxt + ' ' + rg[0] + '~' + rg[1] + '°보다 ' + d + '° 덜 앉았어요. 조금 더 굽혀 힘을 모아보세요.';
+    if (g.dir < 0) return '무릎을 ' + kv + '°까지 깊게 굽혔어요 — ' + srcTxt + ' ' + rg[0] + '~' + rg[1] + '°보다 ' + d + '° 더 깊어요. 조금만 덜 굽혀도 충분해요.';
+    return '무릎을 ' + kv + '°까지 잘 굽혔어요 — ' + srcTxt + ' ' + rg[0] + '~' + rg[1] + '° 안이라 하체 힘을 잘 모았어요.';
+  }
+
+  function elbowMinLine(e, rg, srcTxt) {
+    var g = rangeGap(rg, e), c = Math.round(centerOf(rg)), d = Math.round(g.d), ev = Math.round(e);
+    if (g.dir > 0) return '팔꿈치를 ' + ev + '°로 접어 셋포인트를 잡았어요 — ' + srcTxt + ' ' + rg[0] + '~' + rg[1] + '°보다 ' + d + '° 덜 접혀요. 공을 조금 더 접어 힘을 모아 보세요.';
+    if (g.dir < 0) return '팔꿈치를 ' + ev + '°로 깊게 접었어요 — ' + srcTxt + ' ' + rg[0] + '~' + rg[1] + '°보다 ' + d + '° 더 접혀요. 셋포인트를 조금 풀어 팔꿈치를 ' + c + '° 근처로 맞춰 보세요.';
+    return '팔꿈치를 ' + ev + '°로 접어 셋포인트를 잘 잡았어요 — ' + srcTxt + ' ' + rg[0] + '~' + rg[1] + '° 안이에요.';
+  }
+
+  function elbowMaxLine(m, rg, srcTxt) {
+    var g = rangeGap(rg, m), d = Math.round(g.d), mv = Math.round(m);
+    if (g.dir < 0) return '팔꿈치를 ' + mv + '°까지 폈어요 — ' + srcTxt + ' ' + rg[0] + '~' + rg[1] + '°보다 ' + d + '° 덜 펴진 채 놓아요. 팔을 끝까지 펴 팔로우스루를 마무리해요.';
+    if (g.dir > 0) return '팔꿈치를 ' + mv + '°까지 폈어요 — ' + srcTxt + ' ' + rg[0] + '~' + rg[1] + '°보다 ' + d + '° 더 펴져요. 살짝 힘을 빼고 부드럽게 마무리해 보세요.';
+    return '팔꿈치를 ' + mv + '°까지 쫙 폈어요 — ' + srcTxt + ' ' + rg[0] + '~' + rg[1] + '° 안으로 팔로우스루가 깔끔해요.';
+  }
+
+  function releaseTimeLine(rel, rg, style, srcTxt, autoTail) {
+    var g = rangeGap(rg, rel), d = g.d.toFixed(2), v = rel.toFixed(2) + '초';
+    var base = '릴리즈 ' + v + ' — ' + srcTxt + ' ' + rg[0].toFixed(2) + '~' + rg[1].toFixed(2) + '초';
+    if (g.dir === 0) return base + ' 안이에요' + autoTail + '. ' + (style === 'one' ? '짧고 빠른 원모션 릴리즈가 좋아요.' : '안정적인 투모션 릴리즈예요.');
+    if (g.dir > 0) return base + '보다 ' + d + '초 느려요' + autoTail + '. ' + (style === 'one' ? '무릎을 펴는 반동을 그대로 이어 공을 더 빠르게 올려 보세요.' : '셋포인트에서 공을 조금 더 빠르게 올려 보세요.');
+    return base + '보다 ' + d + '초 빨라요' + autoTail + '. 조금 여유를 두고 팔로우스루까지 마무리해 보세요.';
+  }
+
+  function heightCatLine(cat, style) {
+    if (cat === 'high') return style === 'one' ? '타점은 머리 위예요 — 원모션이라면 공을 이마 앞에서 조금 더 일찍 놓아 하체 반동과 붙여 보세요.' : '타점은 머리 위예요 — 공중에서 셋포인트를 잠시 분리해 두고 놓는 투모션이 자연스러워요.';
+    if (cat === 'forehead') return style === 'one' ? '타점은 이마 앞이에요 — 무릎 반동을 그대로 이어 빠르게 놓는 원모션에 잘 맞아요.' : '타점은 이마 앞이에요 — 투모션이라면 공을 머리 위로 조금 더 높여 보세요.';
+    return style === 'one' ? '타점이 턱·눈높이로 낮아요 — 빠른 원모션에서는 자연스럽지만 공을 이마 위로 조금만 높여도 안정돼요.' : '타점이 턱·눈높이로 낮아요 — 공을 머리 위로 좀 더 높여 보세요.';
+  }
+
+  /* 실제 영상에서 나온 타임스탬프 순서대로 단계를 정렬하고 1..N 번호를 다시 매긴다 */
+  function sortStepsByTime(steps) {
+    var idx = [];
+    for (var i = 0; i < steps.length; i++) if (steps[i].t != null) idx.push(i);
+    var sorted = idx.slice().sort(function (a, b) { return steps[a].t - steps[b].t; });
+    var copy = steps.slice();
+    for (var k = 0; k < idx.length; k++) steps[idx[k]] = copy[sorted[k]];
+    for (var j = 0; j < steps.length; j++) steps[j].no = j + 1;
+    return steps;
+  }
+
+  function buildShotSteps(sd) {
+    var loaded = !!(sd && sd.loaded);
+    var auto = null;
+    if (loaded) { try { auto = computeAutoTiming(sd); } catch (e) { auto = null; } }
+    var vals = loaded ? collectShotMetrics(sd) : { src: {} };
+    var cnt = 0;
+    MATCH_METRICS.forEach(function (m) { if (vals[m.key] != null) cnt++; });
+    var top = (loaded && cnt >= 2) ? rankMatches(vals).slice(0, 3) : [];
+    var detected = (sd && sd.styleLock) ? sd.styleLock : detectShotStyle(sd, vals, top);
+    var effective = state.styleMode === 'auto' ? detected.style : state.styleMode;
+    var pl = (top && top.length) ? top[0].player : null;
+    var plSrc = (pl && pl.motion === effective) ? pl : null;
+    var srcTxt = plSrc ? (plSrc.name + ' 기준') : '이 스타일 기준';
+    var rk = pickStyleRange(plSrc, effective, 'knee');
+    var rem = pickStyleRange(plSrc, effective, 'elbowMin');
+    var rmx = pickStyleRange(plSrc, effective, 'elbowMax');
+    var rrt = effective === 'one' ? (plSrc ? plSrc.releaseTime : STYLE_DEF.one.releaseTime) : pickStyleRange(plSrc, effective, 'releaseTime');
+    var rla = pickStyleRange(plSrc, effective, 'launchAngle');
+    var title = !loaded ? '4단계 슛폼 정리' : ((effective === 'one' ? '3단계 원모션 슛폼 정리' : '4단계 투모션 슛폼 정리') + (state.styleMode === 'auto' ? '' : ' (직접 선택)'));
+    var autoLabel = STYLE_LABEL[detected.style], effLabel = STYLE_LABEL[effective];
+    var badge;
+    if (!loaded) badge = '영상을 재생하면 원모션·투모션을 자동으로 판별해요';
+    else {
+      var why = [];
+      if (detected.cat) why.push(HEIGHT_META[detected.cat].short + ' 타점');
+      if (detected.gap != null) why.push('무릎→릴리즈 ' + detected.gap.toFixed(2) + '초');
+      badge = state.styleMode === 'auto' ? ('자동 판별 · ' + autoLabel + (why.length ? ' (' + why.join(' · ') + ')' : '')) : (effLabel + ' 기준으로 보는 중 · 자동 판별은 ' + autoLabel);
+    }
+
+    var catchT = loaded ? shotCatchTime(sd, auto) : null;
+    var relT = loaded ? shotReleaseTime(sd, auto) : null;
+    var relVal = loaded ? shotRelValue(sd, auto) : null;
+    var relAuto = shotRelIsAuto(sd);
+    var cat = vals.releaseHeightCat || (sd && sd.releaseHeightScore != null ? heightCatFromScore(sd.releaseHeightScore) : null);
+    var la = null;
+    if (loaded) {
+      var man = launchShapeAngle(sd);
+      la = man != null ? man : (sd.ballAngle != null ? sd.ballAngle : null);
+    }
+    var steps = [];
+    var c = sd && sd.timing ? sd.timing.catch : null;
+
+    function catchStep(styleOne, en) {
+      var fb, filled = false;
+      if (!loaded) fb = '영상을 불러오면 공 잡는 장면을 찾아 알려줘요.';
+      else if (c != null) { fb = '공 잡음 ' + fmt(c) + '. 잡는 순간 시선을 림에 고정' + (styleOne ? '하고 무릎과 공을 동시에 준비해요 — 원모션 리듬은 여기서 시작돼요.' : '하고 셋 자세를 만들어요.'); filled = true; }
+      else if (auto && auto.catchT != null && (sd.kneeMinAt == null || auto.catchT <= sd.kneeMinAt)) { fb = fmt(auto.catchT) + ' 무렵 팔꿈치가 접히며 셋 볼이 시작돼요. 시선은 림에 고정!'; filled = true; }
+      else if (catchT != null) { fb = fmt(catchT) + ' 무렵, ' + (styleOne ? '무릎과 공을 함께 준비하는 셋 볼 자세예요. 시선은 림에 고정!' : '무릎을 굽히기 전 셋 볼 자세예요. 시선은 림에 고정!'); filled = true; }
+      else if (auto && auto.catchT != null) { fb = fmt(auto.catchT) + ' 무렵 팔꿈치가 접히며 셋 볼이 시작돼요. 시선은 림에 고정!'; filled = true; }
+      else fb = '아직 셋 볼 장면을 못 찾았어요. 영상을 재생해 보세요.';
+      return { name: styleOne ? '셋 볼 & 리듬 잡기' : '셋 볼 & 시선', en: en, doTxt: styleOne
+          ? '공을 잡으며 시선을 림에 고정하고, 무릎 굽힘과 셋 볼을 동시에 준비해요. (' + srcTxt + ' 무릎 ' + rangeStr(rk, '°') + ' · 팔꿈치 ' + rangeStr(rem, '°') + ')'
+          : '공을 잡는 순간 시선을 림에 고정하고, 손목을 꺾어 공을 가슴~이마 앞에 준비해요.',
+        fb: fb, filled: filled, t: catchT };
+    }
+
+    if (effective === 'one') {
+      /* 1) 셋 볼 & 리듬 잡기 */
+      steps.push(catchStep(true, 'Catch & Rhythm'));
+      /* 2) 하체-상체 원모션 연결 */
+      /* 원모션 연결 시점: 무릎 최소·팔꿈치 최소 중 더 이른 순간(하체 반동이 상체로 넘어가는 시작) */
+      var t2 = (okTimeVal(sd, sd.kneeMinAt) && okTimeVal(sd, sd.poseMinAt)) ? Math.min(sd.kneeMinAt, sd.poseMinAt) : (okTimeVal(sd, sd.kneeMinAt) ? sd.kneeMinAt : (okTimeVal(sd, sd.poseMinAt) ? sd.poseMinAt : null));
+      var fb2, filled2 = false;
+      if (!loaded) fb2 = '영상을 불러오면 무릎 각도와 셋포인트 팔꿈치 각도를 알려줘요.';
+      else {
+        var parts2 = [];
+        if (sd.kneeMin != null && isFinite(sd.kneeMin)) { parts2.push(kneeLine(sd.kneeMin, rk, srcTxt)); filled2 = true; }
+        if (sd.poseMin != null && isFinite(sd.poseMin)) { parts2.push(elbowMinLine(sd.poseMin, rem, srcTxt)); filled2 = true; }
+        if (filled2) {
+          var gapTxt = '';
+          if (relT != null && sd.kneeMinAt != null && relT >= sd.kneeMinAt) {
+            var gp = relT - sd.kneeMinAt;
+            gapTxt = gp <= 0.38 ? ' 무릎을 굽힌 뒤 ' + gp.toFixed(2) + '초 만에 릴리즈까지 이어져 끊김 없는 원모션이에요.' : ' 무릎을 굽힌 뒤 릴리즈까지 ' + gp.toFixed(2) + '초로 조금 여유가 있어요. 무릎 반동과 공 올리기를 더 붙여 보세요.';
+          }
+          if (cat) gapTxt += ' ' + heightCatLine(cat, 'one');
+          fb2 = parts2.join(' ') + gapTxt;
+        } else fb2 = '아직 무릎·셋포인트 각도를 못 쟀어요. 영상을 재생해 보세요.';
+      }
+      steps.push({
+        name: '하체-상체 원모션 연결', en: 'One-Motion Link',
+        doTxt: '무릎을 펴는 반동 그대로 공을 이마 앞으로 끌어올려요 — 멈추지 않고 한 번에 연결! (' + srcTxt + ' 무릎 ' + rangeStr(rk, '°') + ' · 팔꿈치 ' + rangeStr(rem, '°') + ')',
+        fb: fb2, filled: filled2, t: t2
+      });
+      /* 3) 빠른 릴리즈 & 팔로우스루 */
+      var parts3 = [], filled3 = false;
+      if (loaded) {
+        if (sd.poseMax != null && isFinite(sd.poseMax)) { parts3.push(elbowMaxLine(sd.poseMax, rmx, srcTxt)); filled3 = true; }
+        if (relVal != null && isFinite(relVal)) {
+          parts3.push(releaseTimeLine(relVal, rrt, 'one', srcTxt, relAuto ? ' (자동 참고값)' : ''));
+          filled3 = true;
+        }
+        if (la != null) {
+          var lv = Math.round(la);
+          var lg = rangeGap(rla, la);
+          if (lg.dir < 0) parts3.push('발사각 ' + lv + '°로 ' + srcTxt + ' ' + rangeStr(rla, '°') + '보다 낮아요. 조금 더 높여 보세요.');
+          else if (lg.dir > 0) parts3.push('발사각 ' + lv + '°로 ' + srcTxt + ' 기준보다 높아요. 조금 더 곧게 던져도 좋아요.');
+          else parts3.push('발사각 ' + lv + '°로 좋은 아치예요.');
+        }
+      }
+      var fb3 = !loaded ? '영상을 불러오면 릴리즈 팔꿈치 각도와 릴리즈 시간을 알려줘요.' : (parts3.length ? parts3.join(' ') : '아직 릴리즈 장면을 못 찾았어요. 영상을 재생해 보세요.');
+      steps.push({
+        name: '빠른 릴리즈 & 팔로우스루', en: 'Quick Release',
+        doTxt: '짧고 빠른 릴리즈로 손목을 스냅하고 손끝이 림을 향하게 마무리해요. (' + srcTxt + ' 릴리즈 ' + rangeStr(rrt, '초') + ' · 팔꿈치 ' + rmx[0] + '° 이상)',
+        fb: fb3, filled: filled3, t: relT
+      });
+    } else {
+      /* 1) 셋 볼 & 시선 */
+      steps.push(catchStep(false, 'Catch & Set'));
+      /* 2) 깊은 하체 로드 (무릎 굽히기) */
+      var fbLoad, filledLoad = false;
+      var kneeT = okTimeVal(sd, sd.kneeMinAt) ? sd.kneeMinAt : null;
+      if (!loaded) fbLoad = '영상을 불러오면 가장 굽힌 무릎 각도를 알려줘요.';
+      else if (sd.kneeMin != null && isFinite(sd.kneeMin)) { fbLoad = kneeLine(sd.kneeMin, rk, srcTxt); filledLoad = true; }
+      else fbLoad = '아직 무릎 각도를 못 쟀어요. 영상을 재생해 보세요.';
+      steps.push({
+        name: '깊은 하체 로드 (무릎 굽히기)', en: 'Deep Load',
+        doTxt: '엉덩이를 뒤로 빼며 무릎을 깊게 굽혀 하체에 힘을 모아요. (' + srcTxt + ' 무릎 ' + rangeStr(rk, '°') + ')',
+        fb: fbLoad, filled: filledLoad, t: kneeT
+      });
+      /* 3) 공중 셋포인트 분리 */
+      var fbSet, filledSet = false;
+      var setT = okTimeVal(sd, sd.poseMinAt) ? sd.poseMinAt : null;
+      if (!loaded) fbSet = '영상을 불러오면 셋포인트 팔꿈치 각도와 타점을 알려줘요.';
+      else {
+        var partsS = [];
+        if (sd.poseMin != null && isFinite(sd.poseMin)) { partsS.push(elbowMinLine(sd.poseMin, rem, srcTxt)); filledSet = true; }
+        if (cat) partsS.push(heightCatLine(cat, 'two'));
+        if (partsS.length) fbSet = partsS.join(' ');
+        else fbSet = '아직 셋포인트 팔꿈치 각도를 못 쟀어요. 영상을 재생해 보세요.';
+      }
+      steps.push({
+        name: '공중 셋포인트 분리', en: 'Set Point',
+        doTxt: '공을 머리 위 높은 타점에 잠시 분리해 두고 팔꿈치를 접어 슛 각을 잡아요. (' + srcTxt + ' 팔꿈치 ' + rangeStr(rem, '°') + ')',
+        fb: fbSet, filled: filledSet, t: setT
+      });
+      /* 4) 정점 릴리즈 & 팔로우스루 */
+      var parts4 = [], filled4 = false;
+      if (loaded) {
+        if (sd.poseMax != null && isFinite(sd.poseMax)) { parts4.push(elbowMaxLine(sd.poseMax, rmx, srcTxt)); filled4 = true; }
+        if (relVal != null && isFinite(relVal)) {
+          parts4.push(releaseTimeLine(relVal, rrt, 'two', srcTxt, relAuto ? ' (자동 참고값)' : ''));
+          filled4 = true;
+        }
+        if (la != null) {
+          var lv2 = Math.round(la);
+          var lg2 = rangeGap(rla, la);
+          if (lg2.dir < 0) parts4.push('발사각 ' + lv2 + '°로 ' + srcTxt + ' ' + rangeStr(rla, '°') + '보다 낮아요. 조금 더 높여 보세요.');
+          else if (lg2.dir > 0) parts4.push('발사각 ' + lv2 + '°로 ' + srcTxt + ' 기준보다 높아요. 조금 더 곧게 던져도 좋아요.');
+          else parts4.push('발사각 ' + lv2 + '°로 좋은 아치예요.');
+        }
+      }
+      var fb4 = !loaded ? '영상을 불러오면 릴리즈 팔꿈치 각도와 발사각을 알려줘요.' : (parts4.length ? parts4.join(' ') : '아직 릴리즈 장면을 못 찾았어요. 영상을 재생해 보세요.');
+      steps.push({
+        name: '정점 릴리즈 & 팔로우스루', en: 'Apex Release',
+        doTxt: '점프 정점에서 팔을 쭉 펴고 손목을 스냅해 머리 위 타점 그대로 마무리해요. (' + srcTxt + ' 릴리즈 ' + rangeStr(rrt, '초') + ' · 팔꿈치 ' + rmx[0] + '° 이상)',
+        fb: fb4, filled: filled4, t: relT
+      });
+    }
+    sortStepsByTime(steps);
+    var anyFilled = false;
+    for (var z = 0; z < steps.length; z++) { steps[z].no = z + 1; if (steps[z].filled) anyFilled = true; }
+    var meta = !loaded ? '따라 하기 가이드' : (anyFilled ? '내 영상 기준 피드백' : '영상 재생 중 자동으로 채워져요');
+    return { style: effective, detected: detected, title: title, badge: badge, steps: steps, meta: meta, top: top };
+  }
+
+  function buildDribbleSteps(sd) {
+    var loaded = !!(sd && sd.loaded);
+    var dm = loaded ? computeDribbleMetrics(sd) : computeDribbleMetrics(null);
+    var steps = [];
+    /* 1) 낮은 어택 스탠스 */
+    var fb1, filled1 = false;
+    if (!loaded) fb1 = '영상을 불러오면 가장 낮은 자세의 무릎 각도를 알려줘요.';
+    else if (dm.kneeMin != null) {
+      fb1 = '무릎을 ' + Math.round(dm.kneeMin) + '°까지 굽혔어요 · 자세 낮춤 ' + dm.posturePct + '% — ' + (dm.kneeMin <= 118 ? '아주 낮게 잘 깔았어요!' : (dm.kneeMin <= 135 ? '좋은 어택 스탠스예요.' : '조금 더 굽혀 무게중심을 낮춰 보세요.'));
+      filled1 = true;
+    } else fb1 = '아직 무릎 각도를 못 쟀어요. 영상을 재생해 보세요.';
+    steps.push({
+      name: '낮은 어택 스탠스', en: 'Attack Stance',
+      doTxt: '무릎을 굽히고 엉덩이를 뒤로 빼 무게중심을 낮춰요. 가슴을 살짝 숙여 수비 공간을 만들어요. (이상적 무릎 115~135°)',
+      fb: fb1, filled: filled1, t: loaded ? dm.kneeMinAt : null
+    });
+    /* 2) 시선 확보 & 헤지테이션 */
+    var fb2, filled2 = false;
+    if (!loaded) fb2 = '영상을 불러오면 시선이 앞을 보는지 추정해서 알려줘요.';
+    else if (dm.gazePct != null) {
+      fb2 = '전방 응시 추정 ' + dm.gazePct + '% — ' + (dm.gazePct >= 70 ? '시선이 앞을 잘 향해요.' : (dm.gazePct >= 45 ? '공을 보는 순간이 있어요. 시선을 조금 더 앞에 두세요.' : '공을 자주 보고 있어요. 머리를 들고 앞을 보세요.')) + (dm.gazeAt != null ? ' (' + fmt(dm.gazeAt) + ' 무렵 시야 확보)' : '');
+      filled2 = true;
+    } else fb2 = '아직 시선을 추정하지 못했어요. 영상을 재생해 보세요.';
+    steps.push({
+      name: '시선 확보 & 헤지테이션', en: 'Head Up & Hesitation',
+      doTxt: '공이 아니라 앞(수비수·코트)을 보며, 공을 잠시 멈칫 대는 헤지테이션으로 타이밍을 흔들어요.',
+      fb: fb2, filled: filled2, t: loaded ? dm.gazeAt : null
+    });
+    /* 3) 핸드 체인지 / 리듬 변화 */
+    var fb3, filled3 = false;
+    if (!loaded) fb3 = '영상을 불러오면 손이 가장 크게 바뀌는 순간을 찾아줘요.';
+    else if (dm.changeWidth != null && dm.changeAt != null) {
+      var t3 = [];
+      t3.push('좌우 체인지 폭 ' + dm.changeWidth.toFixed(2) + ' (몸통 높이 기준)');
+      if (dm.crossings) t3.push('크로스오버 ' + dm.crossings + '회');
+      if (dm.bounceRate != null) t3.push('리듬 ' + dm.bounceRate.toFixed(1) + '회/초');
+      fb3 = t3.join(' · ') + '. ' + (dm.changeKind === 'cross' ? '가장 크게 손이 교차한 순간을 잡았어요.' : '가장 낮게 튕긴 순간을 잡았어요.') + (dm.changeWidth < 0.25 ? ' 좌우 폭을 조금 더 크게 움직여 보세요.' : '');
+      filled3 = true;
+    } else fb3 = '아직 손이 바뀌는 리듬을 못 쟀어요. 영상을 재생해 보세요.';
+    steps.push({
+      name: '핸드 체인지 / 리듬 변화', en: 'Hand Change & Rhythm',
+      doTxt: '손을 크게 좌우로 교차시키거나 공을 낮게 튕겨 리듬을 바꿔요. (헤지테이션 → 크로스오버 → 가속)',
+      fb: fb3, filled: filled3, t: loaded ? dm.changeAt : null
+    });
+    /* 4) 폭발적 퍼스트 스텝 (드라이브) */
+    var fb4, filled4 = false;
+    if (!loaded) fb4 = '영상을 불러오면 무게중심이 가장 빠르게 움직이는 순간을 찾아줘요.';
+    else if (dm.firstStepAt != null) {
+      fb4 = fmt(dm.firstStepAt) + ' 무렵 무게중심이 가장 빠르게 움직였어요 (초속 ' + dm.firstStepSpeed.toFixed(2) + ' 몸통). ' + (dm.firstStepSpeed >= 0.4 ? '폭발적인 퍼스트 스텝이에요!' : '드라이브 때는 더 낮게, 더 빠르게 밀고 나가 보세요.');
+      filled4 = true;
+    } else fb4 = '아직 무게중심 이동을 못 쟀어요. 영상을 재생해 보세요.';
+    steps.push({
+      name: '폭발적 퍼스트 스텝 (드라이브)', en: 'First Step',
+      doTxt: '무게중심을 앞으로 밀며 첫발을 빠르게 내디뎌요. 공을 몸 앞에 두고 낮게 치고 나가요.',
+      fb: fb4, filled: filled4, t: loaded ? dm.firstStepAt : null
+    });
+    for (var z = 0; z < steps.length; z++) steps[z].no = z + 1;
+    var anyFilled = false;
+    for (var y = 0; y < steps.length; y++) if (steps[y].filled) anyFilled = true;
+    var meta = !loaded ? '따라 하기 가이드' : (anyFilled ? '내 영상 기준 피드백' : '영상 재생 중 자동으로 채워져요');
+    return { style: 'dribble', detected: null, title: '드리블 흐름 정리', badge: '', steps: steps, meta: meta, dm: dm };
+  }
+
+  /* ────────────── 스타일별 슛 단계 / 드리블 흐름 정리 렌더링 ────────────── */
+  function currentStepTimes(sd, auto) {
+    var out;
+    if (state.mode === 'dribble') out = buildDribbleSteps(sd);
+    else out = buildShotSteps(sd);
+    return out.steps.map(function (s) { return s.t == null ? null : s.t; });
+  }
+
+  function stepTimes(sd, auto) {
+    return currentStepTimes(sd, auto);
+  }
+
+  function escHtml(t) {
+    return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function renderSteps(out) {
+    var ol = $('stepList');
+    if (!ol) return;
+    var html = '';
+    for (var i = 0; i < out.steps.length; i++) {
+      var st = out.steps[i], n = i + 1;
+      html += '<li class="step-item" data-step="' + n + '">' +
+        '<div class="step-head"><span class="step-no">' + n + '</span>' +
+        '<div class="step-title"><span class="step-name">' + escHtml(st.name) + '</span><span class="step-en">' + escHtml(st.en) + '</span></div></div>' +
+        '<p class="step-do"><b>따라 하기</b>' + escHtml(st.doTxt) + '</p>' +
+        '<div class="step-foot"><p class="step-fb' + (st.filled ? '' : ' dim') + '" id="stepFb' + n + '">' + escHtml(st.fb) + '</p>' +
+        '<button type="button" class="step-jump" id="stepJump' + n + '" data-step="' + n + '"' + (st.t == null ? ' disabled' : '') + '>' + (st.t != null ? '이 장면 보기 · ' + fmt(st.t) : '이 장면 보기') + '</button></div></li>';
+    }
+    ol.innerHTML = html;
+    var items = ol.querySelectorAll('.step-item');
+    for (var j = 0; j < items.length; j++) {
+      items[j].classList.toggle('active', parseInt(items[j].getAttribute('data-step'), 10) === STEPS.active);
+    }
   }
 
   function updateStepsHud() {
     if (!$('stepList')) return;
     var sd = S[state.active];
     var loaded = !!(sd && sd.loaded);
-    var auto = null;
-    if (loaded) { try { auto = computeAutoTiming(sd); } catch (e) { auto = null; } }
-    var times = stepTimes(sd, auto);
-    var f = buildStepFeedback(sd, times, auto);
+    var out = state.mode === 'dribble' ? buildDribbleSteps(sd) : buildShotSteps(sd);
     var sig = JSON.stringify({
-      k: state.active, ld: loaded,
-      t: times.map(function (x) { return x == null ? null : Math.round(x * 100) / 100; }),
-      fb: f.fb, fl: f.filled
+      m: state.mode, sm: state.styleMode, k: state.active, ld: loaded, st: out.style,
+      ti: out.title, bd: out.badge, meta: out.meta,
+      s: out.steps.map(function (s) { return [s.no, s.name, s.en, s.doTxt, s.fb, s.filled, s.t == null ? null : Math.round(s.t * 100) / 100]; })
     });
     if (sig === STEPS.lastSig) return;
     STEPS.lastSig = sig;
-    for (var i = 0; i < 4; i++) {
-      var fbEl = $('stepFb' + (i + 1));
-      if (fbEl) {
-        fbEl.textContent = f.fb[i];
-        fbEl.classList.toggle('dim', !f.filled[i]);
-      }
-      var jb = $('stepJump' + (i + 1));
-      if (jb) {
-        var t = times[i];
-        jb.disabled = t == null;
-        jb.textContent = t != null ? '이 장면 보기 · ' + fmt(t) : '이 장면 보기';
-      }
+    if (STEPS.active > out.steps.length) STEPS.active = 0;
+    renderSteps(out);
+    if ($('stepsTitle')) $('stepsTitle').textContent = out.title;
+    if ($('stepsMeta')) $('stepsMeta').textContent = out.meta;
+    if ($('stepsCard')) $('stepsCard').setAttribute('aria-label', out.title);
+    if ($('styleBadge')) $('styleBadge').textContent = out.badge;
+    if ($('stepsHint')) $('stepsHint').textContent = state.mode === 'dribble'
+      ? '드리블 영상을 재생하면 각 단계에 내 수치가 채워지고, [이 장면 보기]로 그 순간에 멈춰 볼 수 있어요.'
+      : '영상을 재생하면 판별된 스타일(원모션·투모션)에 맞춰 단계가 바뀌고, 각 단계에 내 수치가 채워져요. [이 장면 보기]로 그 순간에 멈춰 볼 수 있어요.';
+    if ($('styleRow')) $('styleRow').hidden = state.mode !== 'shot';
+    var segs = $('styleSeg') ? $('styleSeg').querySelectorAll('.seg-btn') : [];
+    for (var i = 0; i < segs.length; i++) {
+      var act = segs[i].getAttribute('data-style') === state.styleMode;
+      segs[i].classList.toggle('active', act);
+      segs[i].setAttribute('aria-pressed', act ? 'true' : 'false');
     }
-    var meta = $('stepsMeta');
-    if (meta) meta.textContent = !loaded ? '따라 하기 가이드' : ((f.filled[0] || f.filled[1] || f.filled[2] || f.filled[3]) ? '내 영상 기준 피드백' : '영상 재생 중 자동으로 채워져요');
   }
 
   function jumpToStep(n) {
     var sd = S[state.active];
     if (!sd || !sd.loaded) { toast('먼저 영상을 불러와 주세요.'); return; }
-    var times = stepTimes(sd);
-    var t = times[n - 1];
+    var out = state.mode === 'dribble' ? buildDribbleSteps(sd) : buildShotSteps(sd);
+    var step = out.steps[n - 1];
+    var t = step ? step.t : null;
     if (t == null) { toast('아직 이 장면을 찾지 못했어요. 영상을 재생해 보세요.'); return; }
     var v = sd.video;
     try { v.pause(); } catch (e) {}
@@ -3512,6 +4439,58 @@ input[type="checkbox"].box:checked::after{
     flashEl(sd.time);
     var stage = $('stage' + state.active);
     if (stage && stage.scrollIntoView) { try { stage.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }
+  }
+
+  /* ────────────── 분석 모드(슛 / 드리블) · 스타일 토글 ────────────── */
+  function applyModeUI() {
+    var mode = state.mode;
+    document.body.setAttribute('data-mode', mode);
+    var seg = $('analyzeMode');
+    if (seg) {
+      var bs = seg.querySelectorAll('.seg-btn');
+      for (var i = 0; i < bs.length; i++) {
+        var on = bs[i].getAttribute('data-mode') === mode;
+        bs[i].classList.toggle('active', on);
+        bs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+    }
+    if ($('summaryBar')) $('summaryBar').hidden = mode !== 'shot';
+    if ($('sumDribBar')) $('sumDribBar').hidden = mode !== 'dribble';
+    if ($('dribHud')) $('dribHud').hidden = mode !== 'dribble';
+    if ($('styleRow')) $('styleRow').hidden = mode !== 'shot';
+    var sub = $('pageSub');
+    if (sub) sub.textContent = mode === 'dribble'
+      ? '드리블 영상을 올리고 재생하면 낮은 자세·시선·좌우 리듬과 닮은 가드 스타일을 자동으로 보여줘요.'
+      : '영상을 올리고 재생하면 슛 스타일별 단계와 공·손목 흐름을 자동으로 보여줘요.';
+    state.chkTab = mode === 'dribble' ? 'dribble' : 'shot';
+    try { sessionStorage.setItem(SS_TAB, state.chkTab); } catch (e) {}
+    renderChecklist();
+  }
+
+  function setAnalyzeMode(mode, force) {
+    if (mode !== 'shot' && mode !== 'dribble') return;
+    if (state.mode === mode && !force) return;
+    state.mode = mode;
+    STEPS.lastSig = '';
+    STEPS.active = 0;
+    MATCH.lastSig = '';
+    DRIB.lastSig = '';
+    DRIB.pinId = null;
+    applyModeUI();
+    ['A', 'B'].forEach(function (k) { redraw(S[k]); });
+    updatePoseHud();
+    updateDribbleHud(true);
+    updateStepsHud();
+    requestTick();
+  }
+
+  function setShotStyleMode(sm) {
+    if (sm !== 'auto' && sm !== 'one' && sm !== 'two') return;
+    if (state.styleMode === sm) return;
+    state.styleMode = sm;
+    STEPS.lastSig = '';
+    STEPS.active = 0;
+    updateStepsHud();
   }
 
   /* ────────────── 궤적 ON/OFF 칩 ────────────── */
@@ -3614,6 +4593,7 @@ input[type="checkbox"].box:checked::after{
     st.classList.toggle('warn', !!info.warn);
     updateSummaryAngles(sd, on);
     updateMatchHud();
+    updateDribbleHud();
     updateStepsHud();
   }
 
@@ -3952,6 +4932,7 @@ input[type="checkbox"].box:checked::after{
       }
     }
     if (chosenRec && selected) recordAutoSample(sd, chosenRec, aspect);
+    if (selected) recordDribbleFrame(sd, tNow, selected, (kneeRes && kneeRes.record != null) ? kneeRes.record : sd.kneeAngle);
     redraw(sd);
     updatePoseHud();
     var tnow = (window.performance && performance.now) ? performance.now() : Date.now();
@@ -4292,6 +5273,11 @@ input[type="checkbox"].box:checked::after{
     sd.poseMaxAt = null;
     sd.kneeMinAt = null;
     sd.trail = [];
+    sd.dribTrailL = [];
+    sd.dribTrailR = [];
+    sd.dribSamples = [];
+    sd.styleLock = null;
+    STEPS.lastSig = '';
     clearReleaseHeight(sd);
     initPoseSmooth(sd);
     sd.poseLastTime = (sd.video && isFinite(sd.video.currentTime)) ? sd.video.currentTime : -1;
@@ -5170,6 +6156,39 @@ input[type="checkbox"].box:checked::after{
       flashEl($('matchPct'));
     });
 
+    // 분석 모드 전환 (🏀 슛 분석 / ⚡ 드리블 분석)
+    $('analyzeMode').addEventListener('click', function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest('.seg-btn') : null;
+      if (!b) return;
+      setAnalyzeMode(b.getAttribute('data-mode'));
+    });
+
+    // 슛 스타일 기준 토글 (자동 판별 / 원모션 / 투모션)
+    $('styleSeg').addEventListener('click', function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest('.seg-btn') : null;
+      if (!b) return;
+      setShotStyleMode(b.getAttribute('data-style'));
+    });
+
+    // 드리블 요약 3번째 카드 → 고급 도구의 드리블 스타일 상세 열기
+    $('sumDribStyle').addEventListener('click', function () {
+      openAdv();
+      try { $('dribHud').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+      flashEl($('dribPct'));
+      var hasTop = DRIB.top && DRIB.top.length;
+      if (!hasTop) toast(S[state.active] && S[state.active].loaded ? '드리블 지표가 아직 부족해요. 영상을 재생해 보세요.' : '먼저 영상을 불러와 주세요.');
+    });
+
+    $('dribTop3').addEventListener('click', function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest('.match-rank-btn') : null;
+      if (!b) return;
+      var id = b.getAttribute('data-id');
+      if (!id || id === DRIB.pinId) return;
+      DRIB.pinId = (DRIB.top.length && DRIB.top[0].profile.id === id) ? null : id;
+      updateDribbleHud(true);
+      flashEl($('dribPct'));
+    });
+
     $('addBm').addEventListener('click', addBookmark);
 
     $('chkTabs').addEventListener('click', function (ev) {
@@ -5250,10 +6269,13 @@ input[type="checkbox"].box:checked::after{
     setTool('move');
     setCompare(false);
     renderBookmarks();
-    renderChecklist();
+    state.chkTab = state.mode === 'dribble' ? 'dribble' : 'shot';
+    applyModeUI();
     updateTrailUI();
     syncAdvLabel();
     updateAll();
+    updateDribbleHud(true);
+    updateStepsHud();
   }
 
   init();
