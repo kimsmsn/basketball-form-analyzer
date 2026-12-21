@@ -950,7 +950,10 @@ input[type="checkbox"].box:checked::after{
   var LS_CHK = 'bball_chk_';
   var SS_TAB = 'bball_chk_tab';
   var POSE_CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
-  var POSE_MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+  var POSE_MODEL_URLS = [
+    'pose_landmarker_lite.task',
+    'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'
+  ];
 
   var CHECK_DATA = {
     shot: [
@@ -1741,22 +1744,31 @@ input[type="checkbox"].box:checked::after{
         var PoseLandmarker = mod.PoseLandmarker;
         if (!FilesetResolver || !PoseLandmarker) throw new Error('PoseLandmarker module missing');
         var fileset = await FilesetResolver.forVisionTasks(POSE_CDN + '/wasm');
-        var opts = {
-          baseOptions: { modelAssetPath: POSE_MODEL_URL, delegate: hasWebGL2() ? 'GPU' : 'CPU' },
-          runningMode: 'VIDEO',
-          numPoses: 1,
-          minPoseDetectionConfidence: 0.5,
-          minPosePresenceConfidence: 0.5,
-          minTrackingConfidence: 0.5
-        };
         var lm = null;
-        try {
-          lm = await PoseLandmarker.createFromOptions(fileset, opts);
-        } catch (gpuErr) {
-          if (opts.baseOptions.delegate === 'CPU') throw gpuErr;
-          opts.baseOptions.delegate = 'CPU';
-          lm = await PoseLandmarker.createFromOptions(fileset, opts);
+        var lastErr = null;
+        var delegate = hasWebGL2() ? 'GPU' : 'CPU';
+        for (var u = 0; u < POSE_MODEL_URLS.length && !lm; u++) {
+          var opts = {
+            baseOptions: { modelAssetPath: POSE_MODEL_URLS[u], delegate: delegate },
+            runningMode: 'VIDEO',
+            numPoses: 1,
+            minPoseDetectionConfidence: 0.5,
+            minPosePresenceConfidence: 0.5,
+            minTrackingConfidence: 0.5
+          };
+          try {
+            lm = await PoseLandmarker.createFromOptions(fileset, opts);
+          } catch (err1) {
+            lastErr = err1;
+            if (delegate === 'GPU') {
+              try {
+                opts.baseOptions.delegate = 'CPU';
+                lm = await PoseLandmarker.createFromOptions(fileset, opts);
+              } catch (err2) { lastErr = err2; }
+            }
+          }
         }
+        if (!lm) throw lastErr || new Error('PoseLandmarker create failed');
         POSE.landmarker = lm;
         POSE.status = 'ready';
         ['A', 'B'].forEach(function (k) {
@@ -1770,6 +1782,9 @@ input[type="checkbox"].box:checked::after{
       }
       updatePoseHud();
     })();
+    setTimeout(function () {
+      if (POSE.status === 'loading') { POSE.status = 'error'; updatePoseHud(); }
+    }, 30000);
     return POSE.loadPromise;
   }
 
