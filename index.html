@@ -1040,6 +1040,49 @@ input[type="checkbox"].box:checked::after{
 /* 닮은 스타일 배지 (리포트 카드 하단) */
 .report-match{margin-top:0;min-height:74px;width:100%;}
 
+/* 🎯 교정 피드백 카드 (분석 결과 바로 아래) */
+.coach-card{display:flex;flex-direction:column;gap:10px;}
+.coach-head{margin-bottom:0;}
+.coach-title{font-size:16.5px;letter-spacing:-.01em;}
+.coach-empty{margin:0;background:var(--fill);border-radius:16px;padding:12px 13px;color:var(--quiet);font-weight:700;}
+.coach-good{display:flex;align-items:flex-start;gap:9px;background:rgba(163,230,53,.10);border:1.5px solid rgba(163,230,53,.38);border-radius:16px;padding:11px 12px;min-width:0;}
+.coach-good-mark{flex:none;width:24px;height:24px;border-radius:999px;background:rgba(163,230,53,.2);color:var(--lime);display:grid;place-items:center;font-size:14px;font-weight:900;line-height:1;}
+.coach-good-txt{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.coach-good-title{font-size:14px;font-weight:800;letter-spacing:-.01em;color:var(--lime);line-height:1.3;}
+.coach-good-sub{font-size:12px;font-weight:700;color:var(--quiet);line-height:1.4;}
+.coach-list{display:flex;flex-direction:column;gap:8px;min-width:0;}
+.coach-item{
+  display:flex;flex-direction:column;align-items:stretch;gap:4px;
+  width:100%;background:var(--fill);border-radius:16px;
+  padding:11px 12px 12px;border:1.5px solid transparent;
+  text-align:left;min-width:0;min-height:44px;
+  transition:transform .12s ease,border-color .15s ease;
+}
+button.coach-item{cursor:pointer;}
+button.coach-item:active{transform:scale(.99);border-color:rgba(249,115,22,.55);background:var(--fill-2);}
+.coach-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;}
+.coach-badge{font-size:11px;font-weight:800;line-height:1;padding:5px 7px;border-radius:999px;white-space:nowrap;}
+.coach-item[data-status="fix"] .coach-badge{background:rgba(249,115,22,.2);color:var(--orange-bright);}
+.coach-item[data-status="improve"] .coach-badge{background:rgba(34,211,238,.16);color:var(--cyan);}
+.coach-item[data-status="good"] .coach-badge{background:rgba(163,230,53,.16);color:var(--lime);}
+.coach-item[data-status="fix"]{border-color:rgba(249,115,22,.34);}
+.coach-name{font-size:14px;font-weight:800;letter-spacing:-.01em;color:var(--text);line-height:1.3;}
+.coach-val{
+  margin-left:auto;font-family:"Barlow Condensed",Pretendard,sans-serif;
+  font-size:15.5px;font-weight:800;color:var(--text);line-height:1.2;white-space:nowrap;
+}
+.coach-item[data-status="fix"] .coach-val{color:var(--orange-bright);}
+.coach-item[data-status="improve"] .coach-val{color:var(--cyan);}
+.coach-item[data-status="good"] .coach-val{color:var(--lime);}
+.coach-rec{font-size:11.5px;font-weight:700;color:var(--quiet);line-height:1.35;}
+.coach-tip{font-size:12.5px;font-weight:700;line-height:1.45;color:var(--text);}
+.coach-jump{
+  align-self:flex-start;display:inline-flex;align-items:center;gap:4px;
+  margin-top:3px;min-height:32px;padding:0 10px;border-radius:999px;
+  background:var(--card);border:1.5px solid var(--line);
+  font-size:11.5px;font-weight:800;color:var(--orange-bright);white-space:nowrap;
+}
+
 /* 심플 컨트롤 한 줄 */
 .transport-row{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;}
 .transport-row .step{flex:1 1 0;min-width:0;min-height:48px;font-size:15px;padding:0 4px;}
@@ -1426,6 +1469,23 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
             <span class="sum-sub"><span class="sum-pct" id="sumDribPct">–</span> <span id="sumDribSub">영상을 재생하면 찾아줘요</span></span>
           </button>
         </div>
+      </section>
+
+      <!-- ── 🎯 교정 피드백 카드 ── -->
+      <section class="card coach-card" id="coachCard" aria-label="교정 피드백">
+        <div class="card-title-row coach-head">
+          <h2 class="coach-title" id="coachTitle">🎯 이것부터 고치세요</h2>
+          <span class="count" id="coachSub">영상을 재생하면 채워져요</span>
+        </div>
+        <p class="hint coach-empty" id="coachEmpty">영상을 재생하거나 실시간 카메라를 켜면 측정 수치에 맞춰 고칠 점을 바로 짚어드려요.</p>
+        <div class="coach-good" id="coachGood" hidden role="status">
+          <span class="coach-good-mark" aria-hidden="true">✓</span>
+          <span class="coach-good-txt">
+            <b class="coach-good-title" id="coachGoodTitle">전반적인 폼 밸런스가 안정적이에요</b>
+            <span class="coach-good-sub" id="coachGoodSub">측정된 항목이 모두 권장 범위 안에 있어요.</span>
+          </span>
+        </div>
+        <div class="coach-list" id="coachList"></div>
       </section>
 
       <!-- ── 스타일별 슛 단계 / 드리블 흐름 정리 ── -->
@@ -2058,6 +2118,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
   var STEP_ELBOW_LO = 82, STEP_ELBOW_HI = 100;
   var STEP_ELBOW_MAX_OK = 160;
   var STEPS = { lastSig: '', active: 0 };
+  var COACH = { lastSig: '' };   /* 🎯 교정 피드백 카드 렌더 서명 */
   var TRAIL_WINDOW_DRIB = 2.2;
   var TRAIL_MAX_DRIB = 70;
   var TRAIL_GAP_DRIB = 0.9;
@@ -4286,6 +4347,377 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     }
   }
 
+  /* ────────────── 🎯 교정 피드백 (측정 수치 기반 우선순위 코칭) ────────────── */
+  var COACH_LABEL = { fix: '우선 교정', improve: '개선 추천', good: '좋음' };
+  var COACH_REC = {
+    knee: [110, 135],            /* 슛 무릎 최소 각도 */
+    elbowMin: [75, 100],         /* 셋포인트 팔꿈치 접힘 */
+    elbowMaxMin: 155,            /* 릴리즈 팔꿈치 폄 최소 */
+    launch: [45, 55],            /* 볼 발사각 */
+    releaseMax: 0.85,            /* 릴리즈 시간 상한(초) */
+    seqLead: [-0.45, 0.30],      /* 셋포인트 - 무릎 최소 시점 차이(초) */
+    dribKnee: [110, 135],        /* 드리블 자세 낮춤 */
+    dribGazeMin: 70,             /* 전방 응시 최소 % */
+    dribWidth: [0.25, 0.60],     /* 좌우 체인지 폭 */
+    dribBounce: [0.9, 2.4]       /* 리듬(회/초) */
+  };
+
+  function edgeOf(rg, v) {
+    var half = (rg[1] - rg[0]) / 2;
+    if (!(half > 0)) return 0;
+    return clamp(Math.min(v - rg[0], rg[1] - v) / half, 0, 1);
+  }
+
+  function coachItem(key, name, status, valueText, recText, tip, fineTip, t, sev, edge) {
+    return {
+      key: key, name: name, status: status, valueText: valueText, recText: recText,
+      tip: tip, fineTip: fineTip || tip,
+      t: (t != null && isFinite(t)) ? t : null,
+      sev: sev || 0, edge: (edge != null && isFinite(edge)) ? edge : 0
+    };
+  }
+
+  /* 항목을 상태 순(우선 교정 → 개선 추천 → 좋음)으로 정렬해 최대 3개, 모두 권장 범위면 긍정 + 미세 튜닝 1개 */
+  function finishCoach(res, items) {
+    res.all = items;
+    res.total = items.length;
+    var goods = 0;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].status === 'fix') res.fix++;
+      if (items[i].status === 'good') goods++;
+    }
+    res.issues = items.length - goods;
+    if (!res.total) return res;
+    if (!res.issues) {
+      res.positive = true;
+      var fine = items.slice().sort(function (a, b) { return a.edge - b.edge; })[0];
+      res.points = [coachItem(fine.key, '미세 튜닝 · ' + fine.name, 'good', fine.valueText, fine.recText, fine.fineTip, fine.fineTip, fine.t, 0, fine.edge)];
+      return res;
+    }
+    var rank = { fix: 0, improve: 1, good: 2 };
+    var sorted = items.slice().sort(function (a, b) { return (rank[a.status] - rank[b.status]) || (b.sev - a.sev); });
+    var pts = [];
+    for (var a0 = 0; a0 < sorted.length && pts.length < 3; a0++) if (sorted[a0].status !== 'good') pts.push(sorted[a0]);
+    for (var a1 = 0; a1 < sorted.length && pts.length < 3; a1++) if (sorted[a1].status === 'good') pts.push(sorted[a1]);
+    res.points = pts;
+    return res;
+  }
+
+  function buildShotCoach(sd, out) {
+    var loaded = !!(sd && sd.loaded);
+    var res = { mode: 'shot', loaded: loaded, total: 0, issues: 0, fix: 0, positive: false, points: [], all: [], headline: '전반적인 폼 밸런스가 안정적이에요' };
+    if (!loaded) return res;
+    var ctx = (out && out.ctx) ? out.ctx : shotReportCtx(sd, out);
+    var items = [];
+
+    /* 1) 무릎 최소 각도 — 권장 110~135° */
+    var k = (sd.kneeMin != null && isFinite(sd.kneeMin) && sd.kneeMin >= 30 && sd.kneeMin <= 180) ? sd.kneeMin : null;
+    if (k != null) {
+      var kv = Math.round(k), kg = rangeGap(COACH_REC.knee, k);
+      if (kg.dir > 0) {
+        var kd = Math.round(kg.d), ks = kd >= 12 ? 'fix' : 'improve';
+        items.push(coachItem('knee', '무릎 굽힘', ks, kv + '°', '권장 110~135°',
+          '점프 전 무릎이 ' + kv + '°로 덜 굽혀졌어요 — ' + kd + '°만 더 굽혀 하체 힘을 모아 보세요.',
+          '무릎이 ' + kv + '°로 권장 상단(135°)에 가까워요 — 125° 안쪽으로 조금만 더 굽혀 보세요.',
+          sd.kneeMinAt, kd / 12, edgeOf(COACH_REC.knee, k)));
+      } else if (kg.dir < 0) {
+        var kd2 = Math.round(kg.d), ks2 = kd2 >= 12 ? 'fix' : 'improve';
+        items.push(coachItem('knee', '무릎 굽힘', ks2, kv + '°', '권장 110~135°',
+          '무릎을 ' + kv + '°까지 너무 깊게 굽혔어요 — ' + kd2 + '°만 덜 굽혀도 충분해요.',
+          '무릎이 ' + kv + '°로 권장 하단(110°)에 가까워요 — 120° 안쪽으로 조금만 덜 굽혀도 좋아요.',
+          sd.kneeMinAt, kd2 / 12, edgeOf(COACH_REC.knee, k)));
+      } else {
+        items.push(coachItem('knee', '무릎 굽힘', 'good', kv + '°', '권장 110~135°',
+          '무릎을 ' + kv + '°까지 잘 굽혀 하체 힘을 모았어요.',
+          '무릎이 ' + kv + '°로 권장 범위 안이에요 — ' + (k > 122.5 ? '조금만 더 굽혀 120° 근처로' : '조금만 덜 굽혀 125° 근처로') + ' 맞춰 보세요.',
+          sd.kneeMinAt, 0, edgeOf(COACH_REC.knee, k)));
+      }
+    }
+
+    /* 2) 팔꿈치 셋포인트 접힘 — 권장 75~100° */
+    if (plausibleMetric('elbowMin', sd.poseMin)) {
+      var e = sd.poseMin, ev = Math.round(e), eg = rangeGap(COACH_REC.elbowMin, e);
+      if (eg.dir > 0) {
+        var ed = Math.round(eg.d), es = ed >= 10 ? 'fix' : 'improve';
+        items.push(coachItem('elbowMin', '팔꿈치 셋포인트', es, ev + '°', '권장 75~100°',
+          '셋포인트 팔꿈치가 ' + ev + '°로 덜 접혀 있어요 — ' + ed + '° 더 접어 공을 이마 근처로 모아 보세요.',
+          '셋포인트 팔꿈치가 ' + ev + '°로 권장 상단에 가까워요 — 조금만 더 접어 힘을 모아 보세요.',
+          sd.poseMinAt, ed / 10, edgeOf(COACH_REC.elbowMin, e)));
+      } else if (eg.dir < 0) {
+        var ed2 = Math.round(eg.d), es2 = ed2 >= 10 ? 'fix' : 'improve';
+        items.push(coachItem('elbowMin', '팔꿈치 셋포인트', es2, ev + '°', '권장 75~100°',
+          '셋포인트에서 팔꿈치를 ' + ev + '°까지 너무 깊게 접었어요 — ' + ed2 + '° 펴서 75~100°로 맞춰 보세요.',
+          '셋포인트 팔꿈치가 ' + ev + '°로 권장 하단에 가까워요 — 조금만 덜 접어 보세요.',
+          sd.poseMinAt, ed2 / 10, edgeOf(COACH_REC.elbowMin, e)));
+      } else {
+        items.push(coachItem('elbowMin', '팔꿈치 셋포인트', 'good', ev + '°', '권장 75~100°',
+          '셋포인트 팔꿈치를 ' + ev + '°로 잘 접어 슛 각을 만들었어요.',
+          '셋포인트 팔꿈치가 ' + ev + '°로 ' + (ev > 87.5 ? '권장 상단' : '권장 하단') + '에 가까워요 — ' + (ev > 87.5 ? '조금만 더 접어' : '조금만 덜 접어') + ' 88° 근처로 맞춰 보세요.',
+          sd.poseMinAt, 0, edgeOf(COACH_REC.elbowMin, e)));
+      }
+    }
+
+    /* 3) 팔꿈치 릴리즈 폄 — 권장 155° 이상 */
+    if (plausibleMetric('elbowMax', sd.poseMax)) {
+      var mx = sd.poseMax, mv = Math.round(mx);
+      if (mx < COACH_REC.elbowMaxMin) {
+        var md = Math.round(COACH_REC.elbowMaxMin - mx), ms = md >= 10 ? 'fix' : 'improve';
+        items.push(coachItem('elbowMax', '팔꿈치 폄', ms, mv + '°', '권장 155° 이상',
+          '릴리즈 때 팔꿈치가 ' + mv + '°에서 멈췄어요 — ' + md + '° 더 펴 팔로우스루를 끝까지 마무리하세요.',
+          '릴리즈 팔꿈치가 ' + mv + '°로 155°에 가까워요 — 팔로우스루를 조금만 더 길게 이어 가 보세요.',
+          sd.poseMaxAt, md / 10, clamp((mx - COACH_REC.elbowMaxMin) / 15, 0, 1)));
+      } else {
+        items.push(coachItem('elbowMax', '팔꿈치 폄', 'good', mv + '°', '권장 155° 이상',
+          '팔꿈치를 ' + mv + '°까지 쫙 펴 팔로우스루가 깔끔해요.',
+          '팔꿈치 폄이 ' + mv + '°로 155°에 가까워요 — 팔로우스루를 조금만 더 길게 이어 가 보세요.',
+          sd.poseMaxAt, 0, clamp((mx - COACH_REC.elbowMaxMin) / 15, 0, 1)));
+      }
+    }
+
+    /* 4) 볼 발사각 — 권장 45~55° */
+    var la = (ctx.la != null && isFinite(ctx.la) && plausibleMetric('launchAngle', ctx.la)) ? ctx.la : null;
+    if (la != null) {
+      var lv = Math.round(la), lg = rangeGap(COACH_REC.launch, la);
+      var lt = (ctx.relT != null && isFinite(ctx.relT)) ? ctx.relT : null;
+      if (lt == null && sd.ballTrail && sd.ballTrail.length) lt = sd.ballTrail[sd.ballTrail.length - 1].t;
+      if (lg.dir < 0) {
+        var ld = Math.round(lg.d), ls0 = ld >= 8 ? 'fix' : 'improve';
+        items.push(coachItem('launch', '발사각', ls0, lv + '°', '권장 45~55°',
+          '탄도가 ' + lv + '°로 낮아요 — 공을 조금 더 높이 띄워 45~55°로 올려 보세요.',
+          '발사각 ' + lv + '°가 권장 하단(45°)에 가까워요 — 조금 더 높게 던져 50° 근처로 맞춰 보세요.',
+          lt, ld / 8, edgeOf(COACH_REC.launch, la)));
+      } else if (lg.dir > 0) {
+        var ld2 = Math.round(lg.d), ls1 = ld2 >= 8 ? 'fix' : 'improve';
+        items.push(coachItem('launch', '발사각', ls1, lv + '°', '권장 45~55°',
+          '탄도가 ' + lv + '°로 높아요 — 공을 조금 더 곧게 던져 45~55°로 낮춰 보세요.',
+          '발사각 ' + lv + '°가 권장 상단(55°)에 가까워요 — 조금 더 곧게 던져 50° 근처로 맞춰 보세요.',
+          lt, ld2 / 8, edgeOf(COACH_REC.launch, la)));
+      } else {
+        items.push(coachItem('launch', '발사각', 'good', lv + '°', '권장 45~55°',
+          '발사각 ' + lv + '°로 좋은 아치예요.',
+          '발사각 ' + lv + '°가 권장 범위 안이에요 — ' + (lv > 50 ? '조금 더 곧게' : '조금 더 높게') + ' 던져 50° 근처로 맞춰 보세요.',
+          lt, 0, edgeOf(COACH_REC.launch, la)));
+      }
+    }
+
+    /* 5) 릴리즈 시간 — 권장 0.85초 이하 */
+    var relVal = (ctx.relVal != null && isFinite(ctx.relVal) && plausibleMetric('releaseTime', ctx.relVal)) ? ctx.relVal : null;
+    if (relVal != null) {
+      var rv = relVal.toFixed(2), autoTail = ctx.relAuto ? ' (자동 참고값)' : '';
+      var rt = (ctx.relT != null && isFinite(ctx.relT)) ? ctx.relT : null;
+      if (relVal > COACH_REC.releaseMax + 0.0005) {
+        var rd = relVal - COACH_REC.releaseMax, rs = relVal > 1.15 ? 'fix' : 'improve';
+        items.push(coachItem('release', '릴리즈 시간', rs, rv + '초', '권장 0.85초 이하',
+          '릴리즈가 ' + rv + '초로 느려요' + autoTail + ' — 셋포인트에서 공을 더 빠르게 올려 0.85초 안으로 줄여 보세요.',
+          '릴리즈 ' + rv + '초 — 0.85초 가까이예요. 셋포인트에서 조금만 더 빠르게 올려 보세요.',
+          rt, rd / 0.30, clamp((COACH_REC.releaseMax - relVal) / 0.5, 0, 1)));
+      } else {
+        items.push(coachItem('release', '릴리즈 시간', 'good', rv + '초', '권장 0.85초 이하',
+          '릴리즈 ' + rv + '초로 0.85초 안에 빠르게 이어져요' + autoTail + '.',
+          '릴리즈 ' + rv + '초로 안정 범위예요 — 셋포인트에서 조금만 더 빠르게 올리면 여유가 생겨요.',
+          rt, 0, clamp((COACH_REC.releaseMax - relVal) / 0.5, 0, 1)));
+      }
+    }
+
+    /* 6) 슈팅 순서/메커니즘 — 무릎 최소(하체 신전 시작) vs 셋포인트(공 올리기) 시점 차이 */
+    var kAt = okTimeVal(sd, sd.kneeMinAt) ? sd.kneeMinAt : null;
+    var eAt = okTimeVal(sd, sd.poseMinAt) ? sd.poseMinAt : null;
+    if (kAt != null && eAt != null) {
+      var lead = eAt - kAt, leadTxt = Math.abs(lead).toFixed(2);
+      if (lead > COACH_REC.seqLead[1]) {
+        var sq = lead >= 0.55 ? 'fix' : 'improve';
+        items.push(coachItem('seq', '슈팅 순서', sq, '하체 ' + leadTxt + '초 먼저', '권장 0.30초 이내',
+          '하체 신전이 공 올리기보다 ' + leadTxt + '초 빨라요 — 무릎을 펴는 반동에 맞춰 공을 함께 올려 보세요.',
+          '하체 신전이 공 올리기보다 ' + leadTxt + '초 빨라요 — 무릎 반동과 공 올리기를 조금 더 붙여 보세요.',
+          eAt, Math.min(1, (lead - COACH_REC.seqLead[1]) / 0.25), 0));
+      } else if (lead < COACH_REC.seqLead[0]) {
+        var sq2 = lead <= -0.70 ? 'fix' : 'improve';
+        items.push(coachItem('seq', '슈팅 순서', sq2, '공 ' + leadTxt + '초 먼저', '권장 0.45초 이내',
+          '공 올리기가 하체 신전보다 ' + leadTxt + '초 먼저예요 — 무릎을 펴는 반동을 공 올리기에 맞춰 보세요.',
+          '공 올리기가 하체 신전보다 ' + leadTxt + '초 먼저예요 — 무릎 반동과 공 올리기를 조금 더 붙여 보세요.',
+          eAt, Math.min(1, (COACH_REC.seqLead[0] - lead) / 0.25), 0));
+      } else {
+        items.push(coachItem('seq', '슈팅 순서', 'good', lead === 0 ? '동시에 출발' : (lead > 0 ? '하체 ' + leadTxt + '초 먼저' : '공 ' + leadTxt + '초 먼저'), '권장 0.30초 이내',
+          lead >= 0 ? '하체 신전과 공 올리기가 ' + leadTxt + '초 차이로 잘 붙어 있어요.' : '공이 먼저 올라가고 하체 반동이 ' + leadTxt + '초 뒤따라와요.',
+          lead >= 0 ? '하체와 공의 출발 차이 ' + leadTxt + '초가 권장 상단에 가까워요 — 거의 동시에 출발하면 더 매끄러워요.' : '공이 하체보다 ' + leadTxt + '초 먼저 출발해요 — 무릎 반동과 출발을 거의 맞춰 보세요.',
+          eAt, 0, edgeOf(COACH_REC.seqLead, lead)));
+      }
+    }
+    return finishCoach(res, items);
+  }
+
+  function buildDribbleCoach(sd, dm) {
+    var loaded = !!(sd && sd.loaded);
+    var res = { mode: 'dribble', loaded: loaded, total: 0, issues: 0, fix: 0, positive: false, points: [], all: [], headline: '전반적인 드리블 밸런스가 안정적이에요' };
+    if (!loaded || !dm) return res;
+    var items = [];
+
+    /* 1) 자세 낮춤(무릎 최소) — 권장 110~135° */
+    if (dm.kneeMin != null && isFinite(dm.kneeMin)) {
+      var k = dm.kneeMin, kv = Math.round(k), kg = rangeGap(COACH_REC.dribKnee, k);
+      if (kg.dir > 0) {
+        var kd = Math.round(kg.d), ks = kd >= 12 ? 'fix' : 'improve';
+        items.push(coachItem('dribKnee', '자세 낮춤', ks, kv + '°', '권장 110~135°',
+          '무릎이 ' + kv + '°로 서 있어요 — ' + kd + '° 더 굽혀 엉덩이를 뒤로 빼고 무게중심을 낮춰 보세요.',
+          '무릎이 ' + kv + '°로 권장 상단에 가까워요 — 조금만 더 굽혀 낮게 깔아 보세요.',
+          dm.kneeMinAt, kd / 12, edgeOf(COACH_REC.dribKnee, k)));
+      } else if (kg.dir < 0) {
+        var kd2 = Math.round(kg.d), ks2 = kd2 >= 15 ? 'fix' : 'improve';
+        items.push(coachItem('dribKnee', '자세 낮춤', ks2, kv + '°', '권장 110~135°',
+          '무릎을 ' + kv + '°까지 너무 깊게 앉았어요 — ' + kd2 + '°만 덜 굽혀도 낮은 자세는 충분해요.',
+          '무릎이 ' + kv + '°로 권장 하단에 가까워요 — 조금만 덜 굽혀도 좋아요.',
+          dm.kneeMinAt, kd2 / 15, edgeOf(COACH_REC.dribKnee, k)));
+      } else {
+        items.push(coachItem('dribKnee', '자세 낮춤', 'good', kv + '°', '권장 110~135°',
+          '무릎을 ' + kv + '°까지 굽혀 낮은 어택 스탠스를 잘 만들었어요.',
+          '무릎이 ' + kv + '°로 권장 범위 안이에요 — ' + (k > 122.5 ? '조금만 더 굽혀 120° 근처로' : '조금만 덜 굽혀 125° 근처로') + ' 맞춰 보세요.',
+          dm.kneeMinAt, 0, edgeOf(COACH_REC.dribKnee, k)));
+      }
+    }
+
+    /* 2) 시선(전방 응시) — 권장 70% 이상 */
+    if (dm.gazePct != null && isFinite(dm.gazePct)) {
+      var gv = dm.gazePct;
+      if (gv < COACH_REC.dribGazeMin) {
+        var gs = gv < 45 ? 'fix' : 'improve';
+        items.push(coachItem('dribGaze', '시선', gs, gv + '%', '권장 70% 이상',
+          gv < 45 ? '공을 자주 보고 있어요(전방 ' + gv + '%) — 턱을 들고 림·코트를 보며 손으로만 공을 다뤄 보세요.' : '전방 응시가 ' + gv + '%예요 — 공을 보는 순간을 줄이고 시선을 조금 더 앞에 두세요.',
+          '전방 응시 ' + gv + '%가 기준(70%)에 가까워요 — 머리를 한 번 더 들면 좋아요.',
+          dm.gazeAt, (COACH_REC.dribGazeMin - gv) / 25, clamp((gv - COACH_REC.dribGazeMin) / 25, 0, 1)));
+      } else {
+        items.push(coachItem('dribGaze', '시선', 'good', gv + '%', '권장 70% 이상',
+          '전방 응시 ' + gv + '%로 시선이 앞을 잘 향해요.',
+          '전방 응시 ' + gv + '%로 기준(70%)에 가까워요 — 시야를 조금 더 넓게 보면 좋아요.',
+          dm.gazeAt, 0, clamp((gv - COACH_REC.dribGazeMin) / 25, 0, 1)));
+      }
+    }
+
+    /* 3) 좌우 체인지 폭 — 권장 0.25~0.60 */
+    if (dm.changeWidth != null && isFinite(dm.changeWidth)) {
+      var w = dm.changeWidth, wv = w.toFixed(2), wg = rangeGap(COACH_REC.dribWidth, w);
+      if (wg.dir < 0) {
+        var wd = wg.d, ws = w < 0.15 ? 'fix' : 'improve';
+        items.push(coachItem('dribWidth', '좌우 체인지 폭', ws, wv, '권장 0.25~0.60',
+          '좌우 체인지 폭이 ' + wv + '로 좁아요 — 손을 좌우로 더 크게 움직여 보세요.',
+          '좌우 체인지 폭 ' + wv + '가 권장 하단에 가까워요 — 조금만 더 크게 움직여 보세요.',
+          dm.changeAt, wd / 0.10, edgeOf(COACH_REC.dribWidth, w)));
+      } else if (wg.dir > 0) {
+        var wd2 = wg.d, ws2 = w > 0.72 ? 'fix' : 'improve';
+        items.push(coachItem('dribWidth', '좌우 체인지 폭', ws2, wv, '권장 0.25~0.60',
+          '좌우 체인지 폭이 ' + wv + '로 넓어요 — 공을 몸 가까이에 두고 폭을 조금 줄여 보세요.',
+          '좌우 체인지 폭 ' + wv + '가 권장 상단에 가까워요 — 공을 몸 가까이에 두면 더 안정돼요.',
+          dm.changeAt, wd2 / 0.12, edgeOf(COACH_REC.dribWidth, w)));
+      } else {
+        items.push(coachItem('dribWidth', '좌우 체인지 폭', 'good', wv, '권장 0.25~0.60',
+          '좌우 체인지 폭 ' + wv + '로 적당하게 흔들어요.' + (dm.crossings ? ' 크로스오버 ' + dm.crossings + '회.' : ''),
+          '좌우 체인지 폭 ' + wv + '가 권장 범위 안이에요 — ' + (w > 0.425 ? '조금 줄여' : '조금 더 크게') + ' 흔들어 보세요.',
+          dm.changeAt, 0, edgeOf(COACH_REC.dribWidth, w)));
+      }
+    }
+
+    /* 4) 리듬(바운스/초) — 권장 0.9~2.4회/초 */
+    if (dm.bounceRate != null && isFinite(dm.bounceRate)) {
+      var b = dm.bounceRate, bv = b.toFixed(1) + '회/초', bg = rangeGap(COACH_REC.dribBounce, b);
+      if (bg.dir < 0) {
+        var bd = bg.d, bs = b < 0.5 ? 'fix' : 'improve';
+        items.push(coachItem('dribBounce', '리듬', bs, bv, '권장 0.9~2.4회/초',
+          '리듬이 ' + bv + '로 느려요 — 공을 더 빠르게 튕겨 리듬을 살려 보세요.',
+          '리듬이 ' + bv + '로 권장 하단에 가까워요 — 조금 더 빠르게 튕겨 보세요.',
+          dm.lowBounceAt, bd / 0.4, edgeOf(COACH_REC.dribBounce, b)));
+      } else if (bg.dir > 0) {
+        var bd2 = bg.d, bs2 = b > 3.0 ? 'fix' : 'improve';
+        items.push(coachItem('dribBounce', '리듬', bs2, bv, '권장 0.9~2.4회/초',
+          '리듬이 ' + bv + '로 빨라요 — 공을 조금 더 오래 잡아 리듬에 여유를 주세요.',
+          '리듬이 ' + bv + '로 권장 상단에 가까워요 — 공을 조금 더 오래 잡아 보세요.',
+          dm.lowBounceAt, bd2 / 0.6, edgeOf(COACH_REC.dribBounce, b)));
+      } else {
+        items.push(coachItem('dribBounce', '리듬', 'good', bv, '권장 0.9~2.4회/초',
+          '리듬 ' + bv + '로 안정적으로 이어져요.',
+          '리듬 ' + bv + '가 권장 범위 안이에요 — ' + (b > 1.65 ? '조금 천천히' : '조금 더 빠르게') + ' 튕겨 보세요.',
+          dm.lowBounceAt, 0, edgeOf(COACH_REC.dribBounce, b)));
+      }
+    }
+    return finishCoach(res, items);
+  }
+
+  function coachItemHTML(it, jumpable) {
+    var canJump = !!(jumpable && it.t != null && isFinite(it.t));
+    var tag = canJump ? 'button' : 'div';
+    var attrs = '';
+    if (canJump) attrs = ' type="button" data-time="' + Number(it.t).toFixed(3) + '" aria-label="' + escHtml(it.name + ' — ' + it.tip + ' · ' + fmt(it.t) + ' 장면 보기') + '"';
+    var jump = canJump ? '<span class="coach-jump">이 장면 보기 · ' + fmt(it.t) + ' ▸</span>' : '';
+    return '<' + tag + ' class="coach-item" data-status="' + it.status + '" data-key="' + escHtml(it.key) + '"' + attrs + '>' +
+      '<span class="coach-top"><span class="coach-badge">' + COACH_LABEL[it.status] + '</span>' +
+      '<span class="coach-name">' + escHtml(it.name) + '</span>' +
+      '<span class="coach-val">' + escHtml(it.valueText) + '</span></span>' +
+      '<span class="coach-rec">' + escHtml(it.recText) + '</span>' +
+      '<span class="coach-tip">' + escHtml(it.tip) + '</span>' + jump +
+      '</' + tag + '>';
+  }
+
+  function updateCoachHud(sd, loaded, out) {
+    if (!$('coachCard')) return;
+    var live = !!(sd && sd.cam && sd.cam.active);
+    var res;
+    if (state.mode === 'dribble') {
+      var dm = (out && out.dm) ? out.dm : computeDribbleMetrics(loaded ? sd : null);
+      res = buildDribbleCoach(loaded ? sd : null, dm);
+    } else {
+      res = buildShotCoach(loaded ? sd : null, out);
+    }
+    var sig = JSON.stringify({
+      m: state.mode, ld: loaded, live: live, pos: res.positive, n: res.total, i: res.issues, f: res.fix,
+      p: res.points.map(function (p) { return [p.key, p.name, p.status, p.valueText, p.recText, p.tip, p.t == null ? null : Math.round(p.t * 1000) / 1000]; })
+    });
+    if (sig === COACH.lastSig) return;
+    COACH.lastSig = sig;
+    var list = $('coachList'), empty = $('coachEmpty'), good = $('coachGood'), sub = $('coachSub');
+    if (!res.total) {
+      if (list) list.innerHTML = '';
+      if (good) good.hidden = true;
+      if (empty) {
+        empty.hidden = false;
+        empty.textContent = '영상을 재생하거나 실시간 카메라를 켜면 측정 수치에 맞춰 고칠 점을 바로 짚어드려요.';
+      }
+      if (sub) sub.textContent = loaded ? '측정값을 기다리는 중' : '영상을 재생하면 채워져요';
+      return;
+    }
+    if (empty) empty.hidden = true;
+    if (good) good.hidden = !res.positive;
+    if (res.positive) {
+      if ($('coachGoodTitle')) $('coachGoodTitle').textContent = res.headline || '전반적인 폼 밸런스가 안정적이에요';
+      if ($('coachGoodSub')) $('coachGoodSub').textContent = '측정된 ' + res.total + '개 항목이 모두 권장 범위 안에 들어요. 아래 미세 팁 1개만 다듬어 보세요.';
+      if (sub) sub.textContent = '모두 권장 범위';
+    } else {
+      if (sub) sub.textContent = '고칠 점 ' + res.issues + '개' + (res.fix ? ' · 우선 교정 ' + res.fix + '개' : '');
+    }
+    if (list) list.innerHTML = res.points.map(function (p) { return coachItemHTML(p, !live); }).join('');
+  }
+
+  function jumpToCoachTime(t) {
+    var sd = S[state.active];
+    if (!sd || !sd.loaded) { toast('먼저 영상을 불러와 주세요.'); return; }
+    if (sd.cam && sd.cam.active) { toast('실시간 카메라에서는 지난 장면으로 돌아갈 수 없어요.'); return; }
+    if (t == null || !isFinite(t)) return;
+    var v = sd.video;
+    try { v.pause(); } catch (e) {}
+    var d = isFinite(v.duration) ? v.duration : 0;
+    var target = d > 0 ? clamp(t, 0, d - 0.001) : Math.max(0, t);
+    try { v.currentTime = target; } catch (e) {}
+    sd.poseLastTime = -1;
+    sd.poseForce = true;
+    sd.ballLastTime = -1;
+    sd.ballForce = true;
+    resetTrail(sd);
+    requestTick();
+    updateTimes();
+    updatePlayUI();
+    flashEl($('timeMain'));
+    flashEl(sd.time);
+    var stage = $('stage' + state.active);
+    if (stage && stage.scrollIntoView) { try { stage.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }
+  }
+
   function updateDribbleHud(force) {
     if (!$('dribHud')) return;
     var sd = S[state.active];
@@ -4864,6 +5296,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     var out = state.mode === 'dribble' ? buildDribbleSteps(sd) : buildShotSteps(sd);
     if (state.mode !== 'dribble') updateShotReport(sd, out);
     updateReportHeader(loaded);
+    updateCoachHud(sd, loaded, out);
     var sig = JSON.stringify({
       m: state.mode, sm: state.styleMode, k: state.active, ld: loaded, st: out.style,
       ti: out.title, bd: out.badge, meta: out.meta,
@@ -4938,6 +5371,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     }
     if ($('reportTitle')) $('reportTitle').textContent = mode === 'dribble' ? '📊 드리블 분석 결과' : '📊 분석 결과';
     if ($('reportCard')) $('reportCard').setAttribute('aria-label', mode === 'dribble' ? '드리블 분석 결과 리포트' : '분석 결과 리포트');
+    if ($('coachCard')) $('coachCard').setAttribute('aria-label', mode === 'dribble' ? '드리블 교정 피드백' : '슛 교정 피드백');
     if ($('reportShot')) $('reportShot').hidden = mode !== 'shot';
     if ($('reportDrib')) $('reportDrib').hidden = mode !== 'dribble';
     if ($('summaryBar')) $('summaryBar').hidden = mode !== 'shot';
@@ -6941,6 +7375,15 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     };
     if ($('sumSeq')) $('sumSeq').addEventListener('click', onSeqClick);
     if ($('sumDribSeq')) $('sumDribSeq').addEventListener('click', onSeqClick);
+
+    /* 🎯 교정 피드백 항목 → 해당 장면으로 이동 후 일시정지 */
+    if ($('coachList')) $('coachList').addEventListener('click', function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest('.coach-item[data-time]') : null;
+      if (!b) return;
+      var t = parseFloat(b.getAttribute('data-time'));
+      if (!isFinite(t)) return;
+      jumpToCoachTime(t);
+    });
 
     $('modeSingle').addEventListener('click', function () { setCompare(false); });
     $('modeCompare').addEventListener('click', function () { setCompare(true); });
