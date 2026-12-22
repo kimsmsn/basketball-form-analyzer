@@ -4165,6 +4165,8 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     var tw = ctx.measureText(label).width;
     var w = Math.max(30, tw + 16), h = 24;
     x = clamp(x, cr.x + w / 2 + 2, cr.x + cr.w - w / 2 - 2);
+    /* 우상단 궤적·블랙모드 칩과 겹치지 않게 왼쪽으로 비켜 배치 */
+    if (x + w / 2 > cr.x + cr.w - 112 && y - h / 2 < cr.y + 80) x = cr.x + cr.w - 114 - w / 2;
     roundRectPath(ctx, x - w / 2, y - h / 2, w, h, 12);
     ctx.fillStyle = '#F97316';
     ctx.fill();
