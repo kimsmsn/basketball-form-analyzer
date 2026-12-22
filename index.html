@@ -1305,6 +1305,83 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
 .panel.camera .panel-bar{display:none;}
 .panel.mirror .stage video{transform:scaleX(-1);}
 .transport.cam-live .step,.transport.cam-live .play-big,.transport.cam-live .speed-chips{opacity:.35;pointer-events:none;}
+
+/* ────────────── 🏷 선수 1 · 선수 2 고정 슬롯 칩 (영상 바로 아래) ────────────── */
+.slot-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-top:8px;min-width:0;}
+.slot-chip{
+  min-height:44px;padding:0 14px;border-radius:999px;
+  background:var(--fill);border:1.5px solid var(--line);
+  color:var(--quiet);font-size:12.5px;font-weight:800;letter-spacing:.01em;
+  display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  transition:transform .12s ease,background .15s ease,border-color .15s ease,color .15s ease;
+}
+.slot-chip::before{content:"";width:7px;height:7px;border-radius:999px;background:var(--faint);flex:none;}
+.slot-chip:active{transform:scale(.96);}
+.slot-chip[aria-pressed="true"]{background:var(--orange);border-color:var(--orange);color:var(--on-orange);}
+.slot-chip[aria-pressed="true"]::before{background:var(--on-orange);}
+.slot-chip .slot-role{font-size:10.5px;font-weight:800;opacity:.78;}
+.panel:not(.loaded) .slot-bar{display:none;}
+
+/* ────────────── ↯ 수비수 돌파 각도 카드 (2단 분석/교정 카드 안, 감지 시에만) ────────────── */
+.beat-card{
+  display:flex;flex-direction:column;gap:5px;
+  background:var(--fill);border:1.5px solid rgba(34,211,238,.32);
+  border-radius:16px;padding:10px 12px;min-width:0;
+}
+.beat-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-width:0;}
+.beat-title{font-size:12.5px;font-weight:800;color:var(--cyan);letter-spacing:.01em;}
+.beat-tag{font-size:10.5px;font-weight:800;line-height:1;padding:4px 7px;border-radius:999px;background:rgba(34,211,238,.15);color:var(--cyan);white-space:nowrap;}
+.beat-now{font-size:17px;font-weight:800;letter-spacing:-.01em;line-height:1.3;color:var(--text);}
+.beat-stats{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:11.5px;font-weight:700;color:var(--quiet);}
+.beat-stat b{font-family:"Barlow Condensed",Pretendard,sans-serif;font-size:14px;font-weight:800;color:var(--text);margin-left:2px;}
+.beat-note{font-size:11px;font-weight:600;line-height:1.4;color:var(--faint);}
+.score-hud-beat{font-size:11px;font-weight:800;color:var(--cyan);margin-left:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* ────────────── 부가 섹션 접기 (타임라인 · 닮은꼴 TOP 3 · 4단계 정리) ────────────── */
+.sub-details{background:var(--card);border-radius:16px;min-width:0;overflow:hidden;}
+.sub-details>summary{
+  list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  min-height:44px;padding:9px 12px;user-select:none;-webkit-user-select:none;
+  font-size:12.5px;font-weight:800;color:var(--quiet);letter-spacing:.01em;
+}
+.sub-details>summary::-webkit-details-marker{display:none;}
+.sub-details[open]>summary{border-bottom:1px solid var(--line);color:var(--text);}
+.sub-sum{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;}
+.sub-sum-title{font-size:12.5px;font-weight:800;color:inherit;}
+.sub-sum-arrow{font-size:12px;font-weight:800;color:var(--quiet);flex:none;transition:transform .18s ease;}
+.sub-details[open]>summary .sub-sum-arrow,.steps-details[open]>summary .sub-sum-arrow{transform:rotate(180deg);}
+.sub-details>.seq-block{border-radius:0;background:transparent;padding:10px 12px 12px;}
+.sub-details>.report-match{border-radius:12px;margin:10px 12px 12px;width:auto;}
+.match-details>.report-match{min-height:70px;}
+
+/* 4단계 정리: 기본 접힘 details 카드 */
+.steps-card.steps-details{padding:0;gap:0;}
+.steps-details>summary{
+  list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  min-height:54px;padding:12px 14px;user-select:none;-webkit-user-select:none;
+}
+.steps-details>summary::-webkit-details-marker{display:none;}
+.steps-details>summary .card-title-row{margin-bottom:0;flex:1;min-width:0;justify-content:flex-start;gap:8px;flex-wrap:wrap;}
+.steps-details>summary .count{margin-left:auto;}
+.steps-details[open]>summary{border-bottom:1px solid var(--line);}
+.steps-body{padding:12px 14px 14px;display:flex;flex-direction:column;min-width:0;}
+
+/* 2단: 분석 결과 + 교정 피드백을 한 덩어리로 붙여 본다 */
+.result-stack{display:flex;flex-direction:column;gap:8px;min-width:0;}
+.result-stack .card{padding:12px 13px;}
+.result-stack .report-card{gap:8px;}
+.result-stack .coach-card{gap:8px;}
+
+/* ── HUD 컴팩트 알약: 영상 위 공간을 덜 가리게 궤적·블랙모드·점수 줄을 작게 ── */
+.trail-chip{top:8px;right:8px;min-height:30px;padding:0 9px;font-size:11px;gap:5px;letter-spacing:0;}
+.trail-chip::before{width:6px;height:6px;box-shadow:0 0 5px #4ADE80;}
+.trail-chip.black-chip{top:42px;}
+.score-hud{left:8px;top:8px;max-width:calc(100% - 86px);min-height:30px;padding:2px 9px 3px;border-radius:11px;gap:3px;}
+.score-hud-num{font-size:18px;}
+.score-hud-unit{font-size:11px;}
+.score-hud-label{font-size:11px;}
+.score-hud-basis{font-size:9.5px;margin-left:1px;}
+.score-hud-beat{font-size:10px;margin-left:2px;}
 </style>
 </head>
 <body>
@@ -1369,8 +1446,13 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
                 <span class="score-hud-num" id="scoreHudNumA">–</span><span class="score-hud-unit">점</span>
                 <span class="score-hud-label" id="scoreHudLabelA"></span>
                 <span class="score-hud-basis" id="scoreHudBasisA"></span>
+                <span class="score-hud-beat" id="scoreHudBeatA" hidden></span>
               </div>
               <span class="viol-badge" id="violBadgeA" hidden role="alert"></span>
+            </div>
+            <div class="slot-bar" id="slotBarA" role="group" aria-label="분석 선수 선택" hidden>
+              <button type="button" class="slot-chip" data-slot="0" aria-pressed="false">선수 1</button>
+              <button type="button" class="slot-chip" data-slot="1" aria-pressed="false" hidden>선수 2</button>
             </div>
             <div class="cam-bar" id="camBarA" role="group" aria-label="실시간 카메라 제어">
               <button type="button" class="btn tiny cam-start" id="camStartA">📷 실시간 카메라</button>
@@ -1416,8 +1498,13 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
                 <span class="score-hud-num" id="scoreHudNumB">–</span><span class="score-hud-unit">점</span>
                 <span class="score-hud-label" id="scoreHudLabelB"></span>
                 <span class="score-hud-basis" id="scoreHudBasisB"></span>
+                <span class="score-hud-beat" id="scoreHudBeatB" hidden></span>
               </div>
               <span class="viol-badge" id="violBadgeB" hidden role="alert"></span>
+            </div>
+            <div class="slot-bar" id="slotBarB" role="group" aria-label="비교 영상 분석 선수 선택" hidden>
+              <button type="button" class="slot-chip" data-slot="0" aria-pressed="false">선수 1</button>
+              <button type="button" class="slot-chip" data-slot="1" aria-pressed="false" hidden>선수 2</button>
             </div>
             <div class="panel-bar">
               <button type="button" class="mini-play" id="playB" aria-label="B 영상 재생" disabled></button>
@@ -1448,7 +1535,8 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
         </div>
       </section>
 
-      <!-- ── 📊 분석 결과 리포트 카드 ── -->
+      <!-- ── 2단: 📊 분석 결과 + 🎯 교정 피드백 (한눈에 보는 분석/교정 카드) ── -->
+      <div class="result-stack">
       <section class="card report-card" id="reportCard" aria-label="분석 결과 리포트">
         <div class="card-title-row report-head">
           <h2 class="report-title" id="reportTitle">📊 분석 결과</h2>
@@ -1480,22 +1568,28 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
             </div>
           </div>
 
-          <div class="seq-block" id="sumSeqBlock" aria-label="내 슈팅 쏘는 순서">
-            <div class="seq-head">
-              <span class="seq-title">내 슈팅 쏘는 순서</span>
-              <span class="seq-note" id="sumSeqNote">영상을 불러오고 재생하면 순서가 채워져요</span>
+          <details class="sub-details" id="sumSeqDetails">
+            <summary class="sub-sum"><span class="sub-sum-title">슈팅 순서 타임라인</span><span class="sub-sum-arrow" aria-hidden="true">▼</span></summary>
+            <div class="seq-block" id="sumSeqBlock" aria-label="내 슈팅 쏘는 순서">
+              <div class="seq-head">
+                <span class="seq-title">내 슈팅 쏘는 순서</span>
+                <span class="seq-note" id="sumSeqNote">영상을 불러오고 재생하면 순서가 채워져요</span>
+              </div>
+              <div class="seq-flow" id="sumSeq" role="group" aria-label="슈팅 순서 타임라인"></div>
             </div>
-            <div class="seq-flow" id="sumSeq" role="group" aria-label="슈팅 순서 타임라인"></div>
-          </div>
+          </details>
 
-          <button type="button" class="sum-card match report-match" id="sumMatch" aria-label="닮은 NBA 슛폼 1위 — 탭하면 TOP 3 상세 열기">
-            <span class="sum-label">닮은 NBA 슛폼 1위</span>
-            <span class="sum-main">
-              <span class="sum-name" id="sumMatchName">–</span>
-              <span class="sum-arrow" aria-hidden="true">TOP 3 ▸</span>
-            </span>
-            <span class="sum-sub"><span class="sum-pct" id="sumMatchPct">–</span> <span id="sumMatchSub">영상을 재생하면 찾아줘요</span></span>
-          </button>
+          <details class="sub-details match-details" id="sumMatchDetails">
+            <summary class="sub-sum"><span class="sub-sum-title">닮은 NBA 슛폼 TOP 3</span><span class="sub-sum-arrow" aria-hidden="true">▼</span></summary>
+            <button type="button" class="sum-card match report-match" id="sumMatch" aria-label="닮은 NBA 슛폼 1위 — 탭하면 TOP 3 상세 열기">
+              <span class="sum-label">닮은 NBA 슛폼 1위</span>
+              <span class="sum-main">
+                <span class="sum-name" id="sumMatchName">–</span>
+                <span class="sum-arrow" aria-hidden="true">TOP 3 ▸</span>
+              </span>
+              <span class="sum-sub"><span class="sum-pct" id="sumMatchPct">–</span> <span id="sumMatchSub">영상을 재생하면 찾아줘요</span></span>
+            </button>
+          </details>
         </div>
 
         <!-- 드리블 분석 결과 -->
@@ -1523,22 +1617,28 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
             </div>
           </div>
 
-          <div class="seq-block" id="sumDribSeqBlock" aria-label="드리블 진행 순서">
-            <div class="seq-head">
-              <span class="seq-title">드리블 진행 순서</span>
-              <span class="seq-note" id="sumDribSeqNote">영상을 불러오고 재생하면 순서가 채워져요</span>
+          <details class="sub-details" id="sumDribSeqDetails">
+            <summary class="sub-sum"><span class="sub-sum-title">드리블 진행 순서</span><span class="sub-sum-arrow" aria-hidden="true">▼</span></summary>
+            <div class="seq-block" id="sumDribSeqBlock" aria-label="드리블 진행 순서">
+              <div class="seq-head">
+                <span class="seq-title">드리블 진행 순서</span>
+                <span class="seq-note" id="sumDribSeqNote">영상을 불러오고 재생하면 순서가 채워져요</span>
+              </div>
+              <div class="seq-flow" id="sumDribSeq" role="group" aria-label="드리블 순서 타임라인"></div>
             </div>
-            <div class="seq-flow" id="sumDribSeq" role="group" aria-label="드리블 순서 타임라인"></div>
-          </div>
+          </details>
 
-          <button type="button" class="sum-card match report-match" id="sumDribStyle" aria-label="닮은 드리블 스타일 1위 — 탭하면 TOP 3 상세 열기">
-            <span class="sum-label">닮은 드리블 스타일 1위</span>
-            <span class="sum-main">
-              <span class="sum-name" id="sumDribName">–</span>
-              <span class="sum-arrow" aria-hidden="true">TOP 3 ▸</span>
-            </span>
-            <span class="sum-sub"><span class="sum-pct" id="sumDribPct">–</span> <span id="sumDribSub">영상을 재생하면 찾아줘요</span></span>
-          </button>
+          <details class="sub-details match-details" id="sumDribMatchDetails">
+            <summary class="sub-sum"><span class="sub-sum-title">닮은 드리블 스타일 TOP 3</span><span class="sub-sum-arrow" aria-hidden="true">▼</span></summary>
+            <button type="button" class="sum-card match report-match" id="sumDribStyle" aria-label="닮은 드리블 스타일 1위 — 탭하면 TOP 3 상세 열기">
+              <span class="sum-label">닮은 드리블 스타일 1위</span>
+              <span class="sum-main">
+                <span class="sum-name" id="sumDribName">–</span>
+                <span class="sum-arrow" aria-hidden="true">TOP 3 ▸</span>
+              </span>
+              <span class="sum-sub"><span class="sum-pct" id="sumDribPct">–</span> <span id="sumDribSub">영상을 재생하면 찾아줘요</span></span>
+            </button>
+          </details>
         </div>
       </section>
 
@@ -1566,6 +1666,19 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
             <span class="score-basis" id="coachScoreBasis"></span>
           </span>
         </div>
+        <div class="beat-card" id="beatCard" hidden aria-label="수비수 돌파 각도 (가상 3D 추정)">
+          <div class="beat-head">
+            <span class="beat-title">↯ 수비수 돌파 각도</span>
+            <span class="beat-tag" id="beatTag">가상 3D 추정</span>
+          </div>
+          <div class="beat-now" id="beatNow">–</div>
+          <div class="beat-stats">
+            <span class="beat-stat">평균 <b id="beatAvg">–</b></span>
+            <span class="beat-stat">최대 <b id="beatMax">–</b></span>
+            <span class="beat-stat">주로 <b id="beatDir">–</b></span>
+          </div>
+          <div class="beat-note" id="beatNote">단일 카메라 화면에서 몸 크기로 앞뒤 깊이(z)를 추정한 탑뷰 기준 참고값이에요. (가상 3D 추정)</div>
+        </div>
         <p class="hint coach-empty" id="coachEmpty">영상을 재생하거나 실시간 카메라를 켜면 측정 수치에 맞춰 고칠 점을 바로 짚어드려요.</p>
         <div class="coach-good" id="coachGood" hidden role="status">
           <span class="coach-good-mark" aria-hidden="true">✓</span>
@@ -1580,24 +1693,30 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
           <div class="coach-warns-list" id="coachWarnsList"></div>
         </div>
       </section>
+      </div>
 
-      <!-- ── 스타일별 슛 단계 / 드리블 흐름 정리 ── -->
-      <section class="card steps-card" id="stepsCard" aria-label="슛 단계 정리">
-        <div class="card-title-row">
-          <h2 id="stepsTitle">4단계 슛폼 정리</h2>
-          <span class="count" id="stepsMeta">따라 하기 가이드</span>
-        </div>
-        <div class="style-row" id="styleRow">
-          <div class="seg style-seg" id="styleSeg" role="group" aria-label="슛 스타일 기준">
-            <button type="button" class="seg-btn active" data-style="auto">자동 판별</button>
-            <button type="button" class="seg-btn" data-style="one">원모션</button>
-            <button type="button" class="seg-btn" data-style="two">투모션</button>
+      <!-- ── 3단: 부가 섹션 (기본 접힘) — 스타일별 슛 단계 / 드리블 흐름 정리 ── -->
+      <details class="card steps-card steps-details" id="stepsCard" aria-label="슛 단계 정리">
+        <summary class="steps-summary">
+          <span class="card-title-row">
+            <h2 id="stepsTitle">4단계 슛폼 정리</h2>
+            <span class="count" id="stepsMeta">따라 하기 가이드</span>
+          </span>
+          <span class="sub-sum-arrow" aria-hidden="true">▼</span>
+        </summary>
+        <div class="steps-body">
+          <div class="style-row" id="styleRow">
+            <div class="seg style-seg" id="styleSeg" role="group" aria-label="슛 스타일 기준">
+              <button type="button" class="seg-btn active" data-style="auto">자동 판별</button>
+              <button type="button" class="seg-btn" data-style="one">원모션</button>
+              <button type="button" class="seg-btn" data-style="two">투모션</button>
+            </div>
+            <span class="style-badge" id="styleBadge">영상을 재생하면 원모션·투모션을 자동으로 판별해요</span>
           </div>
-          <span class="style-badge" id="styleBadge">영상을 재생하면 원모션·투모션을 자동으로 판별해요</span>
+          <ol class="step-list" id="stepList"></ol>
+          <p class="hint" id="stepsHint">영상을 재생하면 판별된 스타일(원모션·투모션)에 맞춰 단계가 바뀌고, 각 단계에 내 수치가 채워져요. [이 장면 보기]로 그 순간에 멈춰 볼 수 있어요.</p>
         </div>
-        <ol class="step-list" id="stepList"></ol>
-        <p class="hint" id="stepsHint">영상을 재생하면 판별된 스타일(원모션·투모션)에 맞춰 단계가 바뀌고, 각 단계에 내 수치가 채워져요. [이 장면 보기]로 그 순간에 멈춰 볼 수 있어요.</p>
-      </section>
+      </details>
 
       <!-- ── 고급 도구 (기본 접힘) ── -->
       <details class="card adv-card" id="advDetails">
@@ -2234,6 +2353,44 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     shortUpdown: '업&다운 의심 · 점프 후 착지',
     shortDouble: '더블 드리블 의심 · 정지 후 재드리블'
   };
+  /* ── 🏷 분석 가능한 주요 선수(선수 1·선수 2) 고정 슬롯 기준 ──
+     - 배경행인·부분 가림 인물은 즉시 제외한다: 화면 면적 최소치 + 핵심 관절(어께·골반·무릎·팔꿈치) 유효 수·평균 가시도
+     - 영상을 불러오면 주요 프레임 6곳을 짧게 훑어(사전 스캔) 분석 가능한 주요 인물 최대 2명을 선수 1·선수 2로 고정한다 */
+  var SLOT = {
+    MAX: 2,
+    KEY_JOINTS: [11, 12, 23, 24, 25, 26, 13, 14],   /* 어께 11·12, 골반 23·24, 무릎 25·26, 팔꿈치 13·14 */
+    KEY_VIS_MIN: 0.4,       /* 유효 관절로 세는 최소 가시도 */
+    MIN_KEY_VALID: 5,       /* 8개 핵심 관절 중 최소 5개 유효 */
+    MIN_AVG_VIS: 0.45,      /* 핵심 관절 평균 가시도 */
+    MIN_AREA: 0.012,        /* 화면 면적(가로세로 비율 보정) 미만은 ‘작은 배경 인물’로 제외 */
+    MIN_H: 0.14,            /* 화면 높이 대비 키(bbox 높이) */
+    GATE_K: 0.45, GATE_MIN: 0.18, GATE_MAX: 0.42,  /* 슬롯 추적 허용 거리(bbox 높이 비례) */
+    PRESCAN_N: 6,           /* 사전 스캔 표본 프레임 수 */
+    PRESCAN_MIN_SUPPORT: 2, /* 사전 스캔에서 최소 2프레임 이상 잡힌 인물만 주요 인물로 */
+    LIVE_REACQUIRE: 2.5     /* 실시간 카메라: 슬롯을 오래 놓쳤을 때 새 인물로 다시 채움(초) */
+  };
+
+  /* ── ↯ 수비수 돌파 각도 (가상 3D 탑뷰 추정) ──
+     단일 카메라 화면에서 ① 좌우(X)는 선수 위치, ② 앞뒤 깊이(Z)는 몸통 길이의 역수(z = K / torso)로 추정해
+     코트 바닥 (X, Z) 평면의 탑뷰 좌표를 만든다. (z가 클수록 카메라에서 먼 쪽)
+     - 공격수 최근 이동 벡터 v(ΔX, ΔZ)와 수비수 정면 방향(공격수→수비수 벡터 + worldLandmarks 어께선 법선) 사이의 각도
+     - 0° = 수비수 정면 돌파, 90° = 완전 측면 횡이동. 방향은 수비수 기준 왼쪽/오른쪽/정면
+     - 공격수가 거의 정지(|v| < MIN_SPEED)였거나 수비수가 없으면 각도를 띄우지 않는다 */
+  var BEAT = {
+    K: 0.18,            /* z = K / 몸통 길이(프레임 높이 비율) — 몸이 클수록(가까울수록) z가 작아진다 */
+    MIN_TORSO: 0.035,
+    MIN_SPEED: 0.18,    /* 탑뷰 단위/초 — 이보다 느리면 ‘정지’로 보고 각도 숨김 */
+    MIN_DEF_DIST: 0.04, /* 공격수와 수비수 탑뷰 거리가 이보다 가까우면(겹침) 제외 */
+    FRONT_DEG: 12,      /* 이 각도 이하면 ‘정면 돌파’로 표기 */
+    OLD_MIN: 0.10,      /* 속도 계산에 쓰는 과거 표본 최소 간격(초) */
+    WIN: 0.6,           /* 속도 계산 최대 구간(초) */
+    HIST_MAX: 1.2,      /* 슬롯별 탑뷰 위치 보관(초) */
+    DEF_FRESH: 0.4,     /* 수비수 감지가 이보다 오래되면 각도 숨김(초) */
+    CUR_FRESH: 0.45,    /* 표시 중인 각도 유효 시간(영상 시간) */
+    W_WORLD: 0.6,       /* 수비수 정면(월드 어께선 법선) 가중치 — 나머지는 공격수→수비수 벡터 */
+    SAMPLES_MAX: 6000
+  };
+
   var TRAIL_WINDOW_DRIB = 2.2;
   var TRAIL_MAX_DRIB = 70;
   var TRAIL_GAP_DRIB = 0.9;
@@ -2279,7 +2436,12 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
       selectedPose: null,
       selectedHip: null,
       userSelected: false,
-      pickMode: true,
+      pickMode: false,
+      slots: [],            /* 선수 1·선수 2 고정 슬롯 (최대 2명) */
+      activeSlot: 0,        /* 지금 데이터를 보는 슬롯 (0 = 선수 1) */
+      roster: null,         /* 사전 스캔으로 찾은 주요 인물 씨앗 */
+      prescanToken: 0,      /* 사전 스캔 취소용 토큰 (새 영상·카메라 전환 시 증가) */
+      prescanBusy: false,
       kneePts: null,
       kneeSide: null,
       kneeAngle: null,
@@ -2318,6 +2480,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     };
     sd.repickBtn = $('repick' + key);
     sd.pickHint = $('pickHint' + key);
+    sd.slotBar = $('slotBar' + key);
     sd.ctx = sd.canvas.getContext('2d');
     initPoseSmooth(sd);
     return sd;
@@ -2846,6 +3009,8 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     } else {
       drawTrail(ctx, sd, cr);
     }
+    /* ↯ 수비수 돌파 각도: 두 선수 슬롯이 모두 잡혔고 공격수가 움직일 때만 (단일 인물 영상은 안 그림) */
+    if (POSE.enabled && sd.slots && sd.slots.length > 1) drawBeatOverlay(ctx, sd, cr);
     if (BALL.enabled && sd.ballTrail && sd.ballTrail.length) drawBallOverlay(ctx, sd, cr);
     for (var i = 0; i < sd.shapes.length; i++) drawShape(ctx, sd.shapes[i], cr, null);
     if (sd.drag) drawShape(ctx, sd.drag, cr, null);
@@ -3023,6 +3188,683 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     };
   }
 
+  /* ────────────── 🏷 분석 가능한 인물 필터 · 선수 1/2 고정 슬롯 · 사전 스캔 ────────────── */
+  function poseKeyQuality(lms) {
+    var valid = 0, sum = 0, n = SLOT.KEY_JOINTS.length;
+    for (var i = 0; i < n; i++) {
+      var p = lms && lms[SLOT.KEY_JOINTS[i]];
+      if (!p) continue;
+      var v = lmVis(p);
+      sum += v;
+      if (v >= SLOT.KEY_VIS_MIN) valid++;
+    }
+    return { valid: valid, avgVis: sum / n };
+  }
+
+  /* 배경 행인·관객·부분 가림 인물은 여기서 걸러 포즈 후보에서 즉시 제외한다 */
+  function isAnalyzablePose(sp) {
+    if (!sp || !sp.lms || sp.lms.length < 33) return false;
+    if (!(sp.area >= SLOT.MIN_AREA) || !(sp.h >= SLOT.MIN_H)) return false;
+    var q = poseKeyQuality(sp.lms);
+    if (q.valid < SLOT.MIN_KEY_VALID || q.avgVis < SLOT.MIN_AVG_VIS) return false;
+    return true;
+  }
+
+  function poseTorsoLength(lms, aspect) {
+    if (!lms) return 0;
+    var sL = lms[11], sR = lms[12], hL = lms[23], hR = lms[24];
+    if (!sL || !sR || !hL || !hR) return 0;
+    if (lmVis(sL) < 0.3 || lmVis(sR) < 0.3 || lmVis(hL) < 0.3 || lmVis(hR) < 0.3) return 0;
+    var sx = (sL.x + sR.x) / 2, sy = (sL.y + sR.y) / 2;
+    var hx = (hL.x + hR.x) / 2, hy = (hL.y + hR.y) / 2;
+    return Math.hypot((sx - hx) * aspect, sy - hy);
+  }
+
+  function newBeatState() {
+    return { samples: [], cur: null, lastAt: null };
+  }
+
+  function newSlot(idx) {
+    return {
+      idx: idx, label: '선수 ' + (idx + 1),
+      hip: null, w: 0, h: 0, area: 0, torso: 0, world: null,
+      pose: null, lastT: null, missSince: null, misses: 0, seen: 0,
+      hist: [], beat: newBeatState(), seeded: false
+    };
+  }
+
+  function resetBeats(sd) {
+    if (!sd || !sd.slots) return;
+    sd.slots.forEach(function (sl) { sl.beat = newBeatState(); sl.hist = []; });
+  }
+
+  function resetSlots(sd) {
+    if (!sd) return;
+    sd.prescanToken = (sd.prescanToken || 0) + 1;
+    sd.prescanBusy = false;
+    sd.roster = null;
+    sd.extraCand = null;
+    sd.slots = [];
+    sd.activeSlot = 0;
+    sd.userSelected = false;
+    sd.pickMode = false;
+    updateSlotUI(sd);
+  }
+
+  /* ── 가상 3D 탑뷰 좌표: X = 좌우(화면 기준), Z = 앞뒤 깊이(클수록 먼 쪽) ──
+     z = K / 몸통 길이(화면 높이 대비) — 사람이 클수록(가까울수록) z가 작아진다. X = (x-0.5)*aspect*z */
+  function beatTopPos(hip, torso, aspect, mirror) {
+    if (!hip) return null;
+    var size = Math.max(BEAT.MIN_TORSO, torso || 0);
+    var z = BEAT.K / size;
+    var xn = (hip.x - 0.5) * aspect * (mirror ? -1 : 1) * z;
+    return { x: xn, z: z, size: size };
+  }
+
+  /* worldLandmarks(존재 시)의 어께선(11↔12) 법선을 코(0) 쪽으로 정렬해 ‘몸통 정면’ 3D 벡터를 탑뷰(X,Z)로
+     MediaPipe world: x+ = 화면 오른쪽, z+ = 카메라에서 먼 쪽 */
+  function worldFacingTop(pose, mirror) {
+    var w = pose && pose.world;
+    if (!w || w.length < 33) return null;
+    var L = w[11], R = w[12], nose = w[0];
+    if (!L || !R) return null;
+    if (Math.min(lmVis(L), lmVis(R)) < 0.4) return null;
+    var lx = R.x - L.x, lz = R.z - L.z;
+    var fx = -lz, fz = lx;
+    var m = Math.hypot(fx, fz);
+    if (!(m > 1e-6)) return null;
+    fx /= m; fz /= m;
+    if (nose && lmVis(nose) >= 0.3) {
+      var nx = nose.x - (L.x + R.x) / 2, nz = nose.z - (L.z + R.z) / 2;
+      if (Math.hypot(nx, nz) > 0.02 && (fx * nx + fz * nz) < 0) { fx = -fx; fz = -fz; }
+    }
+    if (mirror) fx = -fx;
+    return { x: fx, z: fz };
+  }
+
+  /* 공격수 이동 벡터(attPrev→attNow, dt)와 수비수 정면 기준선 사이의 탑뷰 각도 (순수 함수)
+     - 0° = 수비수 정면으로 파고드는 방향, 90° = 수평 횡이동
+     - 수비수 정면: worldLandmarks 어께선 법선(있으면 60%) + 공격수→수비수 벡터(40%) */
+  function computeBeatVector(attPrev, attNow, dt, defNow, defFacing) {
+    if (!attPrev || !attNow || !defNow || !(dt > 0.02)) return null;
+    var vx = (attNow.x - attPrev.x) / dt, vz = (attNow.z - attPrev.z) / dt;
+    var speed = Math.hypot(vx, vz);
+    var tdx = defNow.x - attNow.x, tdz = defNow.z - attNow.z;
+    var dist = Math.hypot(tdx, tdz);
+    if (speed < BEAT.MIN_SPEED || dist < BEAT.MIN_DEF_DIST) return null;
+    var bx, bz;
+    if (defFacing && (Math.abs(defFacing.x) + Math.abs(defFacing.z)) > 0.01) {
+      var w = BEAT.W_WORLD;
+      bx = (1 - w) * (tdx / dist) + w * (-defFacing.x);
+      bz = (1 - w) * (tdz / dist) + w * (-defFacing.z);
+    } else {
+      bx = tdx / dist; bz = tdz / dist;
+    }
+    var bm = Math.hypot(bx, bz);
+    if (!(bm > 1e-6)) return null;
+    bx /= bm; bz /= bm;
+    var vhx = vx / speed, vhz = vz / speed;
+    var cos = clamp(vhx * bx + vhz * bz, -1, 1);
+    var angle = Math.acos(cos) * 180 / Math.PI;
+    /* 수비수 정면 f = -b 기준 오른쪽 벡터 = (f.z, -f.x) = (-b.z, b.x) */
+    var sideVal = vhx * (-bz) + vhz * bx;
+    var dir = angle <= BEAT.FRONT_DEG ? '정면' : (sideVal >= 0 ? '오른쪽' : '왼쪽');
+    return {
+      angle: Math.round(angle * 10) / 10, dir: dir, side: sideVal >= 0 ? 'right' : 'left',
+      vx: vx, vz: vz, speed: speed, ax: attNow.x, az: attNow.z, dx: defNow.x, dz: defNow.z,
+      bx: bx, bz: bz, world: !!defFacing
+    };
+  }
+
+  function beatSummary(beat) {
+    if (!beat || !beat.samples || !beat.samples.length) return null;
+    var s = beat.samples, n = s.length, sum = 0, max = -1, maxDir = null;
+    var wsum = { '왼쪽': 0, '오른쪽': 0, '정면': 0 };
+    for (var i = 0; i < n; i++) {
+      var a = s[i].angle || 0;
+      sum += a;
+      if (a > max) { max = a; maxDir = s[i].dir; }
+      if (wsum[s[i].dir] != null) wsum[s[i].dir] += a;
+    }
+    var dir = '정면', best = -1;
+    ['왼쪽', '오른쪽', '정면'].forEach(function (k) { if (wsum[k] > best) { best = wsum[k]; dir = k; } });
+    return { count: n, avg: Math.round((sum / n) * 10) / 10, max: Math.round(max * 10) / 10, maxDir: maxDir, dir: dir, cur: beat.cur || null };
+  }
+
+  function slotProminence(sp) {
+    var cd = Math.hypot((sp.center.x - 0.5), sp.center.y - 0.5);
+    return (sp.area + 0.01) / (0.2 + cd);
+  }
+
+  function applyPoseToSlot(sd, sl, sp, t, aspect, hard) {
+    var hip = sp.hip;
+    if (hard || !sl.hip) {
+      sl.hip = { x: hip.x, y: hip.y };
+      sl.w = sp.w; sl.h = sp.h; sl.area = sp.area;
+      sl.torso = poseTorsoLength(sp.lms, aspect) || (sp.h * 0.35) || BEAT.MIN_TORSO;
+    } else {
+      var k = 0.62;
+      sl.hip = { x: sl.hip.x + (hip.x - sl.hip.x) * k, y: sl.hip.y + (hip.y - sl.hip.y) * k };
+      sl.w = sl.w + (sp.w - sl.w) * 0.5;
+      sl.h = sl.h + (sp.h - sl.h) * 0.5;
+      sl.area = sp.area;
+      var tr = poseTorsoLength(sp.lms, aspect) || (sp.h * 0.35);
+      sl.torso = sl.torso + (tr - sl.torso) * 0.35;
+    }
+    sl.pose = sp; sl.world = sp.world || null; sl.lastT = t; sl.misses = 0; sl.missSince = null; sl.seen = (sl.seen || 0) + 1;
+  }
+
+  function slotGate(sl) { return clamp(SLOT.GATE_K * (sl.h || 0.3) + 0.12, SLOT.GATE_MIN, SLOT.GATE_MAX); }
+
+  function createSlotFromPose(sd, idx, sp, t, aspect) {
+    var sl = newSlot(idx);
+    sl.seeded = true;
+    applyPoseToSlot(sd, sl, sp, t, aspect, true);
+    return sl;
+  }
+
+  /* 매 프레임: 필터링된 분석 가능 후보를 선수 1·2 슬롯에만 배정하고 3번째 이후 인물은 버린다 */
+  function assignSlots(sd, list, t, aspect) {
+    var slots = sd.slots;
+    if (!slots.length && list.length) {
+      var picked = [];
+      if (sd.roster && sd.roster.length) {
+        sd.roster.forEach(function (seed) {
+          if (picked.length >= SLOT.MAX) return;
+          var best = -1, bestD = Infinity;
+          for (var i = 0; i < list.length; i++) {
+            if (picked.indexOf(list[i]) >= 0) continue;
+            var d = Math.hypot((list[i].hip.x - seed.hip.x) * aspect, list[i].hip.y - seed.hip.y);
+            if (d < bestD) { bestD = d; best = i; }
+          }
+          if (best >= 0 && bestD <= clamp(0.6 * (seed.h || 0.3) + 0.12, 0.18, 0.45)) picked.push(list[best]);
+        });
+      }
+      if (!picked.length) {
+        var ranked = list.slice().sort(function (a, b) { return slotProminence(b) - slotProminence(a); });
+        picked = ranked.slice(0, SLOT.MAX);
+      }
+      for (var s = 0; s < picked.length && slots.length < SLOT.MAX; s++) slots.push(createSlotFromPose(sd, slots.length, picked[s], t, aspect));
+      updateSlotUI(sd);
+    }
+    var pairs = [];
+    for (var si = 0; si < slots.length; si++) {
+      var sl = slots[si];
+      if (!sl.hip) continue;
+      var gate = slotGate(sl);
+      for (var pi = 0; pi < list.length; pi++) {
+        var d2 = Math.hypot((list[pi].hip.x - sl.hip.x) * aspect, list[pi].hip.y - sl.hip.y);
+        if (d2 <= gate) pairs.push({ si: si, pi: pi, d: d2 });
+      }
+    }
+    pairs.sort(function (a, b) { return a.d - b.d; });
+    var usedSlot = {}, usedPose = {};
+    for (var p = 0; p < pairs.length; p++) {
+      var pr = pairs[p];
+      if (usedSlot[pr.si] || usedPose[pr.pi]) continue;
+      usedSlot[pr.si] = true; usedPose[pr.pi] = true;
+      applyPoseToSlot(sd, slots[pr.si], list[pr.pi], t, aspect, false);
+    }
+    for (var u = 0; u < slots.length; u++) {
+      if (usedSlot[u]) continue;
+      var su = slots[u];
+      su.pose = null;
+      su.misses = (su.misses || 0) + 1;
+      if (su.missSince == null) su.missSince = t;
+    }
+    /* 아직 슬롯이 2개 미만: 2프레임 연속 꾸준히 잡히는 남는 인물이 있으면 새 슬롯으로 확정 (스치는 배경 인물 제외) */
+    if (slots.length < SLOT.MAX) {
+      var extra = null;
+      for (var e = 0; e < list.length; e++) {
+        if (usedPose[e]) continue;
+        if (!extra || slotProminence(list[e]) > slotProminence(extra)) extra = list[e];
+      }
+      if (extra) {
+        var ec = sd.extraCand;
+        if (ec && Math.hypot((extra.hip.x - ec.hip.x) * aspect, extra.hip.y - ec.hip.y) <= clamp(0.6 * (ec.h || 0.3) + 0.12, 0.18, 0.45)) {
+          ec.count++; ec.hip = { x: extra.hip.x, y: extra.hip.y }; ec.h = extra.h;
+        } else {
+          ec = sd.extraCand = { hip: { x: extra.hip.x, y: extra.hip.y }, h: extra.h, count: 1 };
+        }
+        if (ec.count >= 2) {
+          slots.push(createSlotFromPose(sd, slots.length, extra, t, aspect));
+          sd.extraCand = null;
+          updateSlotUI(sd);
+        }
+      } else sd.extraCand = null;
+    }
+    /* 실시간 카메라: 오래 놓친 슬롯은 남는 분석 가능 인물로 다시 채운다 (영상 파일은 슬롯 고정) */
+    if (sd.cam && sd.cam.active) {
+      for (var r = 0; r < slots.length; r++) {
+        if (usedSlot[r]) continue;
+        var sr = slots[r];
+        var since = sr.missSince != null ? (t - sr.missSince) : 0;
+        if (since < SLOT.LIVE_REACQUIRE) continue;
+        var cand = -1, cd = Infinity;
+        for (var c = 0; c < list.length; c++) {
+          if (usedPose[c]) continue;
+          var dd = sr.hip ? Math.hypot((list[c].hip.x - sr.hip.x) * aspect, list[c].hip.y - sr.hip.y) : 0;
+          if (dd < cd) { cd = dd; cand = c; }
+        }
+        if (cand >= 0) {
+          usedPose[cand] = true;
+          applyPoseToSlot(sd, sr, list[cand], t, aspect, true);
+          sr.beat = newBeatState(); sr.hist = [];
+          if (r === sd.activeSlot) clearMeasurement(sd, false);
+        }
+      }
+    }
+  }
+
+  /* ── 사전 스캔: 영상의 주요 프레임 6곳을 짧게 훑어 분석 가능한 주요 인물 최대 2명을 찾는다 ── */
+  function clusterPrescan(obs, aspect, total) {
+    var clusters = [];
+    for (var i = 0; i < obs.length; i++) {
+      var o = obs[i], found = null;
+      for (var c = 0; c < clusters.length; c++) {
+        var cl = clusters[c];
+        var gate = clamp(0.6 * (cl.h || 0.3) + 0.12, 0.18, 0.45);
+        if (Math.hypot((o.hip.x - cl.hip.x) * aspect, o.hip.y - cl.hip.y) <= gate) { found = cl; break; }
+      }
+      if (!found) { found = { hip: { x: o.hip.x, y: o.hip.y }, w: o.w, h: o.h, areaSum: 0, frames: {}, support: 0, count: 0 }; clusters.push(found); }
+      found.count++;
+      found.areaSum += o.area;
+      var wk = 1 / found.count;
+      found.hip = { x: found.hip.x + (o.hip.x - found.hip.x) * wk, y: found.hip.y + (o.hip.y - found.hip.y) * wk };
+      found.w = found.w + (o.w - found.w) * wk; found.h = found.h + (o.h - found.h) * wk;
+      if (!found.frames[o.frame]) { found.frames[o.frame] = true; found.support++; }
+    }
+    var minSup = Math.min(SLOT.PRESCAN_MIN_SUPPORT, Math.max(1, total - 1));
+    var keep = clusters.filter(function (cl) { return cl.support >= minSup; });
+    keep.forEach(function (cl) { cl.score = (cl.areaSum / cl.count) * (1 + 0.15 * cl.support); });
+    keep.sort(function (a, b) { return b.score - a.score; });
+    return keep.slice(0, SLOT.MAX).map(function (cl) { return { hip: cl.hip, w: cl.w, h: cl.h, support: cl.support, score: cl.score }; });
+  }
+
+  function applyRoster(sd, roster) {
+    if (!sd || !sd.loaded || !roster || !roster.length) return;
+    sd.roster = roster;
+    if (sd.cam && sd.cam.active) return;
+    var slots = sd.slots, aspect = (sd.video.videoWidth || 16) / (sd.video.videoHeight || 9);
+    var unmatched = [];
+    roster.forEach(function (seed) {
+      var matched = false;
+      for (var s = 0; s < slots.length; s++) {
+        if (slots[s].hip && Math.hypot((slots[s].hip.x - seed.hip.x) * aspect, slots[s].hip.y - seed.hip.y) <= clamp(0.6 * (seed.h || 0.3) + 0.12, 0.18, 0.45)) { matched = true; break; }
+      }
+      if (!matched) unmatched.push(seed);
+    });
+    for (var i = 0; i < unmatched.length && slots.length < SLOT.MAX; i++) {
+      var seed = unmatched[i];
+      var sl = newSlot(slots.length);
+      sl.hip = { x: seed.hip.x, y: seed.hip.y }; sl.w = seed.w; sl.h = seed.h; sl.area = seed.w * seed.h;
+      sl.torso = Math.max(BEAT.MIN_TORSO, seed.h * 0.35); sl.seeded = true; sl.pose = null;
+      slots.push(sl);
+    }
+    updateSlotUI(sd);
+  }
+
+  function seekVideoEl(v, t) {
+    return new Promise(function (resolve) {
+      var done = false;
+      function fin() { if (done) return; done = true; v.removeEventListener('seeked', fin); resolve(); }
+      v.addEventListener('seeked', fin);
+      try { v.currentTime = t; } catch (e) { fin(); }
+      setTimeout(fin, 1500);
+    });
+  }
+
+  /* 사전 스캔 전용 라이트 모델: 본 감지(full 모델)의 추적 상태와 섞이지 않도록 별도 인스턴스를 쓴다 */
+  var PRESCAN_MODEL = { promise: null };
+  function loadPrescanLandmarker() {
+    if (PRESCAN_MODEL.promise) return PRESCAN_MODEL.promise;
+    PRESCAN_MODEL.promise = (async function () {
+      try {
+        var mod = await loadVisionMod();
+        var fileset = await loadVisionFileset();
+        var delegate = preferredDelegate();
+        var urls = POSE_LITE_URLS.concat(POSE_MODEL_URLS);
+        for (var u = 0; u < urls.length; u++) {
+          var opts = {
+            baseOptions: { modelAssetPath: urls[u], delegate: delegate },
+            runningMode: 'VIDEO', numPoses: 5,
+            minPoseDetectionConfidence: 0.6, minPosePresenceConfidence: 0.6, minTrackingConfidence: 0.6
+          };
+          try { return await mod.PoseLandmarker.createFromOptions(fileset, opts); }
+          catch (e1) {
+            if (delegate === 'GPU') {
+              try { opts.baseOptions.delegate = 'CPU'; return await mod.PoseLandmarker.createFromOptions(fileset, opts); }
+              catch (e2) {}
+            }
+          }
+        }
+      } catch (e) {}
+      return null;
+    })();
+    return PRESCAN_MODEL.promise;
+  }
+
+  function prescanVideo(sd) {
+    if (!sd || !sd.loaded || (sd.cam && sd.cam.active)) return;
+    if (!sd.url && !sd.dataUrl) return;
+    if (!POSE.enabled) return;
+    var token = ++sd.prescanToken;
+    sd.prescanBusy = !(sd.video && !sd.video.paused && !sd.video.ended);
+    (async function () {
+      var pv = null, lm = null;
+      try {
+        /* 재생·본 감지를 방해하지 않도록: 영상이 2.5초 이상 멈춰 있을 때만 조용히 사전 스캔을 시작한다.
+           (바로 재생을 누르면 연속 추적으로 슬롯을 만들고, 사전 스캔은 재생이 멈춘 뒤에 돕는다) */
+        var idleStart = null;
+        while (true) {
+          if (token !== sd.prescanToken || !sd.loaded || (sd.cam && sd.cam.active)) return;
+          var mv = sd.video;
+          if (mv && mv.paused && !mv.seeking && mv.readyState >= 2) {
+            if (idleStart == null) idleStart = nowMs();
+            if (nowMs() - idleStart >= 2500) break;
+          } else idleStart = null;
+          await new Promise(function (r) { setTimeout(r, 150); });
+        }
+        lm = await loadPrescanLandmarker();
+        if (!lm || token !== sd.prescanToken || !sd.loaded || (sd.cam && sd.cam.active)) return;
+        var dur = sd.video.duration;
+        if (!(dur > 0.35) || !isFinite(dur)) return;
+        pv = document.createElement('video');
+        pv.muted = true; pv.playsInline = true; pv.preload = 'auto'; pv.setAttribute('playsinline', '');
+        pv.style.cssText = 'position:absolute;left:-4px;top:0;width:2px;height:2px;opacity:0;pointer-events:none;';
+        document.body.appendChild(pv);
+        pv.src = sd.url || sd.dataUrl;
+        await new Promise(function (res) {
+          var done = false; function f() { if (done) return; done = true; res(); }
+          pv.addEventListener('loadeddata', f, { once: true });
+          pv.addEventListener('error', f, { once: true });
+          setTimeout(f, 3000);
+        });
+        if (!(pv.videoWidth > 0) || !(pv.videoHeight > 0)) return;
+        var aspect = pv.videoWidth / pv.videoHeight;
+        var n = SLOT.PRESCAN_N, obs = [];
+        for (var i = 0; i < n; i++) {
+          if (token !== sd.prescanToken || !sd.loaded || (sd.cam && sd.cam.active)) return;
+          /* 본 감지와 별도 모델 인스턴스라 재생을 방해하지 않지만, CPU 경쟁을 줄이려 재생 중에는 잠시 기다린다 */
+          while (sd.video && !sd.video.paused && !sd.video.ended) {
+            await new Promise(function (r) { setTimeout(r, 150); });
+            if (token !== sd.prescanToken || !sd.loaded || (sd.cam && sd.cam.active)) return;
+          }
+          if (token !== sd.prescanToken || !sd.loaded) return;
+          var tt = dur * (0.06 + 0.88 * i / Math.max(1, n - 1));
+          await seekVideoEl(pv, Math.min(tt, dur - 0.04));
+          await new Promise(function (r) { setTimeout(r, 60); });
+          var res = null;
+          POSE.prescanTs = Math.max(nowMs(), (POSE.prescanTs || 0) + 50);
+          try { res = lm.detectForVideo(pv, POSE.prescanTs); } catch (e) { res = null; }
+          if (!res) continue;
+          var lmsList = res.landmarks || [], wList = res.worldLandmarks || [];
+          for (var j = 0; j < lmsList.length; j++) {
+            var sp = summarizePose(lmsList[j], aspect);
+            if (!sp || !isAnalyzablePose(sp)) continue;
+            sp.world = wList[j] || null;
+            obs.push({ hip: sp.hip, w: sp.w, h: sp.h, area: sp.area, frame: i, world: sp.world });
+          }
+          await new Promise(function (r) { setTimeout(r, 20); });
+        }
+        if (token !== sd.prescanToken || !sd.loaded) return;
+        var roster = clusterPrescan(obs, aspect, n);
+        if (roster.length) applyRoster(sd, roster);
+      } catch (e) {
+        /* 사전 스캔 실패는 조용히 넘어간다 — 연속 추적으로 슬롯이 만들어진다 */
+        sd.lastPrescanError = String((e && e.message) || e).slice(0, 300);
+      } finally {
+        try { if (pv) { pv.removeAttribute('src'); pv.remove(); } } catch (e2) {}
+        if (token === sd.prescanToken) {
+          sd.prescanBusy = false;
+          updatePoseHud();
+        }
+      }
+    })();
+  }
+
+  /* ── 슬롯 칩 UI · 선택 전환 ── */
+  function updateSlotUI(sd) {
+    if (!sd || !sd.slotBar) return;
+    var count = (sd.slots && sd.slots.length) ? sd.slots.length : 0;
+    var show = !!(sd.loaded && POSE.enabled && count > 0);
+    sd.slotBar.hidden = !show;
+    sd.slotBar.setAttribute('data-count', String(count));
+    sd.slotBar.setAttribute('data-active', String(sd.activeSlot || 0));
+    var chips = sd.slotBar.querySelectorAll('.slot-chip');
+    for (var i = 0; i < chips.length; i++) {
+      var idx = parseInt(chips[i].getAttribute('data-slot'), 10) || 0;
+      var has = idx < count;
+      chips[i].hidden = !has;
+      var on = has && idx === (sd.activeSlot || 0);
+      chips[i].classList.toggle('active', on);
+      chips[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      chips[i].textContent = '선수 ' + (idx + 1);
+    }
+  }
+
+  function slotIndexForPose(sd, pose) {
+    if (!sd || !sd.slots || !pose) return -1;
+    for (var i = 0; i < sd.slots.length; i++) if (sd.slots[i].pose === pose) return i;
+    var best = -1, bd = Infinity;
+    var aspect = (sd.video && sd.video.videoWidth && sd.video.videoHeight) ? sd.video.videoWidth / sd.video.videoHeight : 1;
+    for (var s = 0; s < sd.slots.length; s++) {
+      var sl = sd.slots[s]; if (!sl.pose) continue;
+      var d = Math.hypot((sl.pose.hip.x - pose.hip.x) * aspect, sl.pose.hip.y - pose.hip.y);
+      if (d < bd) { bd = d; best = s; }
+    }
+    return bd <= 0.1 ? best : -1;
+  }
+
+  function setActiveSlot(sd, idx) {
+    if (!sd || !sd.slots || !sd.slots[idx]) return;
+    if (idx === sd.activeSlot && sd.selectedPose) return;
+    sd.activeSlot = idx;
+    var sl = sd.slots[idx];
+    sd.selectedPose = sl.pose || null;
+    sd.selectedHip = sl.pose ? { x: sl.pose.hip.x, y: sl.pose.hip.y } : null;
+    sd.userSelected = true;
+    sd.pickMode = false;
+    clearMeasurement(sd, false);
+    resetBeats(sd);
+    resetTimingState(sd);
+    STEPS.lastSig = ''; COACH.lastSig = ''; MATCH.lastSig = ''; DRIB.lastSig = '';
+    sd.poseForce = true;
+    if (sd.cam && sd.cam.active) sd.poseLastTime = nowT(sd); else sd.poseLastTime = -1;
+    requestTick();
+    redraw(sd);
+    updateSlotUI(sd);
+    updatePoseHud();
+    updateTimingHud();
+    updateStepsHud();
+    toast(sl.label + ' 선택 · 이 선수 데이터만 보여드려요.');
+  }
+
+  /* 매 프레임 호출: 활성 슬롯(공격수)의 최근 탑뷰 이동과 다른 슬롯(수비수)으로부터 돌파 각도를 기록 */
+  function recordBeat(sd, t, aspect) {
+    if (!sd || !sd.slots || sd.slots.length < 2) return;
+    var a = sd.slots[sd.activeSlot], d = sd.slots[1 - sd.activeSlot];
+    if (!a || !d) return;
+    if (!a.beat) a.beat = newBeatState();
+    if (!a.pose || !d.pose || d.lastT == null || Math.abs(t - d.lastT) > BEAT.DEF_FRESH) { a.beat.cur = null; return; }
+    var attTop = beatTopPos(a.hip, a.torso, aspect, sd.mirror);
+    var defTop = beatTopPos(d.hip, d.torso, aspect, sd.mirror);
+    if (!attTop || !defTop) { a.beat.cur = null; return; }
+    var hist = a.hist || (a.hist = []);
+    if (hist.length && (t < hist[hist.length - 1].t - 0.003 || t - hist[hist.length - 1].t > 0.6)) hist.length = 0;
+    if (!hist.length || Math.abs(hist[hist.length - 1].t - t) > 0.002) hist.push({ t: t, x: attTop.x, z: attTop.z, size: attTop.size });
+    else { hist[hist.length - 1].x = attTop.x; hist[hist.length - 1].z = attTop.z; hist[hist.length - 1].t = t; }
+    while (hist.length && (t - hist[0].t > BEAT.HIST_MAX || hist.length > 120)) hist.shift();
+    var old = null;
+    for (var i = hist.length - 2; i >= 0; i--) {
+      var dt0 = t - hist[i].t;
+      if (dt0 >= BEAT.OLD_MIN) { old = hist[i]; break; }
+      if (dt0 > BEAT.WIN + 0.1) break;
+    }
+    if (!old) { a.beat.cur = null; return; }
+    var dt = t - old.t;
+    if (dt > BEAT.WIN) { a.beat.cur = null; return; }
+    var facing = worldFacingTop(d.pose, sd.mirror);
+    var res = computeBeatVector(old, attTop, dt, defTop, facing);
+    if (!res) { a.beat.cur = null; return; }
+    res.t = t;
+    a.beat.cur = res;
+    a.beat.samples.push({ t: Math.round(t * 1000) / 1000, angle: res.angle, dir: res.dir });
+    if (a.beat.samples.length > BEAT.SAMPLES_MAX) a.beat.samples.splice(0, 1000);
+    a.beat.lastAt = t;
+  }
+
+  function beatInfo(sd) {
+    if (!sd || !sd.slots || sd.slots.length < 2) return null;
+    var a = sd.slots[sd.activeSlot], d = sd.slots[1 - sd.activeSlot];
+    if (!a || !d) return null;
+    if (!a.beat) a.beat = newBeatState();
+    var sum = beatSummary(a.beat);
+    var now = nowT(sd);
+    var cur = (a.beat.cur && Math.abs(now - a.beat.cur.t) <= BEAT.CUR_FRESH) ? a.beat.cur : null;
+    var defFresh = !!(d.pose && d.lastT != null && Math.abs(now - d.lastT) <= 1.5);
+    if (!sum && !defFresh) return null;
+    return { summary: sum, cur: cur, defender: true, slot: a.idx, defenderSlot: d.idx };
+  }
+
+  /* ── ↯ 수비수 돌파 각도 시각화 (캔버스 오버레이: 화살표 + 기준선 + 각도 호 + 배지 + 미니 탑뷰) ── */
+  function drawBeatMini(ctx, cur, cr) {
+    var size = 52;
+    var x0 = cr.x + 8, y0 = cr.y + cr.h - size - 8;
+    if (x0 < cr.x + 4 || y0 < cr.y + 4) return;
+    ctx.save();
+    roundRectPath(ctx, x0, y0, size, size, 10);
+    ctx.fillStyle = 'rgba(8,12,18,.86)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(148,163,184,.5)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    var cx = x0 + size / 2, cy = y0 + size / 2 + 3;
+    var dist = Math.max(0.15, Math.hypot(cur.dx - cur.ax, cur.dz - cur.az));
+    var scale = clamp(14 / dist, 6, 34);
+    function map(px, pz) {
+      var mx = (px - (cur.ax + cur.dx) / 2) * scale;
+      var my = -(pz - (cur.az + cur.dz) / 2) * scale * 0.9;
+      return { x: clamp(cx + mx, x0 + 6, x0 + size - 6), y: clamp(cy + my, y0 + 12, y0 + size - 6) };
+    }
+    var A = map(cur.ax, cur.az), D = map(cur.dx, cur.dz);
+    ctx.font = '700 7.5px "Barlow Condensed", Pretendard, sans-serif';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillStyle = 'rgba(168,178,192,.9)';
+    ctx.fillText('탑뷰 추정', x0 + 4, y0 + 2);
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(D.x, D.y);
+    ctx.strokeStyle = 'rgba(34,211,238,.9)'; ctx.lineWidth = 1.1; ctx.stroke();
+    ctx.setLineDash([]);
+    var sp = Math.hypot(cur.vx, cur.vz) || 1;
+    var ex = A.x + (cur.vx / sp) * 10, ey = A.y - (cur.vz / sp) * 10;
+    ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(ex, ey);
+    ctx.strokeStyle = '#3DF58C'; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.beginPath(); ctx.arc(A.x, A.y, 3, 0, Math.PI * 2); ctx.fillStyle = '#3DF58C'; ctx.fill();
+    ctx.beginPath(); ctx.arc(D.x, D.y, 3, 0, Math.PI * 2); ctx.fillStyle = '#FB923C'; ctx.fill();
+    ctx.restore();
+  }
+
+  function drawBeatOverlay(ctx, sd, cr) {
+    var info = beatInfo(sd);
+    if (!info || !info.cur) return;
+    var a = sd.slots[sd.activeSlot], d = sd.slots[1 - sd.activeSlot];
+    if (!a || !d || !a.pose || !d.pose) return;
+    var cur = info.cur;
+    var A = poseScreenPt(a.pose.hip, cr, sd);
+    var D = poseScreenPt(d.pose.hip, cr, sd);
+    var sp = Math.hypot(cur.vx, cur.vz);
+    if (!(sp > 0)) return;
+    var ux = cur.vx / sp, uy = -cur.vz / sp;   /* 탑뷰 (X 오른쪽, Z 먼쪽=화면 위) → 화면 방향 */
+    var arrowLen = clamp(30 + cur.speed * 26, 34, 68);
+    var E = { x: A.x + ux * arrowLen, y: A.y + uy * arrowLen };
+    var defAng = Math.atan2(D.y - A.y, D.x - A.x);
+    var vAng = Math.atan2(uy, ux);
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    /* 1) 수비수 표식 */
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.arc(D.x, D.y, 13, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.lineWidth = 4.2; ctx.stroke();
+    ctx.strokeStyle = '#FB923C'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font = '800 10.5px Pretendard, sans-serif';
+    var dtag = '수비수';
+    var dtw = ctx.measureText(dtag).width + 10;
+    var dtx = clamp(D.x - dtw / 2, cr.x + 2, cr.x + cr.w - dtw - 2);
+    var dty = clamp(D.y + 16, cr.y + 2, cr.y + cr.h - 18);
+    roundRectPath(ctx, dtx, dty, dtw, 16, 8);
+    ctx.fillStyle = 'rgba(10,13,18,.88)'; ctx.fill();
+    ctx.fillStyle = '#FDBA74';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(dtag, dtx + dtw / 2, dty + 8.5);
+    /* 2) 수비수 방향 기준선 (공격수 → 수비수) */
+    ctx.setLineDash([6, 5]);
+    ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(D.x, D.y);
+    ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 4; ctx.stroke();
+    ctx.strokeStyle = 'rgba(34,211,238,.92)'; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.setLineDash([]);
+    /* 3) 각도 호 */
+    var dAng = vAng - defAng;
+    while (dAng > Math.PI) dAng -= Math.PI * 2;
+    while (dAng < -Math.PI) dAng += Math.PI * 2;
+    var rad = 26;
+    ctx.beginPath();
+    ctx.arc(A.x, A.y, rad, defAng, defAng + dAng, dAng < 0);
+    ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = 4; ctx.stroke();
+    ctx.strokeStyle = '#FDE68A'; ctx.lineWidth = 2; ctx.stroke();
+    /* 4) 공격수 이동 방향 화살표 */
+    var hl = 15;
+    ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(E.x, E.y);
+    ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 7; ctx.stroke();
+    ctx.strokeStyle = '#3DF58C'; ctx.lineWidth = 3.6; ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(E.x, E.y);
+    ctx.lineTo(E.x - hl * Math.cos(vAng - 0.42), E.y - hl * Math.sin(vAng - 0.42));
+    ctx.lineTo(E.x - hl * Math.cos(vAng + 0.42), E.y - hl * Math.sin(vAng + 0.42));
+    ctx.closePath();
+    ctx.fillStyle = '#3DF58C'; ctx.fill();
+    ctx.beginPath(); ctx.arc(A.x, A.y, 5, 0, Math.PI * 2); ctx.fillStyle = 'rgba(3,20,12,.9)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(A.x, A.y, 3.2, 0, Math.PI * 2); ctx.fillStyle = '#9BF8C4'; ctx.fill();
+    /* 5) 각도 배지: ‘수비수 왼쪽 28° 돌파’ + ‘가상 3D 추정’ */
+    var l1 = (cur.dir === '정면' ? '수비수 정면 ' + Math.round(cur.angle) + '° 돌파' : '수비수 ' + cur.dir + ' ' + Math.round(cur.angle) + '° 돌파');
+    var l2 = '가상 3D 추정';
+    ctx.font = '800 11.5px Pretendard, sans-serif';
+    var w1 = ctx.measureText(l1).width;
+    ctx.font = '700 9.5px Pretendard, sans-serif';
+    var w2 = ctx.measureText(l2).width;
+    var bw = Math.max(w1, w2) + 16, bh = 32;
+    var mid = defAng + dAng / 2;
+    var bx = A.x + Math.cos(mid) * (rad + 38) - bw / 2;
+    var by = A.y + Math.sin(mid) * (rad + 32) - bh / 2;
+    bx = clamp(bx, cr.x + 3, cr.x + cr.w - bw - 3);
+    by = clamp(by, cr.y + 3, cr.y + cr.h - bh - 3);
+    /* 좌상단 점수 줄, 우상단 궤적·블랙모드 칩, 좌하단 탑뷰 미니 아이콘과 겹치지 않게 비켜 배치 */
+    if (by < cr.y + 38) by = cr.y + 40;
+    if (bx + bw > cr.x + cr.w - 114 && by < cr.y + 76) {
+      if (cr.x + cr.w - 114 - bw - 4 >= cr.x + 3) bx = cr.x + cr.w - 114 - bw - 4;
+      else by = cr.y + 78;
+    }
+    if (bx < cr.x + 64 && by + bh > cr.y + cr.h - 64) {
+      if (cr.x + 66 + bw <= cr.x + cr.w - 3) bx = cr.x + 66;
+      else by = cr.y + cr.h - 64 - bh - 2;
+    }
+    roundRectPath(ctx, bx, by, bw, bh, 10);
+    ctx.fillStyle = 'rgba(10,13,18,.92)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(34,211,238,.85)'; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '800 11.5px Pretendard, sans-serif';
+    ctx.fillStyle = '#F3F5F8';
+    ctx.fillText(l1, bx + bw / 2, by + 10.5);
+    ctx.font = '700 9.5px Pretendard, sans-serif';
+    ctx.fillStyle = '#67E8F9';
+    ctx.fillText(l2, bx + bw / 2, by + 23);
+    /* 6) 작은 탑뷰(코트 바닥 X-Z) 미니 아이콘 — 오른쪽 아래 */
+    drawBeatMini(ctx, cur, cr);
+    ctx.restore();
+  }
+
   function resetPlayerStats(sd) {
     sd.posePts = null;
     sd.poseSide = null;
@@ -3072,7 +3914,8 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     sd.selectedPose = null;
     sd.selectedHip = null;
     sd.userSelected = false;
-    sd.pickMode = true;
+    sd.pickMode = false;
+    resetSlots(sd);
     sd.poseLastTime = -1;
     sd.poseLastDetectAt = 0;
     sd.poseForce = true;
@@ -3299,27 +4142,49 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     ctx.restore();
   }
 
-  function drawPoseOverlay(ctx, sd, cr) {
-    var poses = sd.poses || [];
-    var sel = sd.selectedPose;
-    var selIdx = sel ? poses.indexOf(sel) : -1;
-    var multi = poses.length > 1;
-    var picking = multi && sd.pickMode;
-    if (picking) {
-      // 다중 인물 선택 상태: 모든 후보를 보여 주고 탭으로 고르게 한다
-      for (var i = 0; i < poses.length; i++) {
-        if (poses[i] === sel) continue;
-        drawSkeleton(ctx, poses[i], cr, '#C7D2E0', 0.42, 1.8, false, sd);
-        drawPoseBadge(ctx, poses[i], cr, i, false, sd);
+  /* 선수 1/2 슬롯 번호 배지: 지금 데이터를 보는 선택 선수 머리 위에만 그린다 */
+  function drawSlotBadge(ctx, pose, cr, slotIdx, sd) {
+    var lms = pose.lms;
+    var hx = 0, hy = 1, cnt = 0;
+    for (var i = 0; i <= 8; i++) {
+      var p = lms[i];
+      if (p && lmVis(p) >= 0.3) {
+        hx += p.x;
+        if (p.y < hy) hy = p.y;
+        cnt++;
       }
     }
+    if (!cnt) { hx = pose.center.x; hy = pose.bbox.y0; }
+    else hx = hx / cnt;
+    var x = mapX(sd, clamp(hx, 0.08, 0.92), cr);
+    var y = cr.y + hy * cr.h - 17;
+    if (y < 18) y = 18;
+    var label = '선수 ' + ((slotIdx || 0) + 1);
+    ctx.save();
+    ctx.font = '800 12.5px Pretendard, "Barlow Condensed", sans-serif';
+    var tw = ctx.measureText(label).width;
+    var w = Math.max(30, tw + 16), h = 24;
+    x = clamp(x, cr.x + w / 2 + 2, cr.x + cr.w - w / 2 - 2);
+    roundRectPath(ctx, x - w / 2, y - h / 2, w, h, 12);
+    ctx.fillStyle = '#F97316';
+    ctx.fill();
+    ctx.fillStyle = '#14171C';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, x, y + 1);
+    ctx.restore();
+  }
+
+  function drawPoseOverlay(ctx, sd, cr) {
+    var sel = sd.selectedPose;
     if (!sel) return;
-    // 선택된 1명만 표시한다. 다중 인물에서 선택을 마친 상태(!pickMode)에서는
-    // 나머지 인물의 스켈레톤·라벨을 전혀 그리지 않는다.
+    /* 선택한 1명의 스켈레톤과 관절 각도만 그린다. 다른 인물(수비수 등)은 스켈레톤을 그리지 않고
+       ↯ 돌파 각도 오버레이(기준선·수비수 표식)로만 표시한다. */
     var col = (sd.poseSide === 'left') ? '#22D3EE' : '#3DF58C';
     drawSkeleton(ctx, sel, cr, col, 0.98, 4.6, true, sd);
-    // 영상에 1명만 잡히면 번호/선택 배지 없이 깔끔하게 1명만 그린다
-    if (multi) drawPoseBadge(ctx, sel, cr, selIdx >= 0 ? selIdx : 0, true, sd);
+    var nSlots = (sd.slots && sd.slots.length) ? sd.slots.length : 0;
+    /* 선수가 1명만 잡히면 번호 배지 없이 깔끔하게 */
+    if (nSlots > 1) drawSlotBadge(ctx, sel, cr, sd.activeSlot || 0, sd);
     if (sd.kneePts && sd.kneePts.length === 3) {
       drawAngle(ctx, sd.kneePts.map(function (p) { return poseScreenPt(p, cr, sd); }), '#FB923C', cr);
     }
@@ -5114,6 +5979,13 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
      3) 더블 드리블 의심(드리블 모드): 양손 정지 hold 0.5초+ 뒤 다시 드리블 바운스
      오탐을 줄이기 위해 임계값·쿨다운(2.5초)을 두고 '참고' 경고만 띄운다. */
   function nowMs() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+  /* MediaPipe VIDEO 모드 입력 타임스탬프는 한 그래프 안에서 항상 단조 증가해야 한다 (본 감지·사전 스캔 공용) */
+  function nextPoseTs() {
+    var t = nowMs();
+    if (t <= POSE.lastTs) t = POSE.lastTs + 1;
+    POSE.lastTs = t;
+    return t;
+  }
 
   function createViolState() {
     return {
@@ -5418,10 +6290,46 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     hud.hidden = false;
     hud.setAttribute('data-basis', scoreInfo.basis);
     hud.setAttribute('data-tone', scoreInfo.tone);
-    var n = $('scoreHudNum' + sd.key), l = $('scoreHudLabel' + sd.key), b = $('scoreHudBasis' + sd.key);
+    var n = $('scoreHudNum' + sd.key), l = $('scoreHudLabel' + sd.key), b = $('scoreHudBasis' + sd.key), bt = $('scoreHudBeat' + sd.key);
     if (n) n.textContent = scoreInfo.score;
     if (l) l.textContent = scoreInfo.label;
     if (b) b.textContent = scoreInfo.basis === 'mine' ? '내 기준' : '기본 기준';
+    /* 좌상단 점수/돌파각 요약 1줄: 돌파 각도가 현재 유효할 때만 덧붙인다 */
+    if (bt) {
+      var bi = beatInfo(sd);
+      if (bi && bi.cur) {
+        bt.hidden = false;
+        bt.textContent = '· ↯ ' + bi.cur.dir + ' ' + Math.round(bi.cur.angle) + '°';
+      } else {
+        bt.hidden = true;
+        bt.textContent = '';
+      }
+    }
+  }
+
+  /* ↯ 수비수 돌파 각도 카드(감지 시에만 표시): 지금 선택한 공격수 슬롯의 최근/평균/최대 기록 */
+  function updateBeatCard(sd, loaded) {
+    var card = $('beatCard');
+    if (!card) return;
+    var bi = (loaded && sd) ? beatInfo(sd) : null;
+    if (!bi) {
+      if (!card.hidden) card.hidden = true;
+      card.removeAttribute('data-sig');
+      return;
+    }
+    var sum = bi.summary, cur = bi.cur;
+    var nowTxt = cur
+      ? ('수비수 ' + cur.dir + ' ' + Math.round(cur.angle) + '° 돌파')
+      : (sum ? ('최근 ' + sum.maxDir + ' ' + Math.round(sum.max) + '° 돌파') : '수비수 감지됨 · 공격수가 움직이면 돌파 각도를 계산해요');
+    var sig = JSON.stringify([nowTxt, sum ? [sum.avg, sum.max, sum.maxDir, sum.dir, sum.count] : null, bi.slot, bi.defenderSlot]);
+    if (card.getAttribute('data-sig') === sig) { if (card.hidden) card.hidden = false; return; }
+    card.setAttribute('data-sig', sig);
+    card.hidden = false;
+    if ($('beatNow')) $('beatNow').textContent = nowTxt;
+    if ($('beatAvg')) $('beatAvg').textContent = sum ? (Math.round(sum.avg) + '°') : '–';
+    if ($('beatMax')) $('beatMax').textContent = sum ? (Math.round(sum.max) + '° · ' + sum.maxDir) : '–';
+    if ($('beatDir')) $('beatDir').textContent = sum ? sum.dir : '–';
+    if ($('beatTag')) $('beatTag').textContent = '가상 3D 추정';
   }
 
   function renderCoachWarns(warns, live) {
@@ -5502,6 +6410,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     var canSave = false;
     (REF_METRICS[mode] || []).forEach(function (m) { if (metricHasValue(m.key, curVals[m.key])) canSave = true; });
     renderCoachRefUI(loaded, ref, basis, loaded && canSave);
+    updateBeatCard(sd, loaded);
     updateStageHud(sd, loaded, scoreInfo);
     ['A', 'B'].forEach(function (k) {
       if (!S[k] || S[k] === sd) return;
@@ -6329,14 +7238,12 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     });
   }
 
-  /* ────────────── 선수 다시 고르기 (다중 인물 선택 상태) ────────────── */
+  /* ────────────── 선수 선택 UI (선수 1·2 고정 슬롯 칩으로 대체 · 옛 다시 고르기/탭 안내는 숨김) ────────────── */
   function updateRepickUI(sd) {
     if (!sd) return;
-    var multi = !!(sd.poses && sd.poses.length > 1);
-    var showRepick = !!(sd.loaded && POSE.enabled && multi && !sd.pickMode);
-    var showHint = !!(sd.loaded && POSE.enabled && multi && sd.pickMode);
-    if (sd.repickBtn) sd.repickBtn.hidden = !showRepick;
-    if (sd.pickHint) sd.pickHint.hidden = !showHint;
+    if (sd.repickBtn) sd.repickBtn.hidden = true;
+    if (sd.pickHint) sd.pickHint.hidden = true;
+    updateSlotUI(sd);
   }
 
   function bindRepick(id, key) {
@@ -6371,28 +7278,26 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
       }
       if (sd.posePts || sd.kneePts) {
         var lnm = (sd.poseSide ? armName(sd.poseSide) : '') + (sd.poseSide && sd.kneeSide ? '·' : '') + (sd.kneeSide ? kneeName(sd.kneeSide) : '');
-        var lextra = '';
-        if (sd.poses && sd.poses.length > 1) {
-          var lidx = posePlayerIndex(sd);
-          lextra = ' · 선수 ' + sd.poses.length + '명 중 ' + (lidx >= 0 ? (lidx + 1) + '번' : '선택 없음') + (sd.pickMode ? ' (화면에서 탭해 선택)' : (sd.userSelected ? ' 선택 · 다른 선수는 다시 고르기' : ' 자동'));
-        }
+        var lextra = slotsStatusSuffix(sd);
         return { text: lnm + ' 자동 인식 중(실시간 카메라)' + lextra + '. 카메라 화면은 기기 밖으로 나가지 않아요.', warn: false };
       }
-      return { text: '사람 전신이 잘 보이게 해 주세요. 화면에 선수가 여러 명 보이면 탭해서 고를 수 있어요.', warn: false };
+      return { text: '사람 전신이 잘 보이게 해 주세요. 화면에 선수가 여러 명 보이면 선수 1·2로 고정되고, 탭하거나 칩으로 전환해요.', warn: false };
     }
     if (POSE.status === 'loading') return { text: 'AI 자세 모델을 불러오는 중이에요… 처음엔 몇 초 걸려요.', warn: false };
     if (POSE.status === 'error') return { text: '이 화면에선 자동 각도용 AI 모델을 불러올 수 없어요. 웹 버전(GitHub Pages)에선 바로 되고, 여기서는 아래 ‘3점 각도’로 팔꿈치·무릎을 직접 재면 돼요.', warn: true };
     if (!sd || !sd.loaded) return { text: '영상을 불러오면 전신(머리·어깨·몸통·팔·다리)을 인식해 팔꿈치·무릎 각도를 재요.', warn: false };
     if (sd.posePts || sd.kneePts) {
       var nm = (sd.poseSide ? armName(sd.poseSide) : '') + (sd.poseSide && sd.kneeSide ? '·' : '') + (sd.kneeSide ? kneeName(sd.kneeSide) : '');
-      var extra = '';
-      if (sd.poses && sd.poses.length > 1) {
-        var idx = posePlayerIndex(sd);
-        extra = ' · 선수 ' + sd.poses.length + '명 중 ' + (idx >= 0 ? (idx + 1) + '번' : '선택 없음') + (sd.pickMode ? ' (영상에서 탭해 선택)' : (sd.userSelected ? ' 선택 · 다른 선수는 다시 고르기' : ' 자동'));
-      }
-      return { text: nm + ' 자동 인식 중' + extra + '. 영상은 기기 밖으로 나가지 않아요.', warn: false };
+      return { text: nm + ' 자동 인식 중' + slotsStatusSuffix(sd) + '. 영상은 기기 밖으로 나가지 않아요.', warn: false };
     }
-    return { text: '사람 전신이 잘 보이게 하고 재생하거나 멈춰 보세요. 여러 선수가 보이면 영상에서 선수를 탭해 고를 수 있어요.', warn: false };
+    return { text: '사람 전신이 잘 보이게 하고 재생하거나 멈춰 보세요. 여러 선수가 보이면 주요 2명을 선수 1·2로 고정해요.', warn: false };
+  }
+
+  function slotsStatusSuffix(sd) {
+    var n = (sd && sd.slots) ? sd.slots.length : 0;
+    if (n > 1) return ' · 선수 ' + n + '명 고정 · 선수 ' + ((sd.activeSlot || 0) + 1) + ' 데이터만 표시 (탭·칩으로 전환)';
+    if (n === 1) return ' · 선수 1 데이터';
+    return '';
   }
 
   function updatePoseHud() {
@@ -6435,12 +7340,11 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
       if (!sd || !sd.loaded) pi.textContent = '영상을 불러오면 선수를 인식해요';
       else if (!POSE.enabled) pi.textContent = '자동 각도 OFF';
       else if (lmReady) {
-        var n = sd.poses ? sd.poses.length : 0;
-        var idx = posePlayerIndex(sd);
-        if (n > 1 && sd.pickMode) pi.textContent = '선수 ' + n + '명 인식 · ' + (idx >= 0 ? (idx + 1) + '번 고르는 중' : '선택할 선수를 탭하세요');
-        else if (n > 0 && idx >= 0) pi.textContent = '선수 ' + n + '명 인식 · ' + (idx + 1) + '번 선택' + (sd.userSelected ? '' : ' (자동)');
-        else if (n > 0) pi.textContent = '선수 ' + n + '명 인식 · 선택 선수를 놓쳤어요';
-        else pi.textContent = '선수를 찾는 중…';
+        var nSl = (sd.slots && sd.slots.length) ? sd.slots.length : 0;
+        var actN = nSl ? ((sd.activeSlot || 0) + 1) : 0;
+        if (nSl > 1) pi.textContent = '선수 ' + nSl + '명 고정 · 선수 ' + actN + ' 데이터 보는 중';
+        else if (nSl === 1) pi.textContent = '선수 1 데이터 보는 중';
+        else pi.textContent = '주요 선수를 찾는 중…';
       } else if (loading) pi.textContent = '선수 모델 불러오는 중…';
       else if (failed) pi.textContent = '자동 인식 사용 불가';
       else pi.textContent = '선수 인식 대기';
@@ -6671,10 +7575,14 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     var aspect = (sd.video.videoWidth || 1) / (sd.video.videoHeight || 1);
     var tNow = nowT(sd);
     var src = (res && res.landmarks) || [];
+    var wsrc = (res && res.worldLandmarks) || [];
     var list = [];
     for (var i = 0; i < src.length; i++) {
       var sp = summarizePose(src[i], aspect);
-      if (sp) list.push(sp);
+      if (!sp) continue;
+      sp.world = wsrc[i] || null;
+      /* 분석 불가 배경·부분 가림 인물은 후보에서 즉시 제외 */
+      if (isAnalyzablePose(sp)) list.push(sp);
     }
     list.sort(function (a, b) { return a.center.x - b.center.x; });
 
@@ -6686,7 +7594,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
       for (var v2 = 0; v2 < uniq.length; v2++) {
         var pv = uniq[v2];
         var dupD = Math.hypot((pu.hip.x - pv.hip.x) * aspect, pu.hip.y - pv.hip.y);
-        var noseD = Math.hypot((pu.lms[0].x - pv.lms[0].x) * aspect, pu.lms[0].y - pv.lms[0].y);
+        var noseD = (pu.lms[0] && pv.lms[0]) ? Math.hypot((pu.lms[0].x - pv.lms[0].x) * aspect, pu.lms[0].y - pv.lms[0].y) : dupD;
         if (dupD < 0.085 && noseD < 0.085) {
           isDup = true;
           if (pu.area > pv.area) uniq[v2] = pu;
@@ -6697,37 +7605,17 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     }
     list = uniq.sort(function (a, b) { return a.center.x - b.center.x; });
 
-    var prevHip = sd.selectedHip;
-    var selected = null;
-    if (list.length) {
-      if (prevHip) {
-        var bestD = Infinity, bestI = -1;
-        for (var q = 0; q < list.length; q++) {
-          var dq = Math.hypot((list[q].hip.x - prevHip.x) * aspect, list[q].hip.y - prevHip.y);
-          if (dq < bestD) { bestD = dq; bestI = q; }
-        }
-        var maxD = sd.userSelected ? 0.5 : 0.32;
-        if (bestI >= 0 && bestD <= maxD) selected = list[bestI];
-      }
-      if (!selected && !sd.userSelected) {
-        var bestScore = -1, bestS = -1;
-        for (var s2 = 0; s2 < list.length; s2++) {
-          var pp = list[s2];
-          var cd = Math.hypot((pp.center.x - 0.5) * aspect, pp.center.y - 0.5);
-          var score = (pp.area + 0.015) / (0.2 + cd);
-          if (score > bestScore) { bestScore = score; bestS = s2; }
-        }
-        selected = bestS >= 0 ? list[bestS] : null;
-      }
-    }
-
+    /* 선수 1·2 고정 슬롯: 분석 가능한 주요 인물 최대 2명만 추적하고 3번째 이후 인물은 버린다.
+       모든 수치·채점·리포트·반칙 경고는 지금 선택한 슬롯(activeSlot)의 포즈로만 계산한다. */
+    assignSlots(sd, list, tNow, aspect);
     sd.poses = list;
+    sd.pickMode = false;
+    sd.userSelected = sd.slots.length > 0;
+    var activeSlotObj = sd.slots.length ? sd.slots[sd.activeSlot] : null;
+    var selected = (activeSlotObj && activeSlotObj.pose) ? activeSlotObj.pose : null;
     sd.selectedPose = selected;
-    if (selected) {
-      var moved = prevHip ? Math.hypot((selected.hip.x - prevHip.x) * aspect, selected.hip.y - prevHip.y) : 0;
-      if (!prevHip || moved > 0.28) resetPlayerStats(sd);
-      sd.selectedHip = { x: selected.hip.x, y: selected.hip.y };
-    }
+    if (selected) sd.selectedHip = { x: selected.hip.x, y: selected.hip.y };
+    recordBeat(sd, tNow, aspect);
 
     var lms = selected ? selected.lms : null;
     var chosen = null;
@@ -6818,16 +7706,17 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
       if (!live && Math.abs(ct - sd.poseLastTime) < 0.0005) return true;
       if (sd.poseLastDetectAt && now - sd.poseLastDetectAt < (live ? CAM.minInterval : 40)) return true;
     }
-    if (now <= POSE.lastTs) now = POSE.lastTs + 1;
-    POSE.lastTs = now;
+    var ts = nextPoseTs();
     sd.poseLastDetectAt = now;
     sd.poseLastTime = ct;
     var res = null;
     try {
-      res = lm.detectForVideo(v, now);
+      res = lm.detectForVideo(v, ts);
     } catch (err) {
+      sd.lastPoseError = String((err && err.message) || err).slice(0, 300);
       return true;
     }
+    sd.lastPoseError = '';
     applyPoseResult(sd, res, force);
     return true;
   }
@@ -7467,6 +8356,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     clearReleaseHeight(sd);
     initPoseSmooth(sd);
     resetViol(sd);
+    resetBeats(sd);
     if (includeTiming) {
       resetBallState(sd);
       resetTimingState(sd);
@@ -7795,19 +8685,13 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
 
   function selectPoseByTap(sd, pose, idx) {
     if (!pose) return;
+    var si = slotIndexForPose(sd, pose);
+    if (si >= 0) { setActiveSlot(sd, si); return; }
     sd.userSelected = true;
-    sd.pickMode = false;   /* 선택을 마치면 나머지 인물은 캔버스에서 완전히 숨긴다 */
-    sd.selectedHip = { x: pose.hip.x, y: pose.hip.y };
-    sd.selectedPose = pose;
-    resetPlayerStats(sd);
-    sd.poseForce = true;
-    sd.poseLastTime = -1;
-    requestTick();
+    sd.pickMode = false;
     redraw(sd);
     updateRepickUI(sd);
     updatePoseHud();
-    updateTimingHud();
-    toast('선수 ' + (idx + 1) + ' 선택 · 이 선수를 따라가요.');
   }
 
   /* ────────────── 영상 이벤트 ────────────── */
@@ -7842,6 +8726,8 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
       sd.poseForce = true;
       sd.ballLastTime = -1;
       sd.ballForce = true;
+      /* 영상 사전 스캔(비동기): 주요 프레임 6곳을 짧게 훑어 분석 가능한 선수 1·2를 미리 고정 */
+      prescanVideo(sd);
       requestTick();
       setTimeout(refreshSpeedHint, 60);
     }
@@ -7892,13 +8778,12 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
       if (state.tool !== 'move') return;
       if (!sd.loaded) return;
       setActive(k);
-      /* 다중 인물 선택 상태에서만 후보를 탭해 고를 수 있다.
-         선택된 1명만 보이는 상태에서는 보이지 않는 다른 후보가 탭에 잡히지 않는다. */
-      if (POSE.enabled && sd.poses && sd.poses.length > 1 && sd.pickMode) {
+      /* 선수 1·2 고정 슬롯: 다른 선수를 탭하면 그 선수 슬롯으로 즉시 전환 */
+      if (POSE.enabled && sd.slots && sd.slots.length > 1 && sd.poses && sd.poses.length) {
         var hit = hitPoseAt(sd, ev.clientX, ev.clientY);
         if (hit >= 0) {
-          selectPoseByTap(sd, sd.poses[hit], hit);
-          return;
+          var si = slotIndexForPose(sd, sd.poses[hit]);
+          if (si >= 0 && si !== sd.activeSlot) { setActiveSlot(sd, si); return; }
         }
       }
       toggleSide(k);
@@ -8211,6 +9096,20 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     bindBlackToggle('blackToggleB');
     bindRepick('repickA', 'A');
     bindRepick('repickB', 'B');
+    /* 🏷 선수 1 · 선수 2 고정 슬롯 칩 (탭하면 그 선수 데이터만 즉시 전환) */
+    ['slotBarA', 'slotBarB'].forEach(function (id) {
+      var bar = $(id);
+      if (!bar) return;
+      bar.addEventListener('click', function (ev) {
+        var b = ev.target && ev.target.closest ? ev.target.closest('.slot-chip') : null;
+        if (!b || b.hidden) return;
+        var idx = parseInt(b.getAttribute('data-slot'), 10);
+        if (!isFinite(idx)) return;
+        var sd = S[id.slice(-1)];
+        if (!sd) return;
+        setActiveSlot(sd, idx);
+      });
+    });
 
     /* 📷 실시간 카메라 (A 패널) */
     $('camStartA').addEventListener('click', function () { startCamera('A'); });
@@ -8350,19 +9249,9 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     $('playerAuto').addEventListener('click', function () {
       var sd = S[state.active];
       if (!sd.loaded) { toast('먼저 영상을 불러와 주세요.'); return; }
-      sd.userSelected = false;
-      sd.pickMode = true;
-      sd.selectedHip = null;
-      sd.selectedPose = null;
-      resetPlayerStats(sd);
-      sd.poseForce = true;
-      sd.poseLastTime = -1;
-      requestTick();
-      redraw(sd);
-      updateRepickUI(sd);
-      updatePoseHud();
-      updateTimingHud();
-      toast('가운데·가장 크게 잡힌 선수를 자동으로 따라가요.');
+      if (!sd.slots || !sd.slots.length) { toast('아직 주요 선수를 찾지 못했어요.'); return; }
+      if (sd.activeSlot !== 0) { setActiveSlot(sd, 0); return; }
+      toast('가장 두드러진 선수(선수 1) 데이터를 보고 있어요.');
     });
 
     $('ballToggle').addEventListener('click', function () {
