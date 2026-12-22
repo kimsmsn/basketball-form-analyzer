@@ -1083,6 +1083,65 @@ button.coach-item:active{transform:scale(.99);border-color:rgba(249,115,22,.55);
   font-size:11.5px;font-weight:800;color:var(--orange-bright);white-space:nowrap;
 }
 
+/* ── 📌 내 기준(저장한 폼) · 기준 대비 채점 · ⚠️ 반칙 참고 경고 ── */
+.coach-ref-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;}
+.coach-ref-seg{flex:none;}
+.coach-ref-seg .seg-btn{min-height:40px;padding:0 12px;font-size:12.5px;}
+.coach-save{flex:1 1 120px;min-height:40px;min-width:0;white-space:normal;line-height:1.25;padding:4px 10px;font-size:12.5px;background:var(--fill);border:1.5px solid var(--line);}
+.coach-save:active{background:var(--fill-2);}
+.coach-ref-chip{display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(34,211,238,.10);border:1.5px solid rgba(34,211,238,.32);border-radius:12px;padding:5px 6px 5px 10px;min-width:0;}
+.coach-ref-chip .ref-chip-txt{font-size:12px;font-weight:800;color:var(--cyan);line-height:1.3;min-width:0;overflow-wrap:anywhere;}
+.coach-ref-chip .link-btn{font-size:12px;font-weight:800;color:var(--orange-bright);min-height:36px;padding:0 8px;flex:none;}
+.coach-score{display:flex;align-items:center;gap:10px;background:var(--fill);border:1.5px solid var(--line);border-radius:16px;padding:9px 12px;min-width:0;}
+.coach-score[data-basis="mine"]{border-color:rgba(34,211,238,.42);background:linear-gradient(135deg,rgba(34,211,238,.13),rgba(31,38,49,.92) 62%);}
+.coach-score[data-tone="good"] .score-num{color:var(--lime);}
+.coach-score[data-tone="ok"] .score-num{color:var(--cyan);}
+.coach-score[data-tone="warn"] .score-num{color:var(--orange-bright);}
+.score-num-wrap{display:inline-flex;align-items:baseline;gap:2px;flex:none;}
+.score-num{font-family:"Barlow Condensed",Pretendard,sans-serif;font-size:34px;font-weight:800;line-height:.95;letter-spacing:-.01em;}
+.score-unit{font-family:"Barlow Condensed",Pretendard,sans-serif;font-size:16px;font-weight:800;color:var(--quiet);}
+.score-txt{display:flex;flex-direction:column;gap:1px;min-width:0;}
+.score-label{font-size:14px;font-weight:800;letter-spacing:-.01em;line-height:1.25;color:var(--text);}
+.score-basis{font-size:11.5px;font-weight:700;color:var(--quiet);line-height:1.35;}
+.coach-warns{display:flex;flex-direction:column;gap:6px;background:rgba(249,115,22,.08);border:1.5px solid rgba(249,115,22,.30);border-radius:16px;padding:9px 11px;min-width:0;}
+.coach-warns-title{font-size:12px;font-weight:800;color:var(--orange-bright);letter-spacing:.01em;}
+.coach-warns-list{display:flex;flex-direction:column;gap:6px;min-width:0;}
+.warn-chip{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;background:var(--card);border:1.5px solid rgba(249,115,22,.36);border-radius:12px;padding:8px 10px;font-size:12px;font-weight:800;color:var(--text);line-height:1.35;min-height:44px;min-width:0;}
+.warn-chip span{min-width:0;}
+.warn-chip .warn-time{flex:none;color:var(--orange-bright);font-weight:800;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;white-space:nowrap;}
+.warn-chip:active{background:var(--fill-2);}
+
+/* 영상 위 HUD: 점수 · 반칙 참고 경고 배지 */
+.score-hud{
+  position:absolute;left:10px;top:10px;z-index:5;
+  display:inline-flex;align-items:baseline;gap:4px;max-width:calc(100% - 118px);
+  min-height:38px;padding:4px 11px 5px;border-radius:14px;
+  background:rgba(10,13,18,.86);border:1.5px solid rgba(168,178,192,.55);
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  white-space:nowrap;pointer-events:none;
+}
+.score-hud[data-basis="mine"]{border-color:rgba(34,211,238,.72);}
+.score-hud-num{font-family:"Barlow Condensed",Pretendard,sans-serif;font-size:22px;font-weight:800;line-height:1;color:var(--text);}
+.score-hud[data-tone="good"] .score-hud-num{color:var(--lime);}
+.score-hud[data-tone="ok"] .score-hud-num{color:var(--cyan);}
+.score-hud[data-tone="warn"] .score-hud-num{color:var(--orange-bright);}
+.score-hud-unit{font-family:"Barlow Condensed",Pretendard,sans-serif;font-size:13px;font-weight:800;color:var(--quiet);}
+.score-hud-label{font-size:12px;font-weight:800;color:var(--text);overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.score-hud-basis{font-size:10.5px;font-weight:700;color:var(--quiet);margin-left:2px;flex:none;}
+.viol-badge{
+  position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:6;
+  max-width:calc(100% - 20px);width:max-content;
+  padding:8px 12px;border-radius:999px;
+  background:rgba(124,45,18,.94);border:1.5px solid rgba(251,146,60,.95);
+  color:#FFEDD5;font-size:12px;font-weight:800;line-height:1.3;text-align:center;
+  box-shadow:0 4px 16px rgba(0,0,0,.45);
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  pointer-events:none;
+}
+.viol-badge.show{animation:violPop .22s ease-out;}
+@keyframes violPop{0%{opacity:0;transform:translateX(-50%) scale(.9);}100%{opacity:1;transform:translateX(-50%) scale(1);}}
+.panel:not(.loaded) .score-hud,.panel:not(.loaded) .viol-badge{display:none;}
+
 /* 심플 컨트롤 한 줄 */
 .transport-row{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;}
 .transport-row .step{flex:1 1 0;min-width:0;min-height:48px;font-size:15px;padding:0 4px;}
@@ -1306,6 +1365,12 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
               <button type="button" class="trail-chip black-chip" id="blackToggle" aria-pressed="false" aria-label="블랙모드 — 영상 배경을 검정으로 가리고 모션만 표시">블랙모드 OFF</button>
               <button type="button" class="repick-btn" id="repickA" hidden>선수 다시 고르기</button>
               <span class="pick-hint" id="pickHintA" hidden>선수를 탭해 고르세요</span>
+              <div class="score-hud" id="scoreHudA" hidden aria-hidden="true">
+                <span class="score-hud-num" id="scoreHudNumA">–</span><span class="score-hud-unit">점</span>
+                <span class="score-hud-label" id="scoreHudLabelA"></span>
+                <span class="score-hud-basis" id="scoreHudBasisA"></span>
+              </div>
+              <span class="viol-badge" id="violBadgeA" hidden role="alert"></span>
             </div>
             <div class="cam-bar" id="camBarA" role="group" aria-label="실시간 카메라 제어">
               <button type="button" class="btn tiny cam-start" id="camStartA">📷 실시간 카메라</button>
@@ -1347,6 +1412,12 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
               <button type="button" class="trail-chip black-chip" id="blackToggleB" aria-pressed="false" aria-label="블랙모드 — 영상 배경을 검정으로 가리고 모션만 표시">블랙모드 OFF</button>
               <button type="button" class="repick-btn" id="repickB" hidden>선수 다시 고르기</button>
               <span class="pick-hint" id="pickHintB" hidden>선수를 탭해 고르세요</span>
+              <div class="score-hud" id="scoreHudB" hidden aria-hidden="true">
+                <span class="score-hud-num" id="scoreHudNumB">–</span><span class="score-hud-unit">점</span>
+                <span class="score-hud-label" id="scoreHudLabelB"></span>
+                <span class="score-hud-basis" id="scoreHudBasisB"></span>
+              </div>
+              <span class="viol-badge" id="violBadgeB" hidden role="alert"></span>
             </div>
             <div class="panel-bar">
               <button type="button" class="mini-play" id="playB" aria-label="B 영상 재생" disabled></button>
@@ -1477,6 +1548,24 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
           <h2 class="coach-title" id="coachTitle">🎯 이것부터 고치세요</h2>
           <span class="count" id="coachSub">영상을 재생하면 채워져요</span>
         </div>
+        <div class="coach-ref-bar" id="coachRefBar" hidden>
+          <div class="seg coach-ref-seg" id="coachRefSeg" role="group" aria-label="채점 기준">
+            <button type="button" class="seg-btn active" data-ref="default" aria-pressed="true">기본 기준</button>
+            <button type="button" class="seg-btn" data-ref="mine" aria-pressed="false" disabled>내 영상 기준</button>
+          </div>
+          <button type="button" class="btn tiny coach-save" id="refSaveBtn" disabled>📌 이 폼을 내 기준으로 저장</button>
+        </div>
+        <div class="coach-ref-chip" id="refChip" hidden>
+          <span class="ref-chip-txt" id="refChipTxt"></span>
+          <button type="button" class="link-btn" id="refDeleteBtn">삭제</button>
+        </div>
+        <div class="coach-score" id="coachScore" hidden data-basis="default" data-tone="ok">
+          <span class="score-num-wrap"><span class="score-num" id="coachScoreNum">–</span><span class="score-unit">점</span></span>
+          <span class="score-txt">
+            <b class="score-label" id="coachScoreLabel">–</b>
+            <span class="score-basis" id="coachScoreBasis"></span>
+          </span>
+        </div>
         <p class="hint coach-empty" id="coachEmpty">영상을 재생하거나 실시간 카메라를 켜면 측정 수치에 맞춰 고칠 점을 바로 짚어드려요.</p>
         <div class="coach-good" id="coachGood" hidden role="status">
           <span class="coach-good-mark" aria-hidden="true">✓</span>
@@ -1486,6 +1575,10 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
           </span>
         </div>
         <div class="coach-list" id="coachList"></div>
+        <div class="coach-warns" id="coachWarns" hidden aria-label="반칙 참고 경고">
+          <div class="coach-warns-title">⚠️ 반칙 참고 경고</div>
+          <div class="coach-warns-list" id="coachWarnsList"></div>
+        </div>
       </section>
 
       <!-- ── 스타일별 슛 단계 / 드리블 흐름 정리 ── -->
@@ -1800,6 +1893,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
   var LS_BM = 'bball_bm_';
   var LS_CHK = 'bball_chk_';
   var SS_TAB = 'bball_chk_tab';
+  var LS_REF = { shot: 'bfa_ref_shot_v1', dribble: 'bfa_ref_dribble_v1' };   /* 📌 내 기준(저장한 폼) */
   var POSE_CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
   var POSE_MODEL_URLS = [
     'https://cdn.jsdelivr.net/gh/kimsmsn/basketball-form-analyzer@main/pose_landmarker_full.task',
@@ -2071,7 +2165,8 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     loop: { a: null, b: null, on: false },
     chkTab: 'shot',
     mode: 'shot',        /* 'shot' | 'dribble' */
-    styleMode: 'auto'    /* 'auto' | 'one' | 'two' */
+    styleMode: 'auto',   /* 'auto' | 'one' | 'two' */
+    refMode: 'default'   /* 'default'(기본 권장 기준) | 'mine'(내 영상 기준) */
   };
 
   var S = {};
@@ -2119,6 +2214,26 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
   var STEP_ELBOW_MAX_OK = 160;
   var STEPS = { lastSig: '', active: 0 };
   var COACH = { lastSig: '' };   /* 🎯 교정 피드백 카드 렌더 서명 */
+  /* ⚠️ 반칙 참고 경고 상수(보수적 휴리스틱 — 임계값·쿨다운) */
+  var VIOL = {
+    cooldown: 2.5,          /* 같은 경고 최소 간격(초) */
+    badgeMs: 2500,          /* 영상 위 경고 배지 표시 시간(ms) */
+    historyMax: 6,          /* 카드에 남기는 최근 경고 수 */
+    travelSteps: 3,         /* hold 중 번갈아 딛는 스텝 수 */
+    holdStill: 0.30,        /* 양손 hold 진입 최소 유지 시간(초) */
+    longHold: 0.50,         /* 더블 드리블 판단용 정지 hold 시간(초) */
+    minStepLift: 0.18,      /* 스텝 인정 발목 상승(몸통 길이 대비) */
+    minStepShift: 0.20,     /* 스텝 인정 발 이동(몸통 길이 대비) */
+    jumpRise: 0.42,         /* 점프 인정 골반 상승(몸통 대비) */
+    jumpAnkRise: 0.28,      /* 점프 인정 발목 상승(몸통 대비) */
+    releaseElbow: 148,      /* 릴리즈 인정 팔꿈치 각도(°) */
+    warnTravel: '⚠️ 트래블링 의심 · 공 잡은 뒤 스텝 초과 (참고)',
+    warnUpdown: '⚠️ 업&다운 의심 · 점프 후 착지 (참고)',
+    warnDouble: '⚠️ 더블 드리블 의심 · 정지 후 재드리블 (참고)',
+    shortTravel: '트래블링 의심 · 공 잡은 뒤 스텝 초과',
+    shortUpdown: '업&다운 의심 · 점프 후 착지',
+    shortDouble: '더블 드리블 의심 · 정지 후 재드리블'
+  };
   var TRAIL_WINDOW_DRIB = 2.2;
   var TRAIL_MAX_DRIB = 70;
   var TRAIL_GAP_DRIB = 0.9;
@@ -2198,7 +2313,8 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
       autoTimingLock: null,
       dribSamples: [],
       dribTrailL: [],
-      dribTrailR: []
+      dribTrailR: [],
+      viol: createViolState()
     };
     sd.repickBtn = $('repick' + key);
     sd.pickHint = $('pickHint' + key);
@@ -2931,6 +3047,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     initPoseSmooth(sd);
     sd.autoSamples = [];
     sd.timingAt = 0;
+    resetViol(sd);
   }
 
   function resetBallState(sd) {
@@ -2963,6 +3080,9 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     resetBallState(sd);
     resetTimingState(sd);
     updateRepickUI(sd);
+    resetViol(sd);
+    COACH.lastSig = '';
+    if ($('coachWarns')) updateStepsHud();
   }
 
   /* ── 스켈레톤 · 공 궤적 · 발사각 그리기 ── */
@@ -4640,6 +4760,715 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     return finishCoach(res, items);
   }
 
+  /* ────────────── 📌 내 기준(저장한 폼) · 기준 대비 채점 ──────────────
+     업로드 영상(또는 실시간 카메라)을 분석해 측정값을 '내 기준'으로 저장하고,
+     실시간 카메라·다른 영상이 그 기준과 얼마나 비슷한지 0~100점으로 채점한다.
+     - 슛: bfa_ref_shot_v1 · 드리블: bfa_ref_dribble_v1 (localStorage)
+     - 기준 전환: 기본 기준(권장 범위) ↔ 내 영상 기준(저장 수치와의 차이) */
+  var REF_METRICS = {
+    shot: [
+      { key: 'kneeMin', label: '무릎 굽힘', w: 0.15, full: 25 },
+      { key: 'elbowMin', label: '팔꿈치 셋포인트', w: 0.15, full: 25 },
+      { key: 'elbowMax', label: '팔꿈치 폄', w: 0.15, full: 25 },
+      { key: 'launchAngle', label: '발사각', w: 0.20, full: 12 },
+      { key: 'releaseTime', label: '릴리즈 시간', w: 0.20, full: 0.25 },
+      { key: 'seqLead', label: '슈팅 순서', w: 0.15, full: 0.40 }
+    ],
+    dribble: [
+      { key: 'kneeMin', label: '자세 낮춤', w: 0.30, full: 20 },
+      { key: 'gazePct', label: '시선 전방', w: 0.25, full: 25 },
+      { key: 'changeWidth', label: '좌우 체인지 폭', w: 0.20, full: 0.20 },
+      { key: 'bounceRate', label: '리듬', w: 0.25, full: 0.8 }
+    ]
+  };
+  var REC_METRICS = {
+    shot: [
+      { key: 'kneeMin', label: '무릎 굽힘', w: 0.15, full: 25, range: [110, 135] },
+      { key: 'elbowMin', label: '팔꿈치 셋포인트', w: 0.15, full: 20, range: [75, 100] },
+      { key: 'elbowMax', label: '팔꿈치 폄', w: 0.15, full: 20, range: [155, 180] },
+      { key: 'launchAngle', label: '발사각', w: 0.20, full: 12, range: [45, 55] },
+      { key: 'releaseTime', label: '릴리즈 시간', w: 0.20, full: 0.25, range: [0, 0.85] },
+      { key: 'seqLead', label: '슈팅 순서', w: 0.15, full: 0.40, range: [-0.45, 0.30] }
+    ],
+    dribble: [
+      { key: 'kneeMin', label: '자세 낮춤', w: 0.30, full: 20, range: [110, 135] },
+      { key: 'gazePct', label: '시선 전방', w: 0.25, full: 25, range: [70, 100] },
+      { key: 'changeWidth', label: '좌우 체인지 폭', w: 0.20, full: 0.20, range: [0.25, 0.60] },
+      { key: 'bounceRate', label: '리듬', w: 0.25, full: 0.8, range: [0.9, 2.4] }
+    ]
+  };
+  var REF_STYLE_TXT = { one: '원모션', two: '투모션' };
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  function refLabel(ms) {
+    var d = new Date(ms || Date.now());
+    return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  function loadRef(mode) {
+    if (mode !== 'shot' && mode !== 'dribble') return null;
+    try {
+      var raw = localStorage.getItem(LS_REF[mode]);
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      if (!o || typeof o !== 'object' || !o.values || typeof o.values !== 'object') return null;
+      if (o.mode && o.mode !== mode) return null;
+      return o;
+    } catch (e) { return null; }
+  }
+
+  function writeRef(mode, ref) {
+    try { localStorage.setItem(LS_REF[mode], JSON.stringify(ref)); return true; } catch (e) { return false; }
+  }
+
+  function removeRef(mode) {
+    try { localStorage.removeItem(LS_REF[mode]); return true; } catch (e) { return false; }
+  }
+
+  function effectiveRefMode(mode) {
+    return (state.refMode === 'mine' && loadRef(mode)) ? 'mine' : 'default';
+  }
+
+  function currentShotVals(sd, out) {
+    var vals = { src: {} };
+    if (!sd || !sd.loaded) return vals;
+    if (plausibleMetric('kneeMin', sd.kneeMin)) vals.kneeMin = sd.kneeMin;
+    if (plausibleMetric('elbowMin', sd.poseMin)) vals.elbowMin = sd.poseMin;
+    if (plausibleMetric('elbowMax', sd.poseMax)) vals.elbowMax = sd.poseMax;
+    var ctx = shotReportCtx(sd, out);
+    if (ctx.la != null && isFinite(ctx.la) && plausibleMetric('launchAngle', ctx.la)) vals.launchAngle = ctx.la;
+    if (ctx.relVal != null && isFinite(ctx.relVal) && plausibleMetric('releaseTime', ctx.relVal)) vals.releaseTime = ctx.relVal;
+    var kAt = okTimeVal(sd, sd.kneeMinAt) ? sd.kneeMinAt : null;
+    var eAt = okTimeVal(sd, sd.poseMinAt) ? sd.poseMinAt : null;
+    if (kAt != null && eAt != null) vals.seqLead = eAt - kAt;
+    vals.shotStyle = (out && (out.style === 'one' || out.style === 'two')) ? out.style : ctx.effective;
+    var relAt = (ctx.relT != null && isFinite(ctx.relT)) ? ctx.relT : null;
+    if (relAt == null) { try { relAt = shotReleaseTime(sd, sd.autoTimingLock || computeAutoTiming(sd)); } catch (e) { relAt = null; } }
+    vals.releaseAt = (relAt != null && okTimeVal(sd, relAt)) ? relAt : null;
+    return vals;
+  }
+
+  function currentDribbleVals(dm) {
+    var vals = { src: {} };
+    if (!dm) return vals;
+    if (dm.kneeMin != null && isFinite(dm.kneeMin)) vals.kneeMin = dm.kneeMin;
+    if (dm.gazePct != null && isFinite(dm.gazePct)) vals.gazePct = dm.gazePct;
+    if (dm.changeWidth != null && isFinite(dm.changeWidth)) vals.changeWidth = dm.changeWidth;
+    if (dm.bounceRate != null && isFinite(dm.bounceRate)) vals.bounceRate = dm.bounceRate;
+    return vals;
+  }
+
+  function metricHasValue(key, v) {
+    if (v == null || !isFinite(v)) return false;
+    if (key === 'kneeMin' || key === 'elbowMin' || key === 'elbowMax') return v >= 25 && v <= 180;
+    if (key === 'seqLead') return v >= -2 && v <= 2;
+    return true;
+  }
+
+  /* 저장용 스냅샷: 현재 활성 영상(또는 실시간 카메라)의 측정값을 기준으로 묶는다 */
+  function snapshotRef(mode, sd, out, dm) {
+    var now = Date.now();
+    var values = {};
+    if (mode === 'shot') {
+      var cv = currentShotVals(sd, out);
+      REF_METRICS.shot.forEach(function (m) { if (metricHasValue(m.key, cv[m.key])) values[m.key] = Math.round(cv[m.key] * 1000) / 1000; });
+      if (cv.shotStyle === 'one' || cv.shotStyle === 'two') values.shotStyle = cv.shotStyle;
+    } else {
+      var dv = currentDribbleVals(dm);
+      REF_METRICS.dribble.forEach(function (m) { if (metricHasValue(m.key, dv[m.key])) values[m.key] = Math.round(dv[m.key] * 1000) / 1000; });
+    }
+    return { v: 1, mode: mode, savedAt: now, label: refLabel(now), values: values };
+  }
+
+  function refHasValues(mode, ref) {
+    if (!ref || !ref.values) return false;
+    var defs = REF_METRICS[mode] || [];
+    for (var i = 0; i < defs.length; i++) if (metricHasValue(defs[i].key, ref.values[defs[i].key])) return true;
+    return false;
+  }
+
+  function saveRefFromCurrent() {
+    var sd = S[state.active];
+    if (!sd || !sd.loaded) { toast('먼저 영상을 불러와 분석해 주세요.'); return null; }
+    var mode = state.mode;
+    var ref;
+    if (mode === 'shot') {
+      var out = null; try { out = buildShotSteps(sd); } catch (e) { out = null; }
+      ref = snapshotRef('shot', sd, out, null);
+      if (!refHasValues('shot', ref)) { toast('저장할 슛 측정값이 아직 없어요. 영상을 재생해 분석한 뒤 눌러 주세요.'); return null; }
+    } else {
+      ref = snapshotRef('dribble', sd, null, computeDribbleMetrics(sd));
+      if (!refHasValues('dribble', ref)) { toast('저장할 드리블 측정값이 아직 없어요. 영상을 재생해 분석한 뒤 눌러 주세요.'); return null; }
+    }
+    ref.live = !!(sd.cam && sd.cam.active);
+    if (!writeRef(mode, ref)) { toast('저장 공간이 부족해 기준을 저장하지 못했어요.'); return null; }
+    state.refMode = 'mine';
+    COACH.lastSig = '';
+    updateStepsHud();
+    toast('📌 ' + ref.label + ' 측정값을 내 기준으로 저장했어요.');
+    return ref;
+  }
+
+  function deleteRefForMode() {
+    removeRef(state.mode);
+    if (state.refMode === 'mine') state.refMode = 'default';
+    COACH.lastSig = '';
+    updateStepsHud();
+    toast('저장한 내 기준을 삭제했어요.');
+  }
+
+  function setRefMode(mode) {
+    if (mode !== 'default' && mode !== 'mine') return;
+    if (mode === 'mine' && !loadRef(state.mode)) { toast('먼저 📌 이 폼을 내 기준으로 저장해 주세요.'); return; }
+    if (state.refMode === mode) return;
+    state.refMode = mode;
+    COACH.lastSig = '';
+    updateStepsHud();
+  }
+
+  function scoreLabelOf(s) {
+    if (s == null) return '';
+    if (s >= 85) return '잘 맞아요';
+    if (s >= 70) return '거의 맞아요';
+    if (s >= 50) return '보완 필요';
+    return '차이 커요';
+  }
+
+  function scoreToneOf(s) {
+    if (s >= 85) return 'good';
+    if (s >= 70) return 'ok';
+    return 'warn';
+  }
+
+  /* 내 영상 기준: 항목별 |현재 − 기준| / full 만큼 점수를 깎아 가중평균 */
+  function scoreVsRef(mode, cur, refVals) {
+    if (!cur || !refVals) return null;
+    var defs = REF_METRICS[mode] || [];
+    var wsum = 0, acc = 0, n = 0;
+    defs.forEach(function (m) {
+      var c = cur[m.key], r = refVals[m.key];
+      if (!metricHasValue(m.key, c) || !metricHasValue(m.key, r)) return;
+      var ratio = clamp(Math.abs(c - r) / m.full, 0, 1);
+      acc += (1 - ratio) * m.w; wsum += m.w; n++;
+    });
+    if (!wsum) return null;
+    return { score: clamp(Math.round(100 * acc / wsum), 0, 100), n: n, total: defs.length };
+  }
+
+  /* 기본 권장 기준: 권장 범위 안이면 100점, 벗어난 거리만큼 감점 */
+  function scoreVsRec(mode, cur) {
+    if (!cur) return null;
+    var defs = REC_METRICS[mode] || [];
+    var wsum = 0, acc = 0, n = 0;
+    defs.forEach(function (m) {
+      var c = cur[m.key];
+      if (!metricHasValue(m.key, c)) return;
+      var g = rangeGap(m.range, c);
+      var ratio = g.dir === 0 ? 0 : clamp(g.d / m.full, 0, 1);
+      acc += (1 - ratio) * m.w; wsum += m.w; n++;
+    });
+    if (!wsum) return null;
+    return { score: clamp(Math.round(100 * acc / wsum), 0, 100), n: n, total: defs.length };
+  }
+
+  function buildScoreInfo(sd, loaded, mode, basis, out, dm, ref) {
+    var total = (REF_METRICS[mode] || []).length;
+    if (!loaded) return null;
+    var cur = mode === 'dribble' ? currentDribbleVals(dm) : currentShotVals(sd, out);
+    var r = basis === 'mine' ? scoreVsRef(mode, cur, ref && ref.values) : scoreVsRec(mode, cur);
+    if (!r) return { basis: basis, score: null, label: '', tone: '', n: 0, total: total, basisText: basis === 'mine' ? '내 영상 기준 대비' : '기본 권장 기준 대비' };
+    return {
+      basis: basis, score: r.score, label: scoreLabelOf(r.score), tone: scoreToneOf(r.score),
+      n: r.n, total: r.total,
+      basisText: basis === 'mine' ? '내 영상 기준 대비' : '기본 권장 기준 대비'
+    };
+  }
+
+  function fmtMetricVal(key, v) {
+    if (key === 'kneeMin' || key === 'elbowMin' || key === 'elbowMax' || key === 'launchAngle') return Math.round(v) + '°';
+    if (key === 'releaseTime') return v.toFixed(2) + '초';
+    if (key === 'seqLead') return (v >= 0 ? '하체 ' : '공 ') + Math.abs(v).toFixed(2) + '초 먼저';
+    if (key === 'gazePct') return Math.round(v) + '%';
+    if (key === 'changeWidth') return v.toFixed(2);
+    if (key === 'bounceRate') return v.toFixed(1) + '회/초';
+    return String(v);
+  }
+
+  /* 기준 대비 차이 문장: 예) '내 기준 121° 대비 135° — 14° 더 굽혀 보세요.' */
+  function refTipFor(key, c, r, status) {
+    var d = c - r, ad = Math.abs(d);
+    var rTxt = fmtMetricVal(key, r), cTxt = fmtMetricVal(key, c);
+    var head = '내 기준 ' + rTxt + ' 대비 ' + cTxt + ' — ';
+    if (key === 'kneeMin') {
+      var d1 = Math.round(ad);
+      if (status === 'good') return head + d1 + '° 차이로 거의 같아요.';
+      return head + d1 + '° ' + (d > 0 ? '더 굽혀 보세요.' : '덜 굽혀 보세요.');
+    }
+    if (key === 'elbowMin') {
+      var d2 = Math.round(ad);
+      if (status === 'good') return head + d2 + '° 차이로 거의 같아요.';
+      return head + d2 + '° ' + (d > 0 ? '더 접어 보세요.' : '덜 접어 보세요.');
+    }
+    if (key === 'elbowMax') {
+      var d3 = Math.round(ad);
+      if (status === 'good') return head + d3 + '° 차이로 거의 같아요.';
+      return head + d3 + '° ' + (d < 0 ? '더 펴 보세요.' : '덜 펴 보세요.');
+    }
+    if (key === 'launchAngle') {
+      var d4 = Math.round(ad);
+      if (status === 'good') return head + d4 + '° 차이로 거의 같은 아치예요.';
+      return head + d4 + '° ' + (d < 0 ? '더 높여 보세요.' : '낮춰 보세요.');
+    }
+    if (key === 'releaseTime') {
+      var d5 = ad.toFixed(2);
+      if (status === 'good') return head + d5 + '초 차이로 잘 맞아요.';
+      return head + d5 + '초 ' + (d > 0 ? '더 빠르게.' : '더 여유 있게.');
+    }
+    if (key === 'seqLead') {
+      var d6 = ad.toFixed(2);
+      if (status === 'good') return head + d6 + '초 차이로 잘 맞아요.';
+      return head + d6 + '초 ' + (d > 0 ? '더 늦춰 보세요.' : '더 빠르게 해 보세요.');
+    }
+    if (key === 'gazePct') {
+      var d7 = Math.round(ad);
+      if (status === 'good') return head + d7 + '%p 차이로 잘 맞아요.';
+      return head + d7 + '%p ' + (d < 0 ? '더 앞을 보세요.' : '덜 봐도 내 기준과 같아요.');
+    }
+    if (key === 'changeWidth') {
+      var d8 = ad.toFixed(2);
+      if (status === 'good') return head + d8 + ' 차이로 잘 맞아요.';
+      return head + d8 + ' ' + (d < 0 ? '더 크게 움직여 보세요.' : '덜 크게 움직여 보세요.');
+    }
+    if (key === 'bounceRate') {
+      var d9 = ad.toFixed(1);
+      if (status === 'good') return head + d9 + '회/초 차이로 잘 맞아요.';
+      return head + d9 + '회/초 ' + (d < 0 ? '더 빠르게 튕겨 보세요.' : '더 천천히 튕겨 보세요.');
+    }
+    return head + '잘 맞아요.';
+  }
+
+  function buildShotRefCoach(sd, out, ref) {
+    var loaded = !!(sd && sd.loaded);
+    var res = { mode: 'shot', basis: 'mine', loaded: loaded, total: 0, issues: 0, fix: 0, positive: false, points: [], all: [], headline: '내 기준 폼과 잘 맞아요' };
+    if (!loaded || !ref || !ref.values) return res;
+    var cur = currentShotVals(sd, out);
+    var rv = ref.values;
+    var relAt = (cur.releaseAt != null && isFinite(cur.releaseAt)) ? cur.releaseAt : null;
+    var tMap = {
+      kneeMin: ['무릎 굽힘', okTimeVal(sd, sd.kneeMinAt) ? sd.kneeMinAt : null],
+      elbowMin: ['팔꿈치 셋포인트', okTimeVal(sd, sd.poseMinAt) ? sd.poseMinAt : null],
+      elbowMax: ['팔꿈치 폄', okTimeVal(sd, sd.poseMaxAt) ? sd.poseMaxAt : null],
+      launchAngle: ['발사각', relAt],
+      releaseTime: ['릴리즈 시간', relAt],
+      seqLead: ['슈팅 순서', okTimeVal(sd, sd.poseMinAt) ? sd.poseMinAt : null]
+    };
+    var items = [];
+    REF_METRICS.shot.forEach(function (m) {
+      var c = cur[m.key], r = rv[m.key];
+      if (!metricHasValue(m.key, c) || !metricHasValue(m.key, r)) return;
+      var ratio = clamp(Math.abs(c - r) / m.full, 0, 1);
+      var status = ratio >= 0.5 - 1e-9 ? 'fix' : (ratio >= 0.2 - 1e-9 ? 'improve' : 'good');
+      var tm = tMap[m.key] || [m.label, null];
+      items.push(coachItem(m.key, tm[0], status, fmtMetricVal(m.key, c), '내 기준 ' + fmtMetricVal(m.key, r),
+        refTipFor(m.key, c, r, status), refTipFor(m.key, c, r, 'good'), tm[1], ratio, 1 - ratio));
+    });
+    if (rv.shotStyle && cur.shotStyle && rv.shotStyle !== cur.shotStyle) {
+      var rS = REF_STYLE_TXT[rv.shotStyle] || rv.shotStyle, cS = REF_STYLE_TXT[cur.shotStyle] || cur.shotStyle;
+      items.push(coachItem('shotStyle', '슛 스타일', 'improve', cS, '내 기준 ' + rS,
+        '내 기준은 ' + rS + '인데 지금은 ' + cS + '로 판별돼요 — 기준처럼 ' + (rv.shotStyle === 'one' ? '끊김 없이 이어서 올려 보세요.' : '정점에서 한 번 끊어 놓아 보세요.'),
+        '내 기준 ' + rS + '과 거의 같은 리듬이에요.', null, 0.35, 0.5));
+    }
+    return finishCoach(res, items);
+  }
+
+  function buildDribbleRefCoach(sd, dm, ref) {
+    var loaded = !!(sd && sd.loaded);
+    var res = { mode: 'dribble', basis: 'mine', loaded: loaded, total: 0, issues: 0, fix: 0, positive: false, points: [], all: [], headline: '내 기준 드리블과 잘 맞아요' };
+    if (!loaded || !dm || !ref || !ref.values) return res;
+    var cur = currentDribbleVals(dm);
+    var rv = ref.values;
+    var tMap = {
+      kneeMin: ['자세 낮춤', dm.kneeMinAt != null ? dm.kneeMinAt : null],
+      gazePct: ['시선', dm.gazeAt != null ? dm.gazeAt : null],
+      changeWidth: ['좌우 체인지 폭', dm.changeAt != null ? dm.changeAt : null],
+      bounceRate: ['리듬', dm.lowBounceAt != null ? dm.lowBounceAt : null]
+    };
+    var items = [];
+    REF_METRICS.dribble.forEach(function (m) {
+      var c = cur[m.key], r = rv[m.key];
+      if (!metricHasValue(m.key, c) || !metricHasValue(m.key, r)) return;
+      var ratio = clamp(Math.abs(c - r) / m.full, 0, 1);
+      var status = ratio >= 0.5 - 1e-9 ? 'fix' : (ratio >= 0.2 - 1e-9 ? 'improve' : 'good');
+      var tm = tMap[m.key] || [m.label, null];
+      items.push(coachItem(m.key, tm[0], status, fmtMetricVal(m.key, c), '내 기준 ' + fmtMetricVal(m.key, r),
+        refTipFor(m.key, c, r, status), refTipFor(m.key, c, r, 'good'), tm[1], ratio, 1 - ratio));
+    });
+    return finishCoach(res, items);
+  }
+
+  /* ────────────── ⚠️ 농구 반칙 참고 경고 (보수적 휴리스틱) ──────────────
+     MediaPipe Pose(발목 27·28, 골반 23·24, 손목 15·16, 팔꿈치 13·14)와 공 추적 결과로
+     1) 트래블링 의심: 공을 잡은(hold) 구간에서 번갈아 딛는 스텝 3개 이상
+     2) 업&다운 의심: 양 발목·골반이 함께 점프했다가 릴리즈(팔꿈치 폄/공 상승) 없이 착지
+     3) 더블 드리블 의심(드리블 모드): 양손 정지 hold 0.5초+ 뒤 다시 드리블 바운스
+     오탐을 줄이기 위해 임계값·쿨다운(2.5초)을 두고 '참고' 경고만 띄운다. */
+  function nowMs() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+
+  function createViolState() {
+    return {
+      t: null, mode: null,
+      hipWin: [], ankWin: [], wristHist: [],
+      feet: {
+        L: { hist: [], lifted: false, liftStart: null, liftMax: 0, liftStartX: null, liftShift: 0, groundX: null },
+        R: { hist: [], lifted: false, liftStart: null, liftMax: 0, liftStartX: null, liftShift: 0, groundX: null }
+      },
+      wristSpeed: 0, prevWrist: null,
+      hold: false, holdPendingSince: null, holdOffSince: null, holdSince: null,
+      steps: 0, lastStepFoot: null, lastStepT: null,
+      lastBounceT: null, lastBounceHand: null, ballDirSeen: null,
+      longHoldEnd: null,
+      air: false, airStart: null, airPeak: 0, airReleased: false,
+      cool: { traveling: -999, updown: -999, doubledrib: -999 },
+      warnings: [], active: null
+    };
+  }
+
+  function violResetTracking(st) {
+    if (!st) return;
+    st.t = null;
+    st.hipWin = []; st.ankWin = []; st.wristHist = [];
+    st.feet.L = { hist: [], lifted: false, liftStart: null, liftMax: 0, liftStartX: null, liftShift: 0, groundX: null };
+    st.feet.R = { hist: [], lifted: false, liftStart: null, liftMax: 0, liftStartX: null, liftShift: 0, groundX: null };
+    st.wristSpeed = 0; st.prevWrist = null;
+    st.hold = false; st.holdPendingSince = null; st.holdOffSince = null; st.holdSince = null;
+    st.steps = 0; st.lastStepFoot = null; st.lastStepT = null;
+    st.lastBounceT = null; st.lastBounceHand = null; st.ballDirSeen = null;
+    st.longHoldEnd = null;
+    st.air = false; st.airStart = null; st.airPeak = 0; st.airReleased = false;
+  }
+
+  function resetViol(sd) {
+    if (!sd) return;
+    sd.viol = createViolState();
+    if (sd.key) updateViolBadge(sd);
+  }
+
+  function violWarn(sd, st, type, msg, short, t) {
+    if (st.cool[type] != null && t - st.cool[type] < VIOL.cooldown) return false;
+    st.cool[type] = t;
+    var w = { type: type, msg: msg, short: short, t: (t != null && isFinite(t)) ? Math.round(t * 1000) / 1000 : null, live: !!(sd && sd.cam && sd.cam.active) };
+    st.warnings.push(w);
+    if (st.warnings.length > VIOL.historyMax) st.warnings.shift();
+    st.active = { type: type, msg: msg, t: w.t, atReal: nowMs() };
+    if (VIOL._timer) clearTimeout(VIOL._timer);
+    VIOL._timer = setTimeout(function () {
+      VIOL._timer = null;
+      if (S.A) updateViolBadge(S.A);
+      if (S.B) updateViolBadge(S.B);
+    }, VIOL.badgeMs + 60);
+    COACH.lastSig = '';
+    return true;
+  }
+
+  function violStepEvent(sd, st, foot, t) {
+    if (!st.hold) return;
+    if (st.holdSince != null && t < st.holdSince + 0.02) return;
+    if (st.lastStepT != null && t - st.lastStepT < 0.14) return;
+    st.lastStepT = t;
+    if (st.lastStepFoot === foot) return;   /* 같은 발을 연달아 딛는 건 '번갈아' 스텝이 아님 */
+    st.steps++;
+    st.lastStepFoot = foot;
+    if (st.steps >= VIOL.travelSteps) {
+      violWarn(sd, st, 'traveling', VIOL.warnTravel, VIOL.shortTravel, t);
+      st.steps = 0;
+      st.lastStepFoot = null;
+    }
+  }
+
+  /* 자세 한 프레임(lms 정규화 좌표 · t초)을 받아 반칙 의심 패턴을 추적한다 */
+  function violObserve(sd, t, lms, aspect) {
+    if (!sd || !lms || !isFinite(t) || !isFinite(aspect) || aspect <= 0) return;
+    var st = sd.viol || (sd.viol = createViolState());
+    if (st.mode && st.mode !== state.mode) violResetTracking(st);
+    st.mode = state.mode;
+    if (st.t != null && (t < st.t - 0.25 || t - st.t > 2.0)) violResetTracking(st);
+
+    var vp = function (i) { var p = lms[i]; return (p && (typeof p.visibility !== 'number' || p.visibility >= 0.4)) ? p : null; };
+    var shL = vp(11), shR = vp(12), hpL = vp(23), hpR = vp(24);
+    if (!shL || !shR || !hpL || !hpR) return;
+    var shY = (shL.y + shR.y) / 2, hipY = (hpL.y + hpR.y) / 2, hipX = (hpL.x + hpR.x) / 2;
+    var torso = hipY - shY;
+    if (!(torso > 0.04)) return;
+    var anL = vp(27), anR = vp(28), wL = vp(15), wR = vp(16), nose = vp(0);
+    st.t = t;
+
+    /* 1) 골반·발목 기준선: 최근 2.2초 동안 가장 낮았던(화면 아래 = y 최대) 위치 */
+    st.hipWin.push({ t: t, y: hipY });
+    while (st.hipWin.length && t - st.hipWin[0].t > 2.2) st.hipWin.shift();
+    var groundHipY = hipY;
+    for (var h = 0; h < st.hipWin.length; h++) if (st.hipWin[h].y > groundHipY) groundHipY = st.hipWin[h].y;
+    var ankMid = (anL && anR) ? (anL.y + anR.y) / 2 : (anL ? anL.y : (anR ? anR.y : null));
+    if (ankMid != null) {
+      st.ankWin.push({ t: t, y: ankMid });
+      while (st.ankWin.length && t - st.ankWin[0].t > 2.2) st.ankWin.shift();
+    }
+    var groundAnkY = ankMid;
+    if (ankMid != null) for (var a = 0; a < st.ankWin.length; a++) if (st.ankWin[a].y > groundAnkY) groundAnkY = st.ankWin[a].y;
+    var hipRise = groundHipY - hipY;
+    var ankRise = ankMid != null ? (groundAnkY - ankMid) : 0;
+
+    /* 2) 팔꿈치 최대 각도(릴리즈 판정)·공 상승 릴리즈 여부 */
+    var elR = jointAngle(lms, 12, 14, 16, aspect);
+    var elL = jointAngle(lms, 11, 13, 15, aspect);
+    var elbowNow = Math.max(elR != null ? elR : 0, elL != null ? elL : 0);
+    var ballUpRel = false;
+    if (sd.ball && isFinite(sd.ball.y) && Math.abs((sd.ball.t || 0) - t) <= 0.7 && nose) {
+      if (sd.ball.y < nose.y - 0.02 && sd.ballDir === 'up') ballUpRel = true;
+    }
+
+    /* 3) 업&다운: 양 발목·골반이 함께 점프 → 릴리즈 없이 착지면 경고 */
+    if (anL && anR) {
+      if (!st.air) {
+        if (hipRise >= VIOL.jumpRise * torso && ankRise >= VIOL.jumpAnkRise * torso) {
+          st.air = true; st.airStart = t; st.airPeak = hipRise; st.airReleased = false;
+        }
+      } else {
+        if (hipRise > st.airPeak) st.airPeak = hipRise;
+        if (elbowNow >= VIOL.releaseElbow || ballUpRel) st.airReleased = true;
+        var airDur = t - st.airStart;
+        if (airDur > 1.8) {
+          st.air = false;
+        } else if (hipRise <= 0.16 * torso && ankRise <= 0.14 * torso) {
+          st.air = false;
+          if (!st.airReleased && st.airPeak >= VIOL.jumpRise * torso && airDur >= 0.10) {
+            violWarn(sd, st, 'updown', VIOL.warnUpdown, VIOL.shortUpdown, t);
+          }
+        }
+      }
+    } else if (st.air) {
+      st.air = false;
+    }
+
+    /* 4) 손목 속도(정지 판정·몸통 길이 기준) */
+    var wMid = (wL && wR) ? { x: (wL.x + wR.x) / 2, y: (wL.y + wR.y) / 2 } : (wL ? { x: wL.x, y: wL.y } : (wR ? { x: wR.x, y: wR.y } : null));
+    if (wMid) {
+      if (st.prevWrist && t > st.prevWrist.t) {
+        var dtW = t - st.prevWrist.t;
+        if (dtW <= 0.5) {
+          var wsp = Math.hypot((wMid.x - st.prevWrist.x) * aspect, wMid.y - st.prevWrist.y) / dtW / torso;
+          st.wristSpeed = st.wristSpeed * 0.65 + wsp * 0.35;
+        }
+      }
+      st.prevWrist = { t: t, x: wMid.x, y: wMid.y };
+    }
+
+    /* 5) 드리블 바운스: 활성 손목(더 낮은 손)의 세로 왕복 최저점 또는 공 방향 down→up */
+    var activeW = null;
+    if (wL && wR) activeW = (wL.y >= wR.y) ? { p: wL, h: 'L' } : { p: wR, h: 'R' };
+    else if (wL) activeW = { p: wL, h: 'L' };
+    else if (wR) activeW = { p: wR, h: 'R' };
+    if (activeW) {
+      st.wristHist.push({ t: t, y: activeW.p.y, x: activeW.p.x, h: activeW.h });
+      while (st.wristHist.length && (t - st.wristHist[0].t > 1.4 || st.wristHist.length > 40)) st.wristHist.shift();
+      var wh = st.wristHist;
+      if (wh.length >= 3) {
+        var e0 = wh[wh.length - 3], e1 = wh[wh.length - 2], e2 = wh[wh.length - 1];
+        if (e1.t - e0.t <= 0.4 && e2.t - e1.t <= 0.4 &&
+            e1.y >= e0.y && e1.y > e2.y &&
+            (e1.y - Math.min(e0.y, e2.y)) >= 0.035 * torso &&
+            (st.lastBounceT == null || e1.t - st.lastBounceT >= 0.22)) {
+          st.lastBounceT = e1.t; st.lastBounceHand = e1.h;
+        }
+      }
+    }
+    if (sd.ballDir && sd.ballDir !== st.ballDirSeen) {
+      if (st.ballDirSeen === 'down' && sd.ballDir === 'up' && sd.ball && isFinite(sd.ball.t)) {
+        if (st.lastBounceT == null || sd.ball.t - st.lastBounceT >= 0.22) {
+          st.lastBounceT = Math.min(sd.ball.t, t); st.lastBounceHand = null;
+        }
+      }
+      st.ballDirSeen = sd.ballDir;
+    }
+
+    /* 6) hold: 양손이 함께 공을 잡았거나(가슴 위로 모아 정지) 공이 손 근처에서 멈춘 상태 */
+    var ballFresh = !!(sd.ball && isFinite(sd.ball.x) && isFinite(sd.ball.y) && Math.abs((sd.ball.t || 0) - t) <= 0.75);
+    var nearBall = false;
+    if (ballFresh && (wL || wR)) {
+      if (wL && Math.hypot((sd.ball.x - wL.x) * aspect, sd.ball.y - wL.y) <= 0.55 * torso) nearBall = true;
+      if (wR && Math.hypot((sd.ball.x - wR.x) * aspect, sd.ball.y - wR.y) <= 0.55 * torso) nearBall = true;
+    }
+    var handsTogether = !!(wL && wR &&
+      Math.abs(wL.x - wR.x) * aspect <= 0.55 * torso &&
+      Math.abs(wL.y - wR.y) <= 0.45 * torso);
+    var handsUp = !!(wL && wR && wL.y <= hipY - 0.02 * torso && wR.y <= hipY - 0.02 * torso);
+    var noBounce = (st.lastBounceT == null || (t - st.lastBounceT) >= 0.45);
+    var holdNow = (handsTogether && handsUp && st.wristSpeed < 1.4) || (nearBall && noBounce && st.wristSpeed < 0.9) || (handsTogether && nearBall && st.wristSpeed < 1.4);
+    if (holdNow) {
+      if (st.holdPendingSince == null) st.holdPendingSince = t;
+      st.holdOffSince = null;
+    } else {
+      st.holdPendingSince = null;
+    }
+    if (!st.hold) {
+      if (holdNow && t - st.holdPendingSince >= VIOL.holdStill) {
+        st.hold = true;
+        st.holdSince = t;
+        st.steps = 0; st.lastStepFoot = null; st.lastStepT = null;
+      }
+    } else if (!holdNow) {
+      if (st.holdOffSince == null) st.holdOffSince = t;
+      if (t - st.holdOffSince >= 0.22) {
+        var heldDur = st.holdOffSince - st.holdSince;
+        st.hold = false;
+        st.holdPendingSince = null;
+        st.steps = 0; st.lastStepFoot = null;
+        if (heldDur >= VIOL.longHold) st.longHoldEnd = t;
+      }
+    } else {
+      st.holdOffSince = null;
+    }
+
+    /* 7) 발 스텝: hold 구간에서 뚜렷한 들어 올림·딛기·이동을 번갈아 3번 하면 트래블링 의심 */
+    var feet = [['L', anL], ['R', anR]];
+    for (var fi = 0; fi < feet.length; fi++) {
+      var fk = feet[fi][0], an = feet[fi][1];
+      var f = st.feet[fk];
+      if (!an) continue;
+      f.hist.push({ t: t, y: an.y, x: an.x });
+      while (f.hist.length && t - f.hist[0].t > 1.5) f.hist.shift();
+      var baseY = an.y;
+      for (var q = 0; q < f.hist.length; q++) if (f.hist[q].y > baseY) baseY = f.hist[q].y;
+      var lift = (baseY - an.y) / torso;
+      if (!f.lifted) {
+        if (lift >= VIOL.minStepLift) {
+          f.lifted = true; f.liftStart = t; f.liftMax = lift; f.liftStartX = an.x; f.liftShift = 0;
+        } else {
+          if (f.groundX == null) f.groundX = an.x;
+          else {
+            var slide = Math.abs(an.x - f.groundX) * aspect / torso;
+            if (slide >= 0.34) {
+              violStepEvent(sd, st, fk, t);
+              f.groundX = an.x;
+            } else {
+              f.groundX = f.groundX * 0.92 + an.x * 0.08;
+            }
+          }
+        }
+      } else {
+        if (lift > f.liftMax) f.liftMax = lift;
+        var shf = Math.abs(an.x - f.liftStartX) * aspect / torso;
+        if (shf > f.liftShift) f.liftShift = shf;
+        if (lift <= 0.05) {
+          f.lifted = false;
+          if ((f.liftMax >= VIOL.minStepLift || f.liftShift >= VIOL.minStepShift) && t > (f.liftStart || 0)) {
+            violStepEvent(sd, st, fk, t);
+          }
+          f.groundX = an.x;
+          f.liftMax = 0; f.liftShift = 0;
+        }
+      }
+    }
+
+    /* 8) 더블 드리블 의심(드리블 모드): 0.5초+ 양손 정지 hold 뒤 다시 드리블 바운스가 이어지면 */
+    if (state.mode === 'dribble' && !st.hold && st.longHoldEnd != null) {
+      if (t - st.longHoldEnd > 1.6) {
+        st.longHoldEnd = null;
+      } else if (st.lastBounceT != null && st.lastBounceT >= st.longHoldEnd && (t - st.longHoldEnd) <= 1.6) {
+        violWarn(sd, st, 'doubledrib', VIOL.warnDouble, VIOL.shortDouble, st.lastBounceT);
+        st.longHoldEnd = null;
+      }
+    }
+  }
+
+  function violBadgeActive(st) {
+    return !!(st && st.active && (nowMs() - st.active.atReal) < VIOL.badgeMs);
+  }
+
+  function updateViolBadge(sd) {
+    if (!sd || !sd.key) return;
+    var el = $('violBadge' + sd.key);
+    if (!el) return;
+    var act = violBadgeActive(sd.viol) ? sd.viol.active : null;
+    if (!act) {
+      if (!el.hidden) el.hidden = true;
+      el.removeAttribute('data-key');
+      return;
+    }
+    var key = act.type + ':' + (act.t == null ? '' : act.t) + ':' + act.atReal;
+    if (el.getAttribute('data-key') !== key) {
+      el.setAttribute('data-key', key);
+      el.textContent = act.msg;
+      el.classList.remove('show');
+      void el.offsetWidth;
+      el.classList.add('show');
+    }
+    el.hidden = false;
+  }
+
+  function updateStageHud(sd, loaded, scoreInfo) {
+    if (!sd || !sd.key) return;
+    var hud = $('scoreHud' + sd.key);
+    if (!hud) return;
+    var show = !!(loaded && scoreInfo && scoreInfo.score != null);
+    if (!show) {
+      if (!hud.hidden) hud.hidden = true;
+      return;
+    }
+    hud.hidden = false;
+    hud.setAttribute('data-basis', scoreInfo.basis);
+    hud.setAttribute('data-tone', scoreInfo.tone);
+    var n = $('scoreHudNum' + sd.key), l = $('scoreHudLabel' + sd.key), b = $('scoreHudBasis' + sd.key);
+    if (n) n.textContent = scoreInfo.score;
+    if (l) l.textContent = scoreInfo.label;
+    if (b) b.textContent = scoreInfo.basis === 'mine' ? '내 기준' : '기본 기준';
+  }
+
+  function renderCoachWarns(warns, live) {
+    var box = $('coachWarns'), list = $('coachWarnsList');
+    if (!box || !list) return;
+    if (!warns || !warns.length) {
+      if (!box.hidden) box.hidden = true;
+      if (box.getAttribute('data-sig') != null) { list.innerHTML = ''; box.removeAttribute('data-sig'); }
+      return;
+    }
+    var html = '';
+    warns.forEach(function (w) {
+      var canJump = !live && w.t != null && isFinite(w.t);
+      var tag = canJump ? 'button' : 'span';
+      var attrs = canJump ? ' type="button" data-time="' + Number(w.t).toFixed(3) + '" aria-label="' + escHtml(w.short + ' — ' + fmt(w.t) + ' 장면 보기') + '"' : '';
+      html += '<' + tag + ' class="warn-chip"' + attrs + '><span>⚠️ ' + escHtml(w.short) + '</span>' + (canJump ? '<span class="warn-time">' + fmt(w.t) + ' ▸</span>' : '') + '</' + tag + '>';
+    });
+    var sig = (live ? 'L|' : 'V|') + html;
+    if (box.getAttribute('data-sig') === sig) { if (box.hidden) box.hidden = false; return; }
+    box.setAttribute('data-sig', sig);
+    box.hidden = false;
+    list.innerHTML = html;
+  }
+
+  function renderCoachRefUI(loaded, ref, basis, canSave) {
+    var bar = $('coachRefBar');
+    if (bar) bar.hidden = !loaded;
+    var seg = $('coachRefSeg');
+    if (seg) {
+      var bs = seg.querySelectorAll('.seg-btn');
+      for (var i = 0; i < bs.length; i++) {
+        var isMine = bs[i].getAttribute('data-ref') === 'mine';
+        var on = bs[i].getAttribute('data-ref') === basis;
+        bs[i].classList.toggle('active', on);
+        bs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+        if (isMine) bs[i].disabled = !ref;
+      }
+    }
+    var save = $('refSaveBtn');
+    if (save) save.disabled = !canSave;
+    var chip = $('refChip');
+    if (chip) {
+      chip.hidden = !ref;
+      if (ref && $('refChipTxt')) $('refChipTxt').textContent = '내 기준 저장됨 · ' + (ref.label || refLabel(ref.savedAt));
+    }
+  }
+
   function coachItemHTML(it, jumpable) {
     var canJump = !!(jumpable && it.t != null && isFinite(it.t));
     var tag = canJump ? 'button' : 'div';
@@ -4658,15 +5487,50 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
   function updateCoachHud(sd, loaded, out) {
     if (!$('coachCard')) return;
     var live = !!(sd && sd.cam && sd.cam.active);
-    var res;
-    if (state.mode === 'dribble') {
-      var dm = (out && out.dm) ? out.dm : computeDribbleMetrics(loaded ? sd : null);
-      res = buildDribbleCoach(loaded ? sd : null, dm);
+    var mode = state.mode;
+    var ref = loadRef(mode);
+    var basis = effectiveRefMode(mode);
+    var res, dm = null;
+    if (mode === 'dribble') {
+      dm = (out && out.dm) ? out.dm : computeDribbleMetrics(loaded ? sd : null);
+      res = basis === 'mine' ? buildDribbleRefCoach(loaded ? sd : null, dm, ref) : buildDribbleCoach(loaded ? sd : null, dm);
     } else {
-      res = buildShotCoach(loaded ? sd : null, out);
+      res = basis === 'mine' ? buildShotRefCoach(loaded ? sd : null, out, ref) : buildShotCoach(loaded ? sd : null, out);
     }
+    var scoreInfo = buildScoreInfo(sd, loaded, mode, basis, out, dm, ref);
+    var curVals = mode === 'dribble' ? currentDribbleVals(dm) : currentShotVals(loaded ? sd : null, out);
+    var canSave = false;
+    (REF_METRICS[mode] || []).forEach(function (m) { if (metricHasValue(m.key, curVals[m.key])) canSave = true; });
+    renderCoachRefUI(loaded, ref, basis, loaded && canSave);
+    updateStageHud(sd, loaded, scoreInfo);
+    ['A', 'B'].forEach(function (k) {
+      if (!S[k] || S[k] === sd) return;
+      updateStageHud(S[k], false, null);
+    });
+    if (S.A) updateViolBadge(S.A);
+    if (S.B) updateViolBadge(S.B);
+    var warns = (sd && sd.viol && sd.viol.warnings) ? sd.viol.warnings : [];
+    renderCoachWarns(warns, live);
+
+    var scBox = $('coachScore');
+    if (scBox) {
+      if (loaded && scoreInfo && scoreInfo.score != null) {
+        scBox.hidden = false;
+        scBox.setAttribute('data-basis', scoreInfo.basis);
+        scBox.setAttribute('data-tone', scoreInfo.tone);
+        if ($('coachScoreNum')) $('coachScoreNum').textContent = scoreInfo.score;
+        if ($('coachScoreLabel')) $('coachScoreLabel').textContent = scoreInfo.label;
+        if ($('coachScoreBasis')) $('coachScoreBasis').textContent = scoreInfo.basisText + ' · ' + scoreInfo.n + '/' + scoreInfo.total + '개 항목';
+      } else {
+        scBox.hidden = true;
+      }
+    }
+
     var sig = JSON.stringify({
-      m: state.mode, ld: loaded, live: live, pos: res.positive, n: res.total, i: res.issues, f: res.fix,
+      m: mode, ld: loaded, live: live, b: basis, rf: ref ? ref.savedAt : null,
+      sc: scoreInfo ? [scoreInfo.score, scoreInfo.label, scoreInfo.basis, scoreInfo.n, scoreInfo.total] : null,
+      w: warns.map(function (w) { return [w.type, w.short, w.t == null ? null : Math.round(w.t * 1000) / 1000]; }),
+      pos: res.positive, n: res.total, i: res.issues, f: res.fix,
       p: res.points.map(function (p) { return [p.key, p.name, p.status, p.valueText, p.recText, p.tip, p.t == null ? null : Math.round(p.t * 1000) / 1000]; })
     });
     if (sig === COACH.lastSig) return;
@@ -4685,11 +5549,13 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     if (empty) empty.hidden = true;
     if (good) good.hidden = !res.positive;
     if (res.positive) {
-      if ($('coachGoodTitle')) $('coachGoodTitle').textContent = res.headline || '전반적인 폼 밸런스가 안정적이에요';
-      if ($('coachGoodSub')) $('coachGoodSub').textContent = '측정된 ' + res.total + '개 항목이 모두 권장 범위 안에 들어요. 아래 미세 팁 1개만 다듬어 보세요.';
-      if (sub) sub.textContent = '모두 권장 범위';
+      if ($('coachGoodTitle')) $('coachGoodTitle').textContent = res.headline || (basis === 'mine' ? '내 기준 폼과 잘 맞아요' : '전반적인 폼 밸런스가 안정적이에요');
+      if ($('coachGoodSub')) $('coachGoodSub').textContent = basis === 'mine'
+        ? ('측정된 ' + res.total + '개 항목이 모두 내 기준과 잘 맞아요. 아래 미세 팁 1개만 다듬어 보세요.')
+        : ('측정된 ' + res.total + '개 항목이 모두 권장 범위 안에 들어요. 아래 미세 팁 1개만 다듬어 보세요.');
+      if (sub) sub.textContent = basis === 'mine' ? '내 기준과 잘 맞아요' : '모두 권장 범위';
     } else {
-      if (sub) sub.textContent = '고칠 점 ' + res.issues + '개' + (res.fix ? ' · 우선 교정 ' + res.fix + '개' : '');
+      if (sub) sub.textContent = (basis === 'mine' ? '내 기준과 차이 ' : '고칠 점 ') + res.issues + '개' + (res.fix ? ' · 우선 교정 ' + res.fix + '개' : '');
     }
     if (list) list.innerHTML = res.points.map(function (p) { return coachItemHTML(p, !live); }).join('');
   }
@@ -5928,6 +6794,7 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     }
     if (chosenRec && selected) recordAutoSample(sd, chosenRec, aspect);
     if (selected) recordDribbleFrame(sd, tNow, selected, (kneeRes && kneeRes.record != null) ? kneeRes.record : sd.kneeAngle);
+    if (selected && selected.lms) { try { violObserve(sd, tNow, selected.lms, aspect); } catch (e) {} }
     redraw(sd);
     updateRepickUI(sd);
     updatePoseHud();
@@ -6596,8 +7463,10 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     STEPS.lastSig = '';
     MATCH.lastSig = '';
     DRIB.lastSig = '';
+    COACH.lastSig = '';
     clearReleaseHeight(sd);
     initPoseSmooth(sd);
+    resetViol(sd);
     if (includeTiming) {
       resetBallState(sd);
       resetTimingState(sd);
@@ -7349,6 +8218,21 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     $('camStopA').addEventListener('click', function () { stopCamera(S.A); });
     $('camNewShotA').addEventListener('click', resetForNewAttempt);
     $('advDetails').addEventListener('toggle', syncAdvLabel);
+
+    /* 📌 내 기준 저장 · 기준 전환 · 삭제 · ⚠️ 경고 이력 장면 점프 */
+    if ($('coachRefSeg')) $('coachRefSeg').addEventListener('click', function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest('.seg-btn') : null;
+      if (!b || b.disabled) return;
+      setRefMode(b.getAttribute('data-ref'));
+    });
+    if ($('refSaveBtn')) $('refSaveBtn').addEventListener('click', function () { saveRefFromCurrent(); });
+    if ($('refDeleteBtn')) $('refDeleteBtn').addEventListener('click', function () { deleteRefForMode(); });
+    if ($('coachWarnsList')) $('coachWarnsList').addEventListener('click', function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest('.warn-chip[data-time]') : null;
+      if (!b) return;
+      var t = parseFloat(b.getAttribute('data-time'));
+      if (isFinite(t)) jumpToCoachTime(t);
+    });
 
     $('sumMatch').addEventListener('click', function () {
       openAdv();
