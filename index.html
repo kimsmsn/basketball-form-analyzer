@@ -3728,11 +3728,21 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
   }
 
   /* ── ↯ 수비수 돌파 각도 시각화 (캔버스 오버레이: 화살표 + 기준선 + 각도 호 + 배지 + 미니 탑뷰) ── */
-  function drawBeatMini(ctx, cur, cr) {
+  function drawBeatMini(ctx, cur, cr, info) {
     var size = 52;
     var x0 = cr.x + 8, y0 = cr.y + cr.h - size - 8;
     if (x0 < cr.x + 4 || y0 < cr.y + 4) return;
     ctx.save();
+    /* 공격수 슬롯 태그: 선수 N · 공격수 (미니 탑뷰 바로 위, 주황 알약 → 머리 위 배지를 대신한다) */
+    var tag = '선수 ' + ((info && info.slot != null) ? (info.slot + 1) : 1) + ' · 공격수';
+    ctx.font = '800 9.5px Pretendard, sans-serif';
+    var tw = ctx.measureText(tag).width + 12;
+    roundRectPath(ctx, x0, y0 - 19, tw, 17, 8);
+    ctx.fillStyle = '#F97316';
+    ctx.fill();
+    ctx.fillStyle = '#14171C';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(tag, x0 + tw / 2, y0 - 10.5);
     roundRectPath(ctx, x0, y0, size, size, 10);
     ctx.fillStyle = 'rgba(8,12,18,.86)';
     ctx.fill();
@@ -3846,9 +3856,9 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
       if (cr.x + cr.w - 114 - bw - 4 >= cr.x + 3) bx = cr.x + cr.w - 114 - bw - 4;
       else by = cr.y + 78;
     }
-    if (bx < cr.x + 64 && by + bh > cr.y + cr.h - 64) {
-      if (cr.x + 66 + bw <= cr.x + cr.w - 3) bx = cr.x + 66;
-      else by = cr.y + cr.h - 64 - bh - 2;
+    if (bx < cr.x + 88 && by + bh > cr.y + cr.h - 84) {
+      if (cr.x + 92 + bw <= cr.x + cr.w - 3) bx = cr.x + 92;
+      else by = cr.y + cr.h - 84 - bh - 2;
     }
     roundRectPath(ctx, bx, by, bw, bh, 10);
     ctx.fillStyle = 'rgba(10,13,18,.92)'; ctx.fill();
@@ -3860,8 +3870,8 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     ctx.font = '700 9.5px Pretendard, sans-serif';
     ctx.fillStyle = '#67E8F9';
     ctx.fillText(l2, bx + bw / 2, by + 23);
-    /* 6) 작은 탑뷰(코트 바닥 X-Z) 미니 아이콘 — 오른쪽 아래 */
-    drawBeatMini(ctx, cur, cr);
+    /* 6) 작은 탑뷰(코트 바닥 X-Z) 미니 아이콘 + ‘선수 N · 공격수’ 태그 — 왼쪽 아래 */
+    drawBeatMini(ctx, cur, cr, info);
     ctx.restore();
   }
 
@@ -4185,8 +4195,11 @@ body:not([data-mode="dribble"]) .drib-hud{display:none;}
     var col = (sd.poseSide === 'left') ? '#22D3EE' : '#3DF58C';
     drawSkeleton(ctx, sel, cr, col, 0.98, 4.6, true, sd);
     var nSlots = (sd.slots && sd.slots.length) ? sd.slots.length : 0;
-    /* 선수가 1명만 잡히면 번호 배지 없이 깔끔하게 */
-    if (nSlots > 1) drawSlotBadge(ctx, sel, cr, sd.activeSlot || 0, sd);
+    /* 선수가 1명만 잡히면 번호 배지 없이 깔끔하게.
+       돌파각 오버레이(배지·탑뷰)가 떠 있는 동안은 머리 위 배지 대신 미니 탑뷰 위 ‘선수 N · 공격수’ 태그로 표시 */
+    var bi = null;
+    if (nSlots > 1) { try { bi = beatInfo(sd); } catch (e) { bi = null; } }
+    if (nSlots > 1 && !(bi && bi.cur)) drawSlotBadge(ctx, sel, cr, sd.activeSlot || 0, sd);
     if (sd.kneePts && sd.kneePts.length === 3) {
       drawAngle(ctx, sd.kneePts.map(function (p) { return poseScreenPt(p, cr, sd); }), '#FB923C', cr);
     }
